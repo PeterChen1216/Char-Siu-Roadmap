@@ -1,0 +1,83 @@
+# Char Siu Atlas: Astro 7 + React islands, YAML content, deployed on Vercel.
+# Rule of thumb: commit sources, never commit what a tool can rebuild,
+# and never commit secrets or copyrighted research material (the repo is public).
+
+# ---- Dependencies ----
+node_modules/
+.pnpm-store/
+.yarn/*
+!.yarn/releases/
+!.yarn/plugins/
+
+# ---- Astro / Vite build output and caches ----
+dist/
+.astro/
+.vite/
+.cache/
+*.tsbuildinfo
+
+# ---- Vercel ----
+# `vercel link` / `vercel pull` write project ids and pulled env vars here.
+.vercel/
+.vercel_build_output/
+
+# ---- Secrets and environment variables ----
+# Real keys (TTS, analytics) live in Vercel env vars. List the variable
+# names, with empty values, in .env.example so teammates know what to set.
+.env
+.env.*
+!.env.example
+
+# ---- Local research material (copyrighted, not for a public repo) ----
+# Article PDFs, book scans, other people's photos, course handouts.
+# Keep them here locally; cite them in content YAML instead of committing them.
+/_private/
+
+# ---- Generated audio working files ----
+# Final TTS clips that the site plays are committed under public/.
+# Raw generator output and caches are not.
+/scripts/.tts-cache/
+*.tmp.mp3
+*.tmp.wav
+
+# ---- Tests and reports ----
+coverage/
+test-results/
+playwright-report/
+playwright/.cache/
+.lighthouseci/
+
+# ---- Logs ----
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ---- Python (if a helper script needs it) ----
+__pycache__/
+*.py[cod]
+.venv/
+
+# ---- OS files ----
+.DS_Store
+.AppleDouble
+._*
+Thumbs.db
+desktop.ini
+~$*
+
+# ---- Editors ----
+.idea/
+*.swp
+*.swo
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# ---- Personal AI-assistant settings (stay on each person's machine) ----
+.claude/settings.local.json
+CLAUDE.local.md
+
+# ---- Design exports (the source of truth is the Figma file) ----
+*.fig
