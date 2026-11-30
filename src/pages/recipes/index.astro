@@ -1,0 +1,30 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+const recipes = await getCollection('recipes');
+const rows = await Promise.all(
+  recipes.map(async (r) => ({ recipe: r, stop: await getEntry(r.data.stop) })),
+);
+const base = import.meta.env.BASE_URL;
+---
+
+<Base title="Recipes">
+  <h1>Recipe gallery</h1>
+  <p>Each recipe marks the ingredients and steps that differ from the Cantonese original, and says where the recipe came from.</p>
+  {rows.length === 0 ? (
+    <p class="note">No recipes yet. Add one in <code>src/content/recipes/</code> (copy <code>_template.yaml</code>).</p>
+  ) : (
+    <ul class="stops">
+      {rows.map(({ recipe, stop }) => (
+        <li class="card">
+          <a href={`${base}recipes/${recipe.id}/`}>
+            <div class="local">{recipe.data.localName ?? recipe.data.name}</div>
+            <div class="region">{stop?.data.region}</div>
+            <p>{recipe.data.name}</p>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )}
+</Base>

@@ -1,0 +1,54 @@
+order: 10
+status: draft
+region: Hawaiʻi
+title: From Char Siu Bao to Manapua
+coords: { lat: 21.31, lng: -157.86 } # Honolulu
+route: migration
+localName:
+  script: Manapua
+  language: Hawaiian / Hawaiʻi Pidgin
+era: Late 1800s
+carriers: Chinese immigrants working on Hawaiʻi’s plantations
+migrationWave: Plantation labor migration, late 19th century
+summary: >-
+  Chinese immigrants brought char siu bao to Hawaiʻi, where it gradually developed
+  into manapua — a local food shaped by migration and cultural exchange.
+timeline:
+  - period: Late 1800s
+    heading: Arrival with Chinese immigrants
+    body: >-
+      Chinese immigrants coming to work on Hawaiʻi’s plantations brought their food
+      traditions, including char siu bao, a bun filled with Cantonese barbecue pork.
+    sources: [pbs-manapua]
+  - period: Plantation era and beyond
+    heading: A local adaptation takes shape
+    body: >-
+      As communities shared food, the bun developed a distinct local identity. Manapua
+      became known for its larger size and lighter, fluffier, sweeter dough.
+    sources: [pbs-manapua]
+  - period: Today
+    heading: A local favorite
+    body: >-
+      Manapua is enjoyed in both steamed and baked forms. Char siu remains a popular
+      filling, connecting this local favorite to its Chinese roots.
+    sources: [pbs-manapua]
+comparison:
+  reference: Cantonese Char Siu Bao
+  local: Hawaiʻi’s Manapua
+  rows:
+    - { feature: Food tradition, reference: Cantonese dim sum and bakery culture, local: Hawaiʻi’s local food culture }
+    - { feature: Size, reference: Typically smaller, especially in dim sum servings, local: Often larger }
+    - { feature: Bun texture, reference: Varies between steamed and baked versions, local: "Often described as lighter, fluffier, and sweeter" }
+    - { feature: Filling, reference: Sweet and savory barbecue pork, local: "Char siu remains popular, alongside other fillings" }
+    - { feature: Preparation, reference: Steamed or baked, local: Steamed or baked }
+    - { feature: Main transformation, reference: The reference dish, local: A larger bun with a distinct local name and identity }
+  note: These are general characteristics; individual shops and recipes vary.
+sources:
+  - id: pbs-manapua
+    title: "“Steamed or Baked? Why Locals Love Manapua” — ONO! Hawaiʻi’s Food Culture, PBS Hawaiʻi"
+    url: https://www.pbs.org/video/steamed-or-baked-why-locals-love-manapua-n11opa
+    type: video
+    note: Closest model for our own short videos — origin, migration and localization through one dish.
+todo:
+  - Source for the meaning of the word “manapua”
+  - Find an image we are allowed to use (credit required)

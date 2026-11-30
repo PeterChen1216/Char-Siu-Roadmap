@@ -1,0 +1,68 @@
+order: 20
+status: draft
+region: Japan
+title: From Char Siu to Chāshū
+coords: { lat: 35.44, lng: 139.65 } # Yokohama — confirm which city to pin
+route: migration
+localName:
+  script: チャーシュー（叉焼）
+  latin: chāshū
+  language: Japanese
+  nameLink: The name preserves a connection to Chinese barbecue pork.
+summary: >-
+  In Japan, char siu developed into chāshū. The name preserves a connection to Chinese
+  barbecue pork, while a common Japanese preparation uses slow braising.
+timeline:
+  - period: Chinese culinary roots
+    heading: The starting point
+    body: >-
+      Japanese chāshū traces its roots to Chinese char siu. Its name reflects this
+      connection to the original pork dish.
+    sources: [tatler-ramen]
+  - period: Adaptation over time
+    heading: Cooking methods change
+    body: >-
+      As the dish developed in Japan, cooks adapted its preparation and seasoning. Braised
+      versions became distinct from Cantonese roasted char siu. Research using Chinese
+      cookbooks published in Japan traces this culinary transformation.
+    sources: [jstage-cookbooks]
+  - period: Today
+    heading: A familiar ramen topping
+    body: >-
+      A common preparation gently braises pork belly with soy sauce, sake, sugar, and
+      aromatics. Served in slices, chāshū is a familiar topping for ramen and rice bowls.
+      Both rolled and unrolled versions are used.
+    sources: [justonecookbook]
+comparison:
+  reference: Cantonese Char Siu
+  local: Japanese Braised Chāshū
+  rows:
+    - { feature: Main cooking method, reference: Roasted or barbecued, local: Slowly braised }
+    - { feature: Seasoning, reference: "Often includes honey or sugar, soy-based sauces, and spices", local: "Often includes soy sauce, sake, sugar, and aromatics" }
+    - { feature: Exterior, reference: "Glazed, often with caramelized edges", local: Usually brown from the braising sauce }
+    - { feature: Texture, reference: Firmer bite with a roasted exterior, local: "Soft and tender, with softened layers of fat" }
+    - { feature: Shape, reference: Commonly roasted in strips and sliced, local: "Cooked as a block or rolled into a cylinder, then sliced" }
+    - { feature: Serving style, reference: "Served with rice, noodles, or in buns", local: Commonly served over ramen or rice }
+    - { feature: Main transformation, reference: The reference dish, local: "A shift in cooking method, texture, and seasoning" }
+  note: This comparison focuses on the common braised style of Japanese chāshū; other preparations also exist.
+swaps:
+  - { from: Hoisin sauce, to: Soy sauce }
+  - { from: Rice wine, to: Sake }
+  - { from: Roasting over high heat, to: Gentle braising, why: technique-level change }
+sources:
+  - id: tatler-ramen
+    title: "“Japanese Ramen Influenced by China” — Tatler Asia"
+    url: https://www.tatlerasia.com/dining/food/japanese-ramen-influenced-by-china
+    type: article
+    note: Clearest example of a technique-level change — same name, different cooking method.
+  - id: jstage-cookbooks
+    title: Study of Chinese cookbooks published in Japan (J-STAGE)
+    type: academic
+    note: Exact article and URL still to be filled in.
+  - id: justonecookbook
+    title: Chashu recipe — Just One Cookbook
+    type: recipe
+    note: Exact page URL still to be filled in.
+todo:
+  - When did chāshū enter Japan, and through which port city? (decides map pin)
+  - Fill exact URLs for jstage-cookbooks and justonecookbook
