@@ -26,6 +26,9 @@
 * { box-sizing: border-box; }
 body {
   margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-body);
@@ -34,6 +37,7 @@ body {
 a { color: var(--accent); }
 h1, h2, h3 { font-family: var(--font-display); line-height: 1.2; }
 .wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+.site-main { flex: 1; }
 .site-header { border-bottom: 1px solid var(--line); }
 .site-header .wrap { display: flex; gap: 20px; align-items: center; height: 56px; }
 .site-header nav { display: flex; gap: 16px; margin-left: auto; }
