@@ -88,6 +88,7 @@ const recipes = defineCollection({
     stop: reference('stops'),
     name: z.string(),
     localName: z.string().optional(),
+    interactiveGame: z.string().optional(),
     serves: z.string().optional(),
     ingredients: z.array(
       z.object({

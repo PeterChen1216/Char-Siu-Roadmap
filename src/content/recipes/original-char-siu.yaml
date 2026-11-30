@@ -1,0 +1,52 @@
+stop: guangdong
+name: Original Guangzhou Char Siu (1959)
+localName: 叉燒 (caa1 siu1)
+serves: "2–3"
+interactiveGame: "#interactive-game"
+ingredients:
+  - item: Skinless pork hind leg or front shoulder
+    amount: 500 g (1 jin)
+    changed: false
+    note: Half lean and half fatty, cut into long strips.
+  - item: White sugar
+    amount: 50 g
+    changed: false
+  - item: Fine salt
+    amount: 15 g
+    changed: false
+  - item: Light soy sauce
+    amount: 10 g
+    changed: false
+  - item: Dark soy sauce
+    amount: 10 g
+    changed: false
+  - item: Ground fermented bean paste
+    amount: 10 g
+    changed: false
+    note: Or use 10 g hoisin sauce.
+  - item: Star anise powder
+    amount: 1.5 g
+    changed: false
+    note: Or use 10 g sesame paste or 1.5 g five-spice powder.
+  - item: 40% white spirit
+    amount: 20 g
+    changed: false
+    note: Or use 12.5 g rose wine or 15 g sorghum spirit.
+  - item: Maltose syrup, for glazing after roasting
+    amount: As needed
+    changed: false
+steps:
+  - text: Cut the skinned pork into strips about 40 cm long, 5 cm wide, and less than 2 cm thick. Mix the sugar, salt, light and dark soy sauces, bean paste, spice, and spirit into the meat; cover and marinate for 1 hour.
+    changed: false
+  - text: Prepare a covered charcoal grill for gentle indirect roasting at about 150°C. Thread the strips onto long metal skewers or roasting forks, keeping lean and fatty strips separate and securing both parts of fatty strips.
+    changed: false
+  - text: Roast covered for 25–30 minutes, with the lean side toward the heat and the fatty side away from it. Turn the skewers near the end and cook until the thickest piece reaches 63°C (145°F), then rest for at least 3 minutes.
+    changed: false
+  - text: Remove the pork when golden with lightly charred edges. Dip or brush it with maltose syrup after roasting, as in the documented workshop method.
+    changed: false
+  - text: Rest briefly, slice across the grain, and serve.
+    changed: false
+origin:
+  title: "Famous Chinese Dishes, vol. 5: Guangdong (1959), pp. 80–84"
+  url: https://www.chinesefoodatlas.com/zh/foods/char-siu/
+  note: A Guangzhou Northern District roast-meat workshop recipe, transcribed and scaled from a per-jin formula; the covered-grill setup is a practical approximation of its charcoal oven. The 1792 Suiyuan Shidan records fork-roasting methods, but this is the earliest specific char siu recipe used here, not a claim that it was the first ever.

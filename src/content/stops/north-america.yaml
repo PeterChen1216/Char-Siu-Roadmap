@@ -1,0 +1,12 @@
+order: 10
+status: todo
+region: North America
+title: Vancouver & Richmond · Panda Express
+coords: { lat: 49.1666, lng: -123.1336 }
+route: migration
+localName:
+  script: ""
+  language: ""
+summary: ""
+todo:
+  - Research char siu history and local adaptations in Vancouver and Richmond.

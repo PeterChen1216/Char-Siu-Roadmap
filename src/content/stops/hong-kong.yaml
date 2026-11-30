@@ -1,0 +1,12 @@
+order: 80
+status: todo
+region: Hong Kong
+title: Hong Kong
+coords: { lat: 22.3193, lng: 114.1694 }
+route: migration
+localName:
+  script: ""
+  language: ""
+summary: ""
+todo:
+  - Research char siu history and local adaptations in Hong Kong.

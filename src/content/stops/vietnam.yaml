@@ -1,0 +1,12 @@
+order: 30
+status: todo
+region: Vietnam
+title: Vietnam
+coords: { lat: 21.0285, lng: 105.8542 }
+route: migration
+localName:
+  script: ""
+  language: ""
+summary: ""
+todo:
+  - Research char siu history and local adaptations in Vietnam.

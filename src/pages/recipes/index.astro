@@ -15,13 +15,17 @@ const base = import.meta.env.BASE_URL;
   {rows.length === 0 ? (
     <p class="note">No recipes yet. Add one in <code>src/content/recipes/</code> (copy <code>_template.yaml</code>).</p>
   ) : (
-    <ul class="stops">
+    <ul class="stops recipe-list">
       {rows.map(({ recipe, stop }) => (
         <li class="card">
           <a href={`${base}recipes/${recipe.id}/`}>
             <div class="local">{recipe.data.localName ?? recipe.data.name}</div>
             <div class="region">{stop?.data.region}</div>
             <p>{recipe.data.name}</p>
+            <p class="note ingredient-preview">
+              <strong>Ingredients:</strong> {recipe.data.ingredients.slice(0, 4).map((ingredient) => `${ingredient.amount ? `${ingredient.amount} ` : ''}${ingredient.item}`).join(' · ')}
+              {recipe.data.ingredients.length > 4 && ` + ${recipe.data.ingredients.length - 4} more`}
+            </p>
           </a>
         </li>
       ))}

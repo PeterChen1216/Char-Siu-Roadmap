@@ -1,0 +1,12 @@
+order: 70
+status: todo
+region: Taiwan
+title: Taiwan
+coords: { lat: 25.033, lng: 121.5654 }
+route: migration
+localName:
+  script: ""
+  language: ""
+summary: ""
+todo:
+  - Research char siu history and local adaptations in Taiwan.

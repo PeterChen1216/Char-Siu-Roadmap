@@ -21,13 +21,15 @@ const base = import.meta.env.BASE_URL;
     {d.status !== 'final' && <span class="badge">{d.status}</span>}
   </p>
   <h1>{d.region}: {d.title}</h1>
-  <p style="font-size:20px">
-    <strong>{d.localName.script}</strong>
-    {d.localName.latin && <em> {d.localName.latin}</em>}
-    <span class="note"> · {d.localName.language}</span>
-  </p>
+  {(d.localName.script || d.localName.latin || d.localName.language) && (
+    <p style="font-size:20px">
+      <strong>{d.localName.script}</strong>
+      {d.localName.latin && <em> {d.localName.latin}</em>}
+      {d.localName.language && <span class="note"> · {d.localName.language}</span>}
+    </p>
+  )}
   {d.localName.nameLink && <p class="note">{d.localName.nameLink}</p>}
-  <p>{d.summary}</p>
+  {d.summary && <p>{d.summary}</p>}
 
   {(d.carriers || d.migrationWave || d.era) && (
     <ul>
