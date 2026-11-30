@@ -1,0 +1,18 @@
+# Origin stop. Research not started — see todo.
+order: 0
+status: todo
+region: Guangdong
+title: Where Char Siu Begins
+coords: { lat: 23.13, lng: 113.26 } # Guangzhou
+route: origin
+localName:
+  script: 叉燒
+  latin: caa1 siu1
+  language: Cantonese
+  nameLink: "“Fork-roasted”: meat skewered on long forks over a fire."
+summary: >-
+  The reference dish every other stop is compared with. Research in progress.
+todo:
+  - Earliest reliable date or document for char siu as a named dish
+  - Source for the “fork-roast” etymology
+  - Standard Cantonese recipe for the recipe gallery (marked as the reference)

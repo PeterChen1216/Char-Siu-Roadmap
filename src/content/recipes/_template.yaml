@@ -1,0 +1,14 @@
+# Copy to <recipe-id>.yaml. Files starting with "_" are ignored.
+# Mark `changed: true` on ingredients/steps that differ from the Cantonese original.
+stop: hawaii          # id of a stop in src/content/stops/
+name: ""
+localName: ""
+serves: ""
+ingredients:
+  - { item: "", amount: "", changed: false, note: "" }
+steps:
+  - { text: "", changed: false }
+origin:
+  title: ""           # cookbook, family, restaurant or website
+  url: https://example.com
+  note: ""

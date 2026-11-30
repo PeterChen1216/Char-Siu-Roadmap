@@ -1,0 +1,41 @@
+# Copy this file to <stop-id>.yaml (lowercase, no spaces) and fill it in.
+# Files starting with "_" are ignored by the site. Schema: src/content.config.ts
+order: 0            # position on the roadmap; origin = 0, leave gaps (10, 20, …)
+status: todo        # todo | draft | review | final
+region: ""
+title: ""           # "From X to Y"
+coords: { lat: 0, lng: 0 }
+route: migration    # origin | migration | media
+localName:
+  script: ""        # name in local writing
+  latin: ""         # romanization (optional)
+  language: ""
+  nameLink: ""      # does the name still connect to char siu? (optional)
+era: ""             # free text, e.g. "Late 1800s" (optional)
+carriers: ""        # who brought it here (optional)
+migrationWave: ""   # which wave / event (optional)
+summary: ""
+timeline:
+  - period: ""
+    heading: ""
+    body: ""
+    sources: [source-id]
+comparison:
+  reference: Cantonese Char Siu
+  local: ""
+  rows:
+    - { feature: "", reference: "", local: "" }
+  note: ""
+swaps:
+  - { from: "", to: "", why: "" }
+media:
+  image: { src: /media/<stop-id>/photo.jpg, alt: "", credit: "" }
+  video: { url: "", caption: "" }
+sources:
+  - id: source-id
+    title: ""
+    url: https://example.com
+    type: article
+    note: ""
+todo:
+  - ""

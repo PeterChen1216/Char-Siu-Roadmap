@@ -1,0 +1,128 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const stops = await getCollection('stops');
+  return stops.map((stop) => ({ params: { id: stop.id }, props: { stop } }));
+}
+
+const { stop } = Astro.props as { stop: CollectionEntry<'stops'> };
+const d = stop.data;
+const sourceIndex = new Map(d.sources.map((s, i) => [s.id, i + 1]));
+const recipes = (await getCollection('recipes')).filter((r) => r.data.stop.id === stop.id);
+const base = import.meta.env.BASE_URL;
+---
+
+<Base title={`${d.region}: ${d.title}`} description={d.summary}>
+  <p><a href={base}>← Back to roadmap</a></p>
+  <p class="region">
+    <span class={`badge route-${d.route}`}>{d.route}</span>
+    {d.status !== 'final' && <span class="badge">{d.status}</span>}
+  </p>
+  <h1>{d.region}: {d.title}</h1>
+  <p style="font-size:20px">
+    <strong>{d.localName.script}</strong>
+    {d.localName.latin && <em> {d.localName.latin}</em>}
+    <span class="note"> · {d.localName.language}</span>
+  </p>
+  {d.localName.nameLink && <p class="note">{d.localName.nameLink}</p>}
+  <p>{d.summary}</p>
+
+  {(d.carriers || d.migrationWave || d.era) && (
+    <ul>
+      {d.era && <li><strong>When:</strong> {d.era}</li>}
+      {d.carriers && <li><strong>Who carried it:</strong> {d.carriers}</li>}
+      {d.migrationWave && <li><strong>Migration wave:</strong> {d.migrationWave}</li>}
+    </ul>
+  )}
+
+  {d.media.image && (
+    <figure>
+      <img src={d.media.image.src} alt={d.media.image.alt} style="max-width:100%;border-radius:12px" />
+      <figcaption class="note">{d.media.image.credit}</figcaption>
+    </figure>
+  )}
+
+  {d.timeline.length > 0 && (
+    <section>
+      <h2>Historical timeline</h2>
+      <ol class="timeline">
+        {d.timeline.map((t) => (
+          <li>
+            <div class="period">{t.period}</div>
+            <h3>{t.heading}</h3>
+            <p>
+              {t.body}
+              {t.sources.map((id) => sourceIndex.has(id) && <sup><a href={`#src-${id}`}>[{sourceIndex.get(id)}]</a></sup>)}
+            </p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )}
+
+  {d.comparison && (
+    <section>
+      <h2>How does it compare?</h2>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th>Feature</th><th>{d.comparison.reference}</th><th>{d.comparison.local}</th></tr>
+          </thead>
+          <tbody>
+            {d.comparison.rows.map((r) => (
+              <tr><th scope="row">{r.feature}</th><td>{r.reference}</td><td>{r.local}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {d.comparison.note && <p class="note">{d.comparison.note}</p>}
+    </section>
+  )}
+
+  {d.swaps.length > 0 && (
+    <section>
+      <h2>What changed in the kitchen</h2>
+      <ul>
+        {d.swaps.map((s) => <li>{s.from} → <strong>{s.to}</strong>{s.why && <span class="note"> ({s.why})</span>}</li>)}
+      </ul>
+    </section>
+  )}
+
+  {d.media.video && (
+    <section>
+      <h2>Watch</h2>
+      <p><a href={d.media.video.url}>{d.media.video.caption ?? 'Video'}</a></p>
+    </section>
+  )}
+
+  {recipes.length > 0 && (
+    <section>
+      <h2>Recipes from here</h2>
+      <ul>{recipes.map((r) => <li><a href={`${base}recipes/${r.id}/`}>{r.data.name}</a></li>)}</ul>
+    </section>
+  )}
+
+  {d.sources.length > 0 && (
+    <section>
+      <h2>Sources</h2>
+      <ol>
+        {d.sources.map((s) => (
+          <li id={`src-${s.id}`}>
+            {s.url ? <a href={s.url}>{s.title}</a> : s.title}
+            {s.type && <span class="note"> · {s.type}</span>}
+            {s.note && <div class="note">{s.note}</div>}
+          </li>
+        ))}
+      </ol>
+    </section>
+  )}
+
+  {import.meta.env.DEV && d.todo.length > 0 && (
+    <section class="todo">
+      <h2>Research to-do <span class="note">(only visible in dev)</span></h2>
+      <ul>{d.todo.map((t) => <li>{t}</li>)}</ul>
+    </section>
+  )}
+</Base>

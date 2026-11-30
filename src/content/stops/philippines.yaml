@@ -1,0 +1,64 @@
+order: 30
+status: draft
+region: The Philippines
+title: From Char Siu Bao to Siopao
+coords: { lat: 14.60, lng: 120.97 } # Binondo, Manila
+route: migration
+localName:
+  script: Siopao
+  language: Filipino
+carriers: Chinese communities in Manila
+migrationWave: Chinese migration under Spanish and American colonial rule
+summary: >-
+  Siopao connects Chinese steamed-bun traditions with Filipino food culture. One popular
+  version, siopao asado, encloses tender pork in a sweet and savory sauce.
+timeline:
+  - period: Chinese migration
+    heading: Steamed-bun traditions travel
+    body: >-
+      Chinese communities brought food traditions that helped shape Filipino cuisine.
+      Historian Adrian De Leon identifies siopao as an urban Filipino adaptation of
+      Cantonese char siu bao.
+    sources: [deleon-2016]
+  - period: Spanish and American colonial periods
+    heading: Food and community identity
+    body: >-
+      Siopao’s history became intertwined with the experiences of Chinese communities in
+      Manila. Its growing place in local food culture existed alongside prejudice and
+      suspicion directed toward Chinese migrants and their cooking.
+    sources: [deleon-2016]
+  - period: Today
+    heading: A familiar snack with multiple fillings
+    body: >-
+      Siopao is enjoyed as a snack or part of a meal, sometimes paired with mami noodle
+      soup. Popular fillings include pork asado and bola-bola. In siopao asado, pork is
+      braised, shredded, and combined with thickened sauce before being wrapped in dough
+      and steamed.
+    sources: [kawalingpinoy]
+comparison:
+  reference: Cantonese Char Siu Bao
+  local: Filipino Siopao Asado
+  rows:
+    - { feature: Main filling, reference: Chopped roasted char siu mixed with sauce, local: Braised pork asado mixed with thickened cooking liquid }
+    - { feature: Pork preparation, reference: Roasted before becoming a filling, local: "Braised until tender, then often shredded" }
+    - { feature: Flavor, reference: "Sweet and savory, with roasted pork flavors", local: "Sweet and savory, with soy sauce and aromatics" }
+    - { feature: Texture, reference: Pieces of roast pork in a soft bun, local: "Tender, saucy meat in a soft bun" }
+    - { feature: Bun preparation, reference: Steamed or baked, local: Typically steamed }
+    - { feature: Serving style, reference: "Dim sum, bakery item, or snack", local: "Snack or part of a meal, sometimes paired with mami" }
+    - { feature: Main transformation, reference: The reference dish, local: A different filling preparation within Filipino steamed-bun culture }
+  note: The comparison focuses on siopao asado. Siopao is a broader category that also includes other fillings.
+swaps:
+  - { from: Roasted char siu, to: Braised pork asado }
+sources:
+  - id: deleon-2016
+    title: "De Leon, A. (2016). “Siopao and Power: The Place of Pork Buns in Manila’s Chinese History.” Gastronomica, 16(2), 45–54."
+    url: https://doi.org/10.1525/gfc.2016.16.2.45
+    type: academic
+    note: Academic foundation plus a critical angle — food exchange can also become a target for prejudice.
+  - id: kawalingpinoy
+    title: Siopao asado recipe — Kawaling Pinoy
+    type: recipe
+    note: Exact page URL still to be filled in.
+todo:
+  - Source for the etymology of “siopao”
+  - Approximate date siopao appears in Manila

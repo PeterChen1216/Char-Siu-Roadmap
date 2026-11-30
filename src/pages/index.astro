@@ -1,0 +1,39 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import StopCard from '../components/StopCard.astro';
+import RoadMap, { type MapStop } from '../components/RoadMap';
+
+const stops = (await getCollection('stops')).sort((a, b) => a.data.order - b.data.order);
+const mapStops: MapStop[] = stops.map((s) => ({
+  id: s.id,
+  region: s.data.region,
+  title: s.data.title,
+  localName: s.data.localName.script,
+  route: s.data.route,
+  status: s.data.status,
+  lat: s.data.coords.lat,
+  lng: s.data.coords.lng,
+}));
+---
+
+<Base title="Char Siu Atlas">
+  <h1>One dish, many names</h1>
+  <p>
+    How a single Cantonese dish became a family of dishes around the world — carried by
+    migrants who opened kitchens, and by travellers and media who spread the taste.
+  </p>
+
+  <RoadMap client:only="react" stops={mapStops} base={import.meta.env.BASE_URL} />
+  <div class="legend">
+    <span><i class="dot" style="background:var(--origin)"></i>Origin</span>
+    <span><i class="dot" style="background:var(--migration)"></i>Carried by migrants</span>
+    <span><i class="dot" style="background:var(--media)"></i>Carried by travel &amp; media</span>
+    <span>Faded dot = research in progress</span>
+  </div>
+
+  <h2>Stops</h2>
+  <ul class="stops">
+    {stops.map((stop) => <StopCard stop={stop} />)}
+  </ul>
+</Base>

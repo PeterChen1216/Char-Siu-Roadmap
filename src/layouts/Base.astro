@@ -1,0 +1,38 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+const { title, description = 'How a single Cantonese dish became a family of dishes around the world.' } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <title>{title === 'Char Siu Atlas' ? title : `${title} · Char Siu Atlas`}</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href={base}>叉燒 Char Siu Atlas</a>
+        <nav>
+          <a href={base}>Roadmap</a>
+          <a href={`${base}recipes/`}>Recipes</a>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">INFO 358 Final Food Media Project · Peter Chen, Dongjun Ma, Oscar Chao</div>
+    </footer>
+  </body>
+</html>
