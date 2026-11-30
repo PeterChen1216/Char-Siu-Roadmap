@@ -77,9 +77,26 @@ export default function RoadMap({ stops, base }: { stops: MapStop[]; base: strin
       marker.bindPopup(popup);
       marker.bindTooltip(s.region);
     }
-    if (points.length > 1) map.fitBounds(L.latLngBounds(points), { padding: [30, 30] });
+    // Fitting needs the container's real size. On a cold load the island can run before
+    // layout settles (size 0), which makes fitBounds jump to max zoom over open ocean.
+    // So fit only once the container has a size, and keep Leaflet's size in sync after.
+    const bounds = points.length > 1 ? L.latLngBounds(points) : null;
+    let fitted = false;
+    const fit = () => {
+      const { clientWidth, clientHeight } = el.current ?? { clientWidth: 0, clientHeight: 0 };
+      if (clientWidth === 0 || clientHeight === 0) return;
+      map.invalidateSize();
+      if (!fitted && bounds) {
+        map.fitBounds(bounds, { padding: [30, 30] });
+        fitted = true;
+      }
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(el.current);
 
     return () => {
+      observer.disconnect();
       map.remove();
     };
   }, [stops, base]);
