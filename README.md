@@ -54,10 +54,16 @@ Rules:
 | Stop | File | Status |
 |---|---|---|
 | Guangdong (origin) | `guangdong.yaml` | todo |
+| North America (Vancouver/Richmond, Seattle CID, Panda Express) | `north-america.yaml` | draft |
+| Malaysia | `malaysia.yaml` | draft |
+| Vietnam | `vietnam.yaml` | draft |
 | Hawaiʻi | `hawaii.yaml` | draft |
 | Japan | `japan.yaml` | draft |
 | Philippines | `philippines.yaml` | draft |
-| Hong Kong, Malaysia, Vietnam, Taiwan, Vancouver/Richmond, Panda Express, Seattle CID | — | not started |
+| Taiwan | `taiwan.yaml` | draft |
+| Hong Kong | `hong-kong.yaml` | draft |
+
+Each stop's open questions are in its `todo:` list (shown on the page in `npm run dev`).
 
 ## Deploy
 
