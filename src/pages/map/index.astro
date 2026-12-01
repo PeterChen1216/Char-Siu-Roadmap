@@ -1,84 +1,75 @@
 ---
 /**
- * /map/: the full atlas map with the synced stop list, plus a short note on
- * how to read the routes. Stops come from src/content/stops/*.yaml.
+ * /map/: a full-width night band with the draggable globe on the left
+ * (cropped by the page edge on desktop) and the header + stop list on the
+ * right; picking a stop turns the globe to it and opens its card. Below, a
+ * short note on how to read the arcs. Stops come from src/content/stops/*.yaml.
  */
-import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import SectionHeader from '../../components/ui/SectionHeader.astro';
-import Ornament from '../../components/ui/Ornament.astro';
-import AtlasMap from '../../components/map/AtlasMap.astro';
+import AtlasGlobe from '../../components/map/AtlasGlobe.astro';
+import { getOrderedStops, numberWord } from '../../components/stop/stops';
 
-const stops = await getCollection('stops');
+const stops = await getOrderedStops();
 const origin = stops.find((s) => s.data.route === 'origin');
 const hasMedia = stops.some((s) => s.data.route === 'media');
 
-const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
-const count = (n: number) => WORDS[n] ?? String(n);
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const places = stops.length - (origin ? 1 : 0);
 
 const intro = origin
-  ? `${count(stops.length)} stops on one Pacific-centred map: ${origin.data.region}, where char siu began, and ${count(places).toLowerCase()} places it travelled to. Pick a pin or a stop in the list to open its card.`
-  : `${count(stops.length)} stops on one Pacific-centred map. Pick a pin or a stop in the list to open its card.`;
+  ? `${cap(numberWord(stops.length))} stops on one globe: ${origin.data.region}, where char siu began, and ${numberWord(places)} places it travelled to. Drag the globe to spin it, or pick a stop and it flies there.`
+  : `${cap(numberWord(stops.length))} stops on one globe. Drag it to spin it, or pick a stop and it flies there.`;
 
 const notes = [
   {
-    title: 'Lines are not travel paths',
-    body: `Each line is the shortest path over the globe from ${origin?.data.region ?? 'the origin'} to a stop. The people who carried char siu took ships, made other stops on the way, and often took decades.`,
+    title: 'Arcs are not travel paths',
+    body: `Each arc follows the shortest path over the globe from ${origin?.data.region ?? 'the origin'} to a stop, lifted off the surface so you can follow it; the dotted line underneath is the same path on the ground. The people who carried char siu took ships, made other stops on the way, and often took decades.`,
   },
   {
-    title: hasMedia ? 'Solid and dotted' : 'Solid lines',
+    title: hasMedia ? 'Solid and dotted' : 'Every arc is migration',
     body: hasMedia
-      ? 'Solid lines are migration: cooks, workers and families who brought the dish with them. Dotted lines are media routes, where film, TV or social video carried it instead.'
-      : 'Every line on the map is a migration route: cooks, workers and families who brought the dish with them. Media routes (film, TV, social video) will be drawn dotted.',
+      ? 'Solid arcs are migration: cooks, workers and families who brought the dish with them. Dotted arcs are media routes, where film, TV or social video carried it instead.'
+      : 'Every arc is a migration route: cooks, workers and families who brought the dish with them. Media routes (film, TV, social video) will be drawn dotted.',
   },
   {
     title: 'One pin per place',
-    body: 'A pin marks one city in each place. Where pins would sit on top of each other, they are moved apart and a thin line points to the real spot. A hollow pin means our research there has not started yet.',
+    body: 'A pin marks one city in each place and stands on a short stem above the real spot. Where two places are close together, their pins lean apart. The square seal is the origin; a hollow pin means our research there has not started yet.',
   },
 ];
 ---
 
 <Base
   title="Map"
-  description="An interactive, Pacific-centred map of where Cantonese char siu travelled, from Guangdong to Hong Kong, Southeast Asia, Japan, Hawaiʻi and North America."
+  description="An interactive globe of where Cantonese char siu travelled, from Guangdong to Hong Kong, Southeast Asia, Japan, Hawaiʻi and North America."
+  wrap={false}
+  flushTop
 >
-  <div class="map-page">
-    <SectionHeader as="h1" kicker="The map" title="Where char siu went" intro={intro} />
+  <AtlasGlobe variant="full" id="atlas">
+    <SectionHeader as="h1" kicker="The map" title="Where char siu went" intro={intro} tone="inverse" />
+  </AtlasGlobe>
 
-    <AtlasMap variant="full" id="atlas" class="map-page__map" />
-
-    <Ornament name="divider" class="map-page__divider" />
-
-    <section class="map-notes" aria-labelledby="map-notes-title">
-      <h2 class="map-notes__title t-mono-label" id="map-notes-title">Reading the map</h2>
-      <ul class="map-notes__list">
-        {
-          notes.map((note) => (
-            <li class="map-notes__item">
-              <h3 class="map-notes__heading t-body-strong">{note.title}</h3>
-              <p class="map-notes__body t-small">{note.body}</p>
-            </li>
-          ))
-        }
-      </ul>
-    </section>
-  </div>
+  <section class="map-notes wrap" aria-labelledby="map-notes-title">
+    <h2 class="map-notes__title t-mono-label" id="map-notes-title">Reading the globe</h2>
+    <ul class="map-notes__list">
+      {
+        notes.map((note) => (
+          <li class="map-notes__item">
+            <h3 class="map-notes__heading t-body-strong">{note.title}</h3>
+            <p class="map-notes__body t-small">{note.body}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
 </Base>
 
 <style>
-  .map-page {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-48);
-  }
-  .map-page :global(.map-page__divider) {
-    margin-block: 0;
-  }
   .map-notes {
     display: flex;
     flex-direction: column;
     gap: var(--space-16);
+    padding-top: var(--space-64);
   }
   .map-notes__title {
     margin: 0;

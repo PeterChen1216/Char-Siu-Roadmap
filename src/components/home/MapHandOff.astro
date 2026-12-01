@@ -1,13 +1,13 @@
 ---
 /**
  * Home · Map hand-off (Figma 149:407): centred section header, the
- * interactive atlas map (compact variant, built from the stops collection)
+ * interactive globe (compact variant, built from the stops collection)
  * and the two exits: "Open the map" (primary) and "Try the Recipe Lab"
  * (secondary).
  */
 import SectionHeader from '../ui/SectionHeader.astro';
 import Button from '../ui/Button.astro';
-import AtlasMap from '../map/AtlasMap.astro';
+import AtlasGlobe from '../map/AtlasGlobe.astro';
 import { withBase } from '../../lib/site';
 import { getOrderedStops, numberWord } from '../stop/stops';
 
@@ -21,12 +21,12 @@ const countLabel = count.charAt(0).toUpperCase() + count.slice(1);
     id="the-map-title"
     kicker="The map"
     title="Now pick a place"
-    intro={`${countLabel} stops, three waves, one Pacific-centred map. Tap a pin to open its card.`}
+    intro={`${countLabel} stops, three waves, one globe. Spin it, then pick a stop and it flies there.`}
     align="center"
   />
 
   <div class="handoff__map">
-    <AtlasMap variant="compact" id="home-map" />
+    <AtlasGlobe variant="compact" id="home-map" />
   </div>
 
   <div class="handoff__actions">
