@@ -1,12 +1,71 @@
 order: 80
-status: todo
+status: draft
 region: Hong Kong
-title: Hong Kong
+title: Where Char Siu Became Everyday Food
 coords: { lat: 22.3193, lng: 114.1694 }
 route: migration
 localName:
-  script: ""
-  language: ""
-summary: ""
+  script: 叉燒
+  latin: caa1 siu1
+  language: Cantonese
+  nameLink: Same name and same characters as in Guangdong — Hong Kong kept the original.
+carriers: Cantonese cooks and roast-meat shops from Guangdong
+migrationWave: Chefs leaving Guangzhou for Hong Kong around 1949; post-war population boom
+summary: >-
+  Hong Kong did not change char siu's name — it changed its place in daily life. Siu mei
+  shops turned char siu over rice into a fast, cheap lunch for a busy city, and over the
+  decades cooks shifted toward leaner cuts.
+timeline:
+  - period: Late 1800s
+    heading: Roast shops with Guangdong roots
+    body: >-
+      Some of Hong Kong's best-known siu laap shops trace their founding to Guangdong; Joy
+      Hing, for example, is said to have been founded there in the late 1800s.
+    sources: [localiiz-siumei]
+  - period: Around 1949
+    heading: Guangzhou's chefs move south
+    body: >-
+      Many renowned Cantonese chefs left Guangzhou for Hong Kong after the Communist
+      victory, making the city a new centre of Cantonese cooking.
+    sources: [wiki-hk-cuisine]
+  - period: 1950s–1960s
+    heading: Char siu rice for a busy city
+    body: >-
+      Demand for siu mei grew as siu mei over rice became a staple for Hong Kong's
+      increasingly busy working population.
+    sources: [localiiz-siumei, going-charsiu]
+  - period: 1990s onward
+    heading: Leaner cuts win out
+    body: >-
+      As the city grew wealthier and more health-conscious, the fatty cuts fell out of
+      favour and pork collar became the dominant cut for char siu. Pork belly char siu is
+      now rare.
+    sources: [michelin-iconic, michelin-2020]
+swaps:
+  - { from: Fatty pork / pork belly, to: Pork collar, why: health-conscious diners from the 1990s }
+sources:
+  - id: localiiz-siumei
+    title: "The history of Cantonese barbecue (siu mei) — Localiiz"
+    url: https://localiiz.com/post/food-drink-history-cantonese-barbecue-siu-mei
+    type: article
+  - id: wiki-hk-cuisine
+    title: Hong Kong cuisine — Wikipedia
+    url: https://en.wikipedia.org/wiki/Hong_Kong_cuisine
+    type: encyclopedia
+    note: Use as a lead only; find the original source it cites.
+  - id: going-charsiu
+    title: "Char Siu: The Barbecued Meat That's the Heart of Hong Kong Cuisine — Going"
+    url: https://going.com/guides/char-siu-hong-kong
+    type: article
+  - id: michelin-iconic
+    title: "Iconic dish: char siu — MICHELIN Guide (2024)"
+    url: https://guide.michelin.com/en/article/features/iconic-dish-char-siu-history-recommendation
+    type: article
+  - id: michelin-2020
+    title: "Cantonese BBQ pork (char siu) — MICHELIN Guide Hong Kong (2020)"
+    url: https://guide.michelin.com/hk/en/article/dining-out/cantonese-bbq-pork-char-siu
+    type: article
 todo:
-  - Research char siu history and local adaptations in Hong Kong.
+  - Confirm the 1949 chef migration with a source other than Wikipedia
+  - Confirm Joy Hing's founding date and place
+  - Comparison table vs Guangzhou char siu (is there a real difference?)
