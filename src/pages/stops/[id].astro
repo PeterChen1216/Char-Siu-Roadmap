@@ -12,6 +12,8 @@ const d = stop.data;
 const sourceIndex = new Map(d.sources.map((s, i) => [s.id, i + 1]));
 const recipes = (await getCollection('recipes')).filter((r) => r.data.stop.id === stop.id);
 const base = import.meta.env.BASE_URL;
+const youtubeVideoId = d.media.video?.url.match(/youtube\.com\/(?:watch\?v=|shorts\/)([A-Za-z0-9_-]+)/)?.[1];
+const isYouTubeShort = d.media.video?.url.includes('/shorts/');
 ---
 
 <Base title={`${d.region}: ${d.title}`} description={d.summary}>
@@ -21,15 +23,37 @@ const base = import.meta.env.BASE_URL;
     {d.status !== 'final' && <span class="badge">{d.status}</span>}
   </p>
   <h1>{d.region}: {d.title}</h1>
-  {(d.localName.script || d.localName.latin || d.localName.language) && (
-    <p style="font-size:20px">
-      <strong>{d.localName.script}</strong>
-      {d.localName.latin && <em> {d.localName.latin}</em>}
-      {d.localName.language && <span class="note"> · {d.localName.language}</span>}
-    </p>
+  {(d.localName.script || d.localName.latin || d.localName.language || d.localName.nameLink || d.summary || d.media.video) && (
+    <div class="stop-title-layout">
+      <div>
+        {(d.localName.script || d.localName.latin || d.localName.language) && (
+          <p class="local-name">
+            <strong>{d.localName.script}</strong>
+            {d.localName.latin && <em> {d.localName.latin}</em>}
+            {d.localName.language && <span class="note"> · {d.localName.language}</span>}
+          </p>
+        )}
+        {d.localName.nameLink && <p class="note">{d.localName.nameLink}</p>}
+        {d.summary && <p>{d.summary}</p>}
+      </div>
+      {d.media.video && (
+        <figure class:list={['stop-video', isYouTubeShort && 'stop-video-short']}>
+          {youtubeVideoId ? (
+            <iframe
+              src={`https://www.youtube.com/embed/${youtubeVideoId}?playsinline=1`}
+              title={d.media.video.caption ?? `${d.region} video`}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen
+            />
+          ) : (
+            <p><a href={d.media.video.url}>{d.media.video.caption ?? 'Watch video'}</a></p>
+          )}
+          {youtubeVideoId && <figcaption><a href={d.media.video.url}>Watch on YouTube</a></figcaption>}
+        </figure>
+      )}
+    </div>
   )}
-  {d.localName.nameLink && <p class="note">{d.localName.nameLink}</p>}
-  {d.summary && <p>{d.summary}</p>}
 
   {(d.carriers || d.migrationWave || d.era) && (
     <ul>
@@ -89,13 +113,6 @@ const base = import.meta.env.BASE_URL;
       <ul>
         {d.swaps.map((s) => <li>{s.from} → <strong>{s.to}</strong>{s.why && <span class="note"> ({s.why})</span>}</li>)}
       </ul>
-    </section>
-  )}
-
-  {d.media.video && (
-    <section>
-      <h2>Watch</h2>
-      <p><a href={d.media.video.url}>{d.media.video.caption ?? 'Video'}</a></p>
     </section>
   )}
 

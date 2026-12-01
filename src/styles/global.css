@@ -66,9 +66,21 @@ h1, h2, h3 { font-family: var(--font-display); line-height: 1.2; }
 .timeline li::before { content: ''; position: absolute; left: -7px; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
 .timeline .period { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
 
+.stop-title-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); gap: 24px; align-items: start; }
+.stop-title-layout > div > :first-child { margin-top: 0; }
+.local-name { font-size: 20px; }
+.stop-video { min-width: 0; margin: 0; }
+.stop-video iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: var(--radius); }
+.stop-video figcaption { margin-top: 4px; font-size: 14px; }
+.stop-video-short iframe { max-width: 240px; aspect-ratio: 9 / 16; }
+
 .table-scroll { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; min-width: 520px; }
 th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { font-size: 14px; }
 .note { color: var(--muted); font-size: 14px; }
 .todo { border: 1px dashed var(--migration); border-radius: var(--radius); padding: 12px 16px; }
+
+@media (max-width: 640px) {
+  .stop-title-layout { grid-template-columns: 1fr; }
+}
