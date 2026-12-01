@@ -1,40 +1,30 @@
 ---
-import { getCollection } from 'astro:content';
+/**
+ * Home (Figma: Home frame 41:2). Full-bleed bands, so the layout's .wrap is
+ * off and each section puts .wrap on itself.
+ */
 import Base from '../layouts/Base.astro';
-import StopCard from '../components/StopCard.astro';
-import RoadMap, { type MapStop } from '../components/RoadMap';
+import HomeHero from '../components/home/HomeHero.astro';
+import ObjectWall from '../components/home/ObjectWall.astro';
+import StopZero from '../components/home/StopZero.astro';
+import ThreeWaves from '../components/home/ThreeWaves.astro';
+import MediaLayer from '../components/home/MediaLayer.astro';
+import MapHandOff from '../components/home/MapHandOff.astro';
+import { getOrderedStops } from '../components/stop/stops';
 
-const stops = (await getCollection('stops')).sort((a, b) => a.data.order - b.data.order);
-const mapStops: MapStop[] = stops.map((s) => ({
-  id: s.id,
-  region: s.data.region,
-  title: s.data.title,
-  localName: s.data.localName.script,
-  route: s.data.route,
-  status: s.data.status,
-  lat: s.data.coords.lat,
-  lng: s.data.coords.lng,
-}));
+const places = (await getOrderedStops()).filter((s) => s.data.route !== 'origin').length;
 ---
 
-<Base title="Char Siu Atlas">
-  <h1>One dish, many names</h1>
-  <p>
-    How a single Cantonese dish became a family of dishes around the world — carried by
-    migrants who opened kitchens, and by travellers and media who spread the taste.
-  </p>
-
-  <RoadMap client:only="react" stops={mapStops} base={import.meta.env.BASE_URL} />
-  <div class="legend">
-    <span><i class="dot" style="background:var(--origin)"></i>Origin</span>
-    <span><i class="dot" style="background:var(--migration)"></i>Carried by migrants</span>
-    <span><i class="dot" style="background:var(--media)"></i>Carried by travel &amp; media</span>
-    <span>Faded dot = research in progress</span>
-    <span>Hover a route to see its destination</span>
-  </div>
-
-  <h2>Stops</h2>
-  <ul class="stops">
-    {stops.map((stop) => <StopCard stop={stop} />)}
-  </ul>
+<Base
+  title="Char Siu Atlas"
+  description={`Char siu (叉燒) is Cantonese fork-roasted pork. Follow it from the roast-meat shops of Guangdong to ${places} places that made it their own, and see what each one kept and changed.`}
+  wrap={false}
+  flushTop
+>
+  <HomeHero />
+  <ObjectWall />
+  <StopZero />
+  <ThreeWaves />
+  <MediaLayer />
+  <MapHandOff />
 </Base>

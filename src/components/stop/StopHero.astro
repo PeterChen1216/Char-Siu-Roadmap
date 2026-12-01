@@ -1,0 +1,219 @@
+---
+/**
+ * Stop page hero. Left (588 at 1440): catalogue kicker "NO. 04 · MIGRATION" with
+ * a status badge while the stop is not final, the street-sign location label
+ * (Sign/Street sign 58:5842), the local name as a huge serif headword in its own
+ * script, romanization + language, the stop title (the page's h1), the name link
+ * and the summary. Right (588): the stop video as a click-to-load YouTube
+ * embed (Media/Video embed 55:582), else the image as a mounted exhibit figure
+ * with its credit (Media/Figure 55:570), else a paper-cut window flower.
+ * Columns stack below 900px (text first).
+ *
+ * Props
+ * - stop: CollectionEntry<'stops'>
+ * - no: string            catalogue number ("04")
+ * - regionZh?: string     Chinese region name for the sign
+ */
+import type { CollectionEntry } from 'astro:content';
+import Kicker from '../ui/Kicker.astro';
+import Badge from '../ui/Badge.astro';
+import LiteYouTube from '../ui/LiteYouTube.astro';
+import Ornament from '../ui/Ornament.astro';
+import StreetSign from './StreetSign.astro';
+import LocalName from './LocalName.astro';
+import MixedText from './MixedText.astro';
+import { ROUTE_LABELS, STATUS_LABELS, fitEms, glueSeparators } from './stops';
+import { withBase } from '../../lib/site';
+
+interface Props {
+  stop: CollectionEntry<'stops'>;
+  no: string;
+  regionZh?: string;
+}
+const { stop, no, regionZh } = Astro.props;
+const d = stop.data;
+const name = d.localName;
+const video = d.media.video;
+const image = d.media.image;
+const imageSrc = image ? (image.src.startsWith('http') ? image.src : withBase(image.src)) : undefined;
+---
+
+<div class="stop-hero">
+  <div class="stop-hero__text">
+    <div class="stop-hero__kicker">
+      <Kicker>No. {no} · {ROUTE_LABELS[d.route]}</Kicker>
+      {d.status !== 'final' && <Badge tone="outline">{STATUS_LABELS[d.status]}</Badge>}
+    </div>
+
+    <StreetSign en={d.region} zh={regionZh} class="stop-hero__sign" />
+
+    <hgroup class="stop-hero__names" style={`--fit-ems: ${fitEms(name.script)}`}>
+      <LocalName script={name.script} language={name.language} as="p" class="stop-hero__headword ff-serif" />
+      <p class="stop-hero__gloss t-dict">
+        {name.latin && <span class="stop-hero__latin">{name.latin}</span>}
+        {name.latin && <span aria-hidden="true"> · </span>}
+        <span class="stop-hero__language">{name.language}</span>
+      </p>
+      <h1 class="stop-hero__title t-h2" id="stop-title">
+        <span class="sr-only">{d.region}: </span>
+        <MixedText text={glueSeparators(d.title)} />
+      </h1>
+    </hgroup>
+
+    {
+      name.nameLink && (
+        <p class="stop-hero__namelink t-small">
+          <span class="stop-hero__namelink-label t-mono-label">The name</span>
+          <span>
+            <MixedText text={name.nameLink} />
+          </span>
+        </p>
+      )
+    }
+
+    <p class="stop-hero__summary t-body">
+      <MixedText text={d.summary} />
+    </p>
+  </div>
+
+  <div class:list={['stop-hero__media', { 'stop-hero__media--empty': !video && !image }]}>
+    {
+      video ? (
+        <LiteYouTube url={video.url} title={video.caption ?? `${d.region} video`} class="stop-hero__video" />
+      ) : image ? (
+        <figure class="stop-figure">
+          <img class="stop-figure__img" src={imageSrc} alt={image.alt} loading="eager" decoding="async" />
+          <figcaption class="stop-figure__credit t-mono-caption">{image.credit}</figcaption>
+        </figure>
+      ) : (
+        <Ornament name="window-flower" size={240} tone="olive" class="stop-hero__flower" />
+      )
+    }
+  </div>
+</div>
+
+<style>
+  .stop-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-48) var(--space-24);
+    align-items: start;
+  }
+  .stop-hero__text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-24);
+    min-width: 0;
+  }
+  .stop-hero__kicker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-8) var(--space-16);
+  }
+  .stop-hero__names {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    align-self: stretch;
+    margin: 0;
+    container-type: inline-size;
+  }
+  /* the headword is rendered by LocalName, so its class needs :global */
+  .stop-hero__names :global(.stop-hero__headword) {
+    margin: 0;
+    color: var(--color-text-heading);
+    /* 48 -> 96: bigger than Display, it is the exhibit; shrinks so no word breaks */
+    font-size: min(clamp(3rem, 1.8rem + 4.8vw, 6rem), calc(98cqi / var(--fit-ems, 1)));
+    line-height: 1.05;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    /* keep katakana and Han words whole, break at spaces and brackets only */
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+  .stop-hero__names :global(.stop-hero__headword:lang(zh-HK)),
+  .stop-hero__names :global(.stop-hero__headword:lang(zh-Hant)),
+  .stop-hero__names :global(.stop-hero__headword:lang(zh-Hans)),
+  .stop-hero__names :global(.stop-hero__headword:lang(ja)) {
+    letter-spacing: 0.02em;
+  }
+  .stop-hero__gloss {
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
+  .stop-hero__language {
+    font-style: normal;
+  }
+  .stop-hero__title {
+    margin: var(--space-8) 0 0;
+    color: var(--color-text-heading);
+  }
+  .stop-hero__namelink {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    margin: 0;
+    padding-left: var(--space-16);
+    border-left: 2px solid var(--color-border-inverse);
+    color: var(--color-text-primary);
+  }
+  .stop-hero__namelink-label {
+    color: var(--color-text-secondary);
+  }
+  .stop-hero__summary {
+    margin: 0;
+    max-width: 60ch;
+    color: var(--color-text-primary);
+  }
+
+  .stop-hero__media {
+    display: flex;
+    justify-content: center;
+    min-width: 0;
+  }
+  .stop-hero__media > :global(.lyt) {
+    width: 100%;
+  }
+  .stop-hero__media > :global(.lyt--short) {
+    width: min(100%, 320px);
+  }
+  .stop-hero__media--empty {
+    align-self: center;
+    padding-block: var(--space-48);
+  }
+
+  /* Media/Figure: 3:2 photo lifted off the wall, mono credit underneath */
+  .stop-figure {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    width: 100%;
+    margin: 0;
+  }
+  .stop-figure__img {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-inset);
+    box-shadow: var(--shadow-object);
+  }
+  .stop-figure__credit {
+    margin: 0;
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 900px) {
+    .stop-hero {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .stop-hero__media--empty {
+      display: none;
+    }
+  }
+</style>

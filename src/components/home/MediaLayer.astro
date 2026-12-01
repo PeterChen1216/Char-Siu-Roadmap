@@ -1,0 +1,148 @@
+---
+/**
+ * Home · Media layer (Figma 149:406): Route A. Three Card/Media (55:1069)
+ * items with thumbnail placeholders, a type badge and year, title and a
+ * platform line, plus the dashed note pointing at the film title card in
+ * the hero.
+ */
+import SectionHeader from '../ui/SectionHeader.astro';
+import Card from '../ui/Card.astro';
+import Badge from '../ui/Badge.astro';
+import ImagePlaceholder from './ImagePlaceholder.astro';
+
+interface MediaItem {
+  thumb: string;
+  type: string;
+  year: string;
+  title: string;
+  meta: string;
+}
+const items: MediaItem[] = [
+  {
+    thumb: 'SCAN · Gray 1878, Internet Archive',
+    type: 'Book',
+    year: '1878',
+    title: 'John Henry Gray, China: A History of the Laws, Manners and Customs of the People',
+    meta: 'Book · travel writing',
+  },
+  {
+    thumb: 'VIDEO · Made With Lau, char siu at home',
+    type: 'Video',
+    year: '2021',
+    title: 'Made With Lau: char siu',
+    meta: 'YouTube · 5.39 M views as of 29 Nov 2026',
+  },
+  {
+    thumb: 'VIDEO · Hong Kong roast-meat shop',
+    type: 'Video',
+    year: '2024',
+    title: 'Mark Wiens: Hong Kong roast meat',
+    meta: 'YouTube · 1.35 M views as of 29 Nov 2026',
+  },
+];
+---
+
+<section id="media-layer" class="media wrap" aria-labelledby="media-layer-title">
+  <SectionHeader
+    id="media-layer-title"
+    kicker="Route A · Media layer"
+    title="The taste also travelled without the cook"
+    intro="Books, films and feeds carried char siu too. On the map they will be a layer of their own, not stops."
+  />
+
+  <div class="media__row">
+    <ul class="media__cards">
+      {
+        items.map((item) => (
+          <Card as="li" class="media-card">
+            <ImagePlaceholder label={item.thumb} height={140} />
+            <p class="media-card__type">
+              <Badge tone="outline">{item.type}</Badge>
+              <span class="media-card__year t-mono-caption">{item.year}</span>
+            </p>
+            <div class="media-card__text">
+              <h3 class="media-card__title t-body-strong">{item.title}</h3>
+              <p class="media-card__meta t-caption">{item.meta}</p>
+            </div>
+          </Card>
+        ))
+      }
+    </ul>
+    <p class="media__film-note t-mono-caption">
+      Film: The God of Cookery <span lang="zh-HK">食神</span> (1996) — see the title card at the top of the page.
+    </p>
+  </div>
+</section>
+
+<style>
+  .media {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-48);
+    padding-block: var(--section-gap);
+  }
+  /* Figma: three 282 cards + the 282 film note, 24 apart */
+  .media__row {
+    display: grid;
+    grid-template-columns: minmax(0, 894fr) minmax(0, 282fr);
+    gap: var(--space-24);
+    align-items: start;
+  }
+  .media__cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-24);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .media-card > :global(.placeholder) {
+    align-self: stretch;
+  }
+  .media-card__type {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    margin: 0;
+  }
+  .media-card__year {
+    color: var(--color-text-secondary);
+  }
+  .media-card__text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  .media-card__title {
+    margin: 0;
+    font-family: var(--font-sans);
+    color: var(--color-text-primary);
+    text-wrap: wrap;
+  }
+  .media-card__meta {
+    margin: 0;
+    color: var(--color-text-secondary);
+    text-wrap: wrap; /* break like Figma: "as of 29 Nov / 2026" */
+  }
+  .media__film-note {
+    margin: 0;
+    padding: var(--space-16);
+    border: 1px dashed var(--color-border-subtle);
+    border-radius: var(--radius-md);
+    color: var(--color-text-secondary);
+  }
+
+  @media (max-width: 1099.98px) {
+    .media__row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .media__cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 600px) {
+    .media__cards {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

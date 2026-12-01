@@ -1,0 +1,154 @@
+---
+/**
+ * The stop's timeline as an exhibit list: a numbered square (Figma:
+ * Label/Catalogue number 55:833) and the period in mono on a rail, then the
+ * heading, the text and numbered source references that jump to #src-<id>
+ * in the Sources list.
+ *
+ * Props
+ * - entries: { period, heading, body, sources: string[] }[]   stop.data.timeline
+ * - sourceIndex: Map<string, { n: number; title: string }>      numbering of stop.data.sources
+ */
+import MixedText from './MixedText.astro';
+
+interface Entry {
+  period: string;
+  heading: string;
+  body: string;
+  sources: string[];
+}
+interface Props {
+  entries: Entry[];
+  sourceIndex: Map<string, { n: number; title: string }>;
+}
+const { entries, sourceIndex } = Astro.props;
+---
+
+<ol class="story">
+  {
+    entries.map((entry, i) => {
+      const refs = entry.sources.map((id) => ({ id, ...sourceIndex.get(id) })).filter((r) => r.n !== undefined);
+      return (
+        <li class="story__item">
+          <div class="story__meta">
+            <span class="story__no t-mono-label" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <p class="story__period t-mono-label">{entry.period}</p>
+          </div>
+          <div class="story__body">
+            <h3 class="story__heading t-h3">
+              <MixedText text={entry.heading} />
+            </h3>
+            <p class="story__text t-body">
+              <MixedText text={entry.body} />
+              {refs.length > 0 && (
+                <span class="story__refs">
+                  {refs.map((ref) => (
+                    <a class="story__ref t-mono-caption" href={`#src-${ref.id}`} title={ref.title}>
+                      <span class="sr-only">Source </span>
+                      {ref.n}
+                    </a>
+                  ))}
+                </span>
+              )}
+            </p>
+          </div>
+        </li>
+      );
+    })
+  }
+</ol>
+
+<style>
+  .story {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .story__item {
+    position: relative;
+    display: grid;
+    grid-template-columns: 240px minmax(0, 720px);
+    gap: var(--space-24);
+    padding-bottom: var(--space-32);
+  }
+  /* rail joining the numbered squares */
+  .story__item:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 17px;
+    top: 44px;
+    bottom: 8px;
+    width: 2px;
+    background: var(--color-border-default);
+  }
+  .story__meta {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-12);
+  }
+  .story__no {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-sm);
+    background: var(--color-bg-inverse);
+    color: var(--color-text-on-inverse);
+  }
+  .story__period {
+    margin: 0;
+    padding-top: 10px;
+    color: var(--color-text-heading);
+  }
+  .story__body {
+    padding-top: var(--space-12);
+    border-top: 1px solid var(--color-border-subtle);
+  }
+  .story__heading {
+    margin: 0 0 var(--space-8);
+  }
+  .story__text {
+    margin: 0;
+    color: var(--color-text-primary);
+  }
+  .story__refs {
+    display: inline-flex;
+    gap: var(--space-4);
+    margin-left: var(--space-8);
+    vertical-align: 0.1em;
+  }
+  .story__ref {
+    display: inline-grid;
+    place-items: center;
+    min-width: 24px;
+    height: 22px;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    color: var(--color-text-link);
+    font-size: var(--t-mono-label-size);
+    line-height: 1;
+    text-decoration: none;
+  }
+  .story__ref:hover {
+    background: var(--color-bg-selected);
+  }
+
+  @media (max-width: 760px) {
+    .story__item {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-12);
+      padding-left: 52px;
+    }
+    .story__meta {
+      margin-left: -52px;
+    }
+    .story__body {
+      border-top: 0;
+      padding-top: 0;
+    }
+  }
+</style>

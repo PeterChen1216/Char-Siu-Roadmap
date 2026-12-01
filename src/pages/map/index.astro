@@ -1,0 +1,111 @@
+---
+/**
+ * /map/: the full atlas map with the synced stop list, plus a short note on
+ * how to read the routes. Stops come from src/content/stops/*.yaml.
+ */
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import SectionHeader from '../../components/ui/SectionHeader.astro';
+import Ornament from '../../components/ui/Ornament.astro';
+import AtlasMap from '../../components/map/AtlasMap.astro';
+
+const stops = await getCollection('stops');
+const origin = stops.find((s) => s.data.route === 'origin');
+const hasMedia = stops.some((s) => s.data.route === 'media');
+
+const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
+const count = (n: number) => WORDS[n] ?? String(n);
+const places = stops.length - (origin ? 1 : 0);
+
+const intro = origin
+  ? `${count(stops.length)} stops on one Pacific-centred map: ${origin.data.region}, where char siu began, and ${count(places).toLowerCase()} places it travelled to. Pick a pin or a stop in the list to open its card.`
+  : `${count(stops.length)} stops on one Pacific-centred map. Pick a pin or a stop in the list to open its card.`;
+
+const notes = [
+  {
+    title: 'Lines are not travel paths',
+    body: `Each line is the shortest path over the globe from ${origin?.data.region ?? 'the origin'} to a stop. The people who carried char siu took ships, made other stops on the way, and often took decades.`,
+  },
+  {
+    title: hasMedia ? 'Solid and dotted' : 'Solid lines',
+    body: hasMedia
+      ? 'Solid lines are migration: cooks, workers and families who brought the dish with them. Dotted lines are media routes, where film, TV or social video carried it instead.'
+      : 'Every line on the map is a migration route: cooks, workers and families who brought the dish with them. Media routes (film, TV, social video) will be drawn dotted.',
+  },
+  {
+    title: 'One pin per place',
+    body: 'A pin marks one city in each place. Where pins would sit on top of each other, they are moved apart and a thin line points to the real spot. A hollow pin means our research there has not started yet.',
+  },
+];
+---
+
+<Base
+  title="Map"
+  description="An interactive, Pacific-centred map of where Cantonese char siu travelled, from Guangdong to Hong Kong, Southeast Asia, Japan, Hawaiʻi and North America."
+>
+  <div class="map-page">
+    <SectionHeader as="h1" kicker="The map" title="Where char siu went" intro={intro} />
+
+    <AtlasMap variant="full" id="atlas" class="map-page__map" />
+
+    <Ornament name="divider" class="map-page__divider" />
+
+    <section class="map-notes" aria-labelledby="map-notes-title">
+      <h2 class="map-notes__title t-mono-label" id="map-notes-title">Reading the map</h2>
+      <ul class="map-notes__list">
+        {
+          notes.map((note) => (
+            <li class="map-notes__item">
+              <h3 class="map-notes__heading t-body-strong">{note.title}</h3>
+              <p class="map-notes__body t-small">{note.body}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .map-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-48);
+  }
+  .map-page :global(.map-page__divider) {
+    margin-block: 0;
+  }
+  .map-notes {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+  }
+  .map-notes__title {
+    margin: 0;
+    color: var(--color-text-heading);
+  }
+  .map-notes__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: var(--space-24) var(--space-32);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .map-notes__item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding-top: var(--space-16);
+    border-top: 1px solid var(--color-border-subtle);
+  }
+  .map-notes__heading {
+    margin: 0;
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+  }
+  .map-notes__body {
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
+</style>

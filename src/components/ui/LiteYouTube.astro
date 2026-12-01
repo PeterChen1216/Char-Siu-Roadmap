@@ -1,0 +1,256 @@
+---
+/**
+ * Privacy-first YouTube embed (Figma: Media/Video embed 55:582).
+ * Shows a poster with a play button; the player (and its cookies) loads from
+ * youtube-nocookie.com only after the visitor clicks. Without JS the caption's
+ * "Watch on YouTube" link still works.
+ *
+ * Props
+ * - url?: string          any YouTube URL (watch?v=, youtu.be/, shorts/, embed/)
+ * - id?: string           or the video id directly
+ * - title: string         video title: button label, iframe title, caption heading
+ * - source?: string       credit line under the title ("PBS Hawaiʻi · captions by PBS")
+ * - short?: boolean       vertical 9:16 player (auto when the url is a /shorts/ link)
+ * - start?: number        start time in seconds
+ * - poster?: string | false  custom poster image path; false = plain olive poster;
+ *                         default = YouTube thumbnail from i.ytimg.com
+ * - posterLabel?: string  mono label on the poster (default "YouTube · loads on click")
+ * - showCaption?: boolean title + source + link under the poster (default true)
+ * - class?: string
+ */
+interface Props {
+  url?: string;
+  id?: string;
+  title: string;
+  source?: string;
+  short?: boolean;
+  start?: number;
+  poster?: string | false;
+  posterLabel?: string;
+  showCaption?: boolean;
+  class?: string;
+}
+
+const {
+  url,
+  id: idProp,
+  title,
+  source,
+  short,
+  start,
+  poster,
+  posterLabel = 'YouTube · loads on click',
+  showCaption = true,
+  class: className,
+} = Astro.props;
+
+/** Pull the 11-character video id out of the common YouTube URL shapes. */
+function parseId(value?: string): string | undefined {
+  if (!value) return undefined;
+  const match = value.match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  return match?.[1];
+}
+
+const id = idProp ?? parseId(url);
+const isShort = short ?? Boolean(url?.includes('/shorts/'));
+const watchUrl = url ?? (id ? `https://www.youtube.com/watch?v=${id}` : undefined);
+const posterSrc = poster === false ? undefined : (poster ?? (id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : undefined));
+const embedParams = new URLSearchParams({ autoplay: '1', playsinline: '1', rel: '0' });
+if (start) embedParams.set('start', String(Math.floor(start)));
+const embedSrc = id ? `https://www.youtube-nocookie.com/embed/${id}?${embedParams}` : undefined;
+---
+
+<figure class:list={['lyt', { 'lyt--short': isShort }, className]}>
+  {
+    id ? (
+      <div class="lyt__frame" data-lyt-frame>
+        <button type="button" class="lyt__poster" data-lyt-src={embedSrc} data-lyt-title={title}>
+          {posterSrc && (
+            <img
+              class="lyt__img"
+              src={posterSrc}
+              alt=""
+              width="480"
+              height="360"
+              loading="lazy"
+              decoding="async"
+              referrerpolicy="no-referrer"
+            />
+          )}
+          <span class="lyt__label t-mono-label">{posterLabel}</span>
+          <span class="lyt__play" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 28 28" focusable="false">
+              <path
+                d="M10.5 7.233v13.534c0 .583.583.933 1.05.583l10.5-6.767c.467-.233.467-.933 0-1.166L11.55 6.65c-.467-.35-1.05 0-1.05.583Z"
+                fill="currentColor"
+              />
+            </svg>
+          </span>
+          <span class="sr-only">Play video: {title} (loads YouTube)</span>
+        </button>
+      </div>
+    ) : (
+      <div class="lyt__frame lyt__frame--missing">
+        <span class="lyt__label t-mono-label">Video link missing</span>
+      </div>
+    )
+  }
+  {
+    showCaption && (
+      <figcaption class="lyt__caption">
+        <span class="lyt__title">{title}</span>
+        {source && <span class="lyt__source">{source}</span>}
+        {watchUrl && (
+          <a class="lyt__out" href={watchUrl} rel="noopener">
+            Watch on YouTube<span class="sr-only"> (opens youtube.com)</span>
+          </a>
+        )}
+      </figcaption>
+    )
+  }
+</figure>
+
+<script>
+  document.addEventListener('click', (event) => {
+    const target = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-lyt-src]') : null;
+    if (!target) return;
+    const frame = target.closest<HTMLElement>('[data-lyt-frame]');
+    const src = target.dataset.lytSrc;
+    if (!frame || !src) return;
+    const iframe = document.createElement('iframe');
+    iframe.src = src;
+    iframe.title = target.dataset.lytTitle ?? 'YouTube video';
+    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    iframe.allowFullscreen = true;
+    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+    iframe.className = 'lyt__iframe';
+    frame.replaceChildren(iframe);
+    frame.classList.add('is-playing');
+    iframe.focus();
+  });
+</script>
+
+<style>
+  .lyt {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+  .lyt__frame {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-md);
+    background: var(--color-bg-inverse);
+    box-shadow: var(--shadow-object);
+    overflow: hidden;
+  }
+  .lyt--short .lyt__frame {
+    aspect-ratio: 9 / 16;
+    max-width: 320px;
+  }
+  .lyt__poster {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-text-on-inverse);
+    cursor: pointer;
+    text-align: left;
+  }
+  .lyt__poster:focus-visible {
+    outline: 3px solid var(--color-text-on-inverse);
+    outline-offset: -6px;
+    border-radius: var(--radius-md);
+  }
+  .lyt__img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  /* olive wash at the top keeps the mono label legible on any thumbnail */
+  .lyt__poster::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--color-bg-night) 80%, transparent),
+      color-mix(in srgb, var(--color-bg-night) 10%, transparent) 45%,
+      transparent
+    );
+  }
+  .lyt__label {
+    position: absolute;
+    top: var(--space-16);
+    left: var(--space-16);
+    right: var(--space-16);
+    z-index: 2;
+    color: var(--color-text-on-inverse);
+  }
+  .lyt__frame--missing {
+    display: grid;
+    place-items: center;
+  }
+  .lyt__frame--missing .lyt__label {
+    position: static;
+  }
+  .lyt__play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    translate: -50% -50%;
+    border-radius: var(--radius-full);
+    background: var(--color-bg-accent);
+    color: var(--color-text-on-accent);
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      scale var(--dur-base) var(--ease-out);
+  }
+  .lyt__poster:hover .lyt__play,
+  .lyt__poster:focus-visible .lyt__play {
+    background: var(--color-bg-inverse);
+    scale: 1.06;
+  }
+  .lyt__frame :global(.lyt__iframe) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .lyt__caption {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+  }
+  .lyt__title {
+    color: var(--color-text-primary);
+    font-size: var(--t-body-size);
+    line-height: var(--t-body-line);
+    font-weight: 600;
+  }
+  .lyt__source,
+  .lyt__out {
+    font-size: var(--t-caption-size);
+    line-height: var(--t-caption-line);
+    color: var(--color-text-secondary);
+  }
+  .lyt__out {
+    align-self: flex-start;
+    color: var(--color-text-link);
+  }
+</style>

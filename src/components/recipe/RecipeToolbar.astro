@@ -1,0 +1,81 @@
+---
+/**
+ * Recipe toolbar (Figma: Recipe/Toolbar 55:1230): breadcrumb on the left
+ * ("Recipes / <recipe>") and a Print button on the right. The Print button
+ * calls window.print() and only shows when JS runs. Figma's Metric/US switch
+ * and Serves stepper are left out: the recipe amounts are free text, so they
+ * cannot be converted or scaled honestly yet.
+ *
+ * Props
+ * - current: string        current recipe name (last breadcrumb item)
+ * - parentHref: string     link for "Recipes"
+ * - parentLabel?: string   (default 'Recipes')
+ * - lang?: string          lang for Han runs in `current` (default 'zh-HK')
+ * - class?: string
+ */
+import Button from '../ui/Button.astro';
+import ScriptText from './ScriptText.astro';
+
+interface Props {
+  current: string;
+  parentHref: string;
+  parentLabel?: string;
+  lang?: string;
+  class?: string;
+}
+const { current, parentHref, parentLabel = 'Recipes', lang = 'zh-HK', class: className } = Astro.props;
+---
+
+<div class:list={['recipe-toolbar', className]}>
+  <nav class="recipe-toolbar__crumbs t-small" aria-label="Breadcrumb">
+    <ol role="list">
+      <li><a href={parentHref}>{parentLabel}</a></li>
+      <li aria-hidden="true" class="recipe-toolbar__sep">/</li>
+      <li aria-current="page" class="recipe-toolbar__current">
+        <ScriptText text={current} lang={lang} />
+      </li>
+    </ol>
+  </nav>
+  <span class="recipe-toolbar__print">
+    <Button variant="secondary" size="sm" data-recipe-print aria-label="Print this recipe">Print</Button>
+  </span>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-recipe-print]').forEach((button) => {
+    button.addEventListener('click', () => window.print());
+  });
+</script>
+
+<style>
+  .recipe-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-12) var(--space-24);
+    min-height: 40px;
+  }
+  .recipe-toolbar__crumbs {
+    min-width: 0;
+  }
+  .recipe-toolbar__crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .recipe-toolbar__sep {
+    color: var(--color-text-secondary);
+  }
+  .recipe-toolbar__current {
+    color: var(--color-text-primary);
+  }
+  /* window.print() needs JS; without it the browser's own print still works */
+  :global(html:not(.js)) .recipe-toolbar__print {
+    display: none;
+  }
+</style>

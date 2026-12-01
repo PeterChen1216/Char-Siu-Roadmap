@@ -1,0 +1,97 @@
+---
+/**
+ * Method steps (Figma: Recipe/Step 55:856): a numbered dark olive circle and
+ * the step text, joined by a thin rule down the column. Steps marked
+ * `changed` get an olive "Changed" badge. Figma's optional step photo is left
+ * out until the recipes have step photos.
+ *
+ * Props
+ * - steps: { text: string; changed: boolean }[]
+ * - lang?: string   lang for Han runs in the text (default 'zh-HK')
+ * - class?: string
+ */
+import Badge from '../ui/Badge.astro';
+import ScriptText from './ScriptText.astro';
+
+interface Props {
+  steps: { text: string; changed: boolean }[];
+  lang?: string;
+  class?: string;
+}
+const { steps, lang = 'zh-HK', class: className } = Astro.props;
+---
+
+<ol class:list={['steps', className]} role="list">
+  {
+    steps.map((step, index) => (
+      <li class="step">
+        <span class="step__num t-mono-label" aria-hidden="true">
+          {index + 1}
+        </span>
+        <div class="step__body">
+          <p class="step__text t-body">
+            <span class="sr-only">Step {index + 1}: </span>
+            <ScriptText text={step.text} lang={lang} />
+          </p>
+          {step.changed && (
+            <Badge tone="olive">
+              Changed<span class="sr-only"> from the Cantonese original</span>
+            </Badge>
+          )}
+        </div>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .steps {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-24);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .step {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-16);
+    break-inside: avoid;
+  }
+  /* thread between the numbers */
+  .step:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 17.5px;
+    top: 44px;
+    bottom: calc(-1 * var(--space-24) + 8px);
+    width: 1px;
+    background: var(--color-border-default);
+  }
+  .step__num {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-full);
+    background: var(--color-bg-inverse);
+    color: var(--color-text-on-inverse);
+    letter-spacing: 0;
+  }
+  .step__body {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-8);
+    padding-top: 4px; /* centres the first line on the 36px number */
+  }
+  .step__text {
+    margin: 0;
+    color: var(--color-text-primary);
+  }
+</style>

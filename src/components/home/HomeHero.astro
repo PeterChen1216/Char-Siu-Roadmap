@@ -1,0 +1,111 @@
+---
+/**
+ * Home · Hero (Figma: Home · Hero text 149:402 + Peter's film title card 62:1473).
+ * Kicker, raised wall title "One pork. / Many names." with its Cantonese line,
+ * the names ticker, intro, the two entry buttons and the reading-time line.
+ * The 粵語片 title card sits on the right and drops below the text under 1024px.
+ */
+import Kicker from '../ui/Kicker.astro';
+import RaisedTitle from '../ui/RaisedTitle.astro';
+import Button from '../ui/Button.astro';
+import FilmTitleCard from '../ui/FilmTitleCard.astro';
+import NamesTicker from './NamesTicker.astro';
+import { withBase } from '../../lib/site';
+import { getOrderedStops } from '../stop/stops';
+
+// places after the origin, from the stops collection (Figma's copy said 13)
+const stops = await getOrderedStops();
+const places = stops.filter((s) => s.data.route !== 'origin').length;
+---
+
+<section class="hero wrap" aria-labelledby="hero-title">
+  <div class="hero__text">
+    <Kicker>A food-history atlas · <span lang="zh-HK">叉燒地圖</span></Kicker>
+    <RaisedTitle
+      id="hero-title"
+      as="h1"
+      title={'One pork.\nMany names.'}
+      chinese="一嚿叉燒，好多個名"
+      class="hero__title"
+    />
+    <NamesTicker />
+    <p class="hero__intro t-body">
+      Char siu (<span lang="zh-HK">叉燒</span>) is Cantonese fork-roasted pork. Follow it from the roast-meat shops of
+      Guangdong to {places} places that made it their own, and see what each one kept and changed.
+    </p>
+    <div class="hero__actions">
+      <Button href="#stop-00" arrow="down">Start the walk</Button>
+      <Button href={withBase('/map/')} variant="secondary" arrow>Skip to the map</Button>
+    </div>
+    <p class="hero__meta t-caption">
+      About 6 minutes · English ·{' '}
+      <span class="hero__soon" title="Coming soon">
+        <span lang="zh-Hans">简体中文</span> · <span lang="zh-HK">粵語</span>
+        <span class="sr-only">(coming soon)</span>
+      </span>
+    </p>
+  </div>
+
+  <div class="hero__film">
+    <FilmTitleCard chineseTitle="黯然銷魂飯" englishTitle="Sorrowful Rice" credit="The God of Cookery 食神 · 1996 · Film" />
+  </div>
+</section>
+
+<style>
+  .hero {
+    display: grid;
+    /* Figma: 520 text column, 40 gap, 640 film card = 1200 */
+    grid-template-columns: minmax(0, 520fr) minmax(0, 640fr);
+    column-gap: 40px;
+    align-items: end;
+    padding-block: clamp(var(--space-32), 4.7vw, 68px) var(--section-gap);
+  }
+  .hero__text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-24);
+    min-width: 0;
+  }
+  /* the wall title is allowed to run past the 520 text column, as in Figma */
+  .hero__text :global(.raised__title) {
+    white-space: nowrap;
+  }
+  .hero__intro {
+    margin: 0;
+    color: var(--color-text-primary);
+  }
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-16);
+  }
+  .hero__meta {
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
+  .hero__soon {
+    cursor: help;
+  }
+  .hero__film {
+    min-width: 0;
+  }
+
+  @media (max-width: 1023.98px) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--space-48);
+    }
+    .hero__film {
+      max-width: 640px;
+    }
+  }
+
+  @media (max-width: 400px) {
+    .hero__actions {
+      flex-direction: column;
+      align-items: stretch;
+      width: 100%;
+    }
+  }
+</style>

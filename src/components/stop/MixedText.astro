@@ -1,0 +1,18 @@
+---
+/**
+ * Inline text from the stop YAML with every Chinese / Japanese run wrapped in
+ * <span lang="…">, so the :lang() rules give it the matching CJK face.
+ * Renders text nodes and spans only (no wrapper element).
+ *
+ * Props
+ * - text: string
+ */
+import { proseRuns } from './stops';
+
+interface Props {
+  text: string;
+}
+const runs = proseRuns(Astro.props.text);
+---
+
+{runs.map((run) => (run.lang ? <span lang={run.lang}>{run.text}</span> : run.text))}

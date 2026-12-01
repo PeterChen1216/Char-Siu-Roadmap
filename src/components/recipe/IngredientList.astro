@@ -1,0 +1,96 @@
+---
+/**
+ * Ingredient list (Figma: Recipe/Ingredient row 55:844): one row per
+ * ingredient with a hairline below; the name wraps on the left, the amount
+ * stays right-aligned. Ingredients marked `changed` get an olive "Changed"
+ * badge; any note sits under the name.
+ *
+ * Props
+ * - ingredients: { item: string; amount?: string; changed: boolean; note?: string }[]
+ * - lang?: string   lang for Han runs in the text (default 'zh-HK')
+ * - class?: string
+ */
+import Badge from '../ui/Badge.astro';
+import ScriptText from './ScriptText.astro';
+
+interface Ingredient {
+  item: string;
+  amount?: string;
+  changed: boolean;
+  note?: string;
+}
+interface Props {
+  ingredients: Ingredient[];
+  lang?: string;
+  class?: string;
+}
+const { ingredients, lang = 'zh-HK', class: className } = Astro.props;
+---
+
+<ul class:list={['ingredients', className]} role="list">
+  {
+    ingredients.map((ingredient) => (
+      <li class:list={['ingredient', { 'ingredient--changed': ingredient.changed }]}>
+        <div class="ingredient__main">
+          <p class="ingredient__item t-body">
+            <ScriptText text={ingredient.item} lang={lang} />
+            {ingredient.changed && (
+              <Badge tone="olive" class="ingredient__badge">
+                Changed<span class="sr-only"> from the Cantonese original</span>
+              </Badge>
+            )}
+          </p>
+          {ingredient.note && (
+            <p class="ingredient__note t-caption">
+              <ScriptText text={ingredient.note} lang={lang} />
+            </p>
+          )}
+        </div>
+        {ingredient.amount && (
+          <p class="ingredient__amount t-body-strong">
+            <ScriptText text={ingredient.amount} lang={lang} />
+          </p>
+        )}
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .ingredients {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ingredient {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-16);
+    padding-block: 10px;
+    border-bottom: 1px solid var(--color-border-subtle);
+    break-inside: avoid;
+  }
+  .ingredient__main {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .ingredient__item {
+    margin: 0;
+    color: var(--color-text-primary);
+  }
+  .ingredient__item :global(.ingredient__badge) {
+    margin-left: var(--space-8);
+    vertical-align: 0.15em;
+  }
+  .ingredient__note {
+    margin: 2px 0 0;
+    color: var(--color-text-secondary);
+  }
+  .ingredient__amount {
+    flex: 0 0 auto;
+    max-width: 45%;
+    margin: 0;
+    color: var(--color-text-primary);
+    text-align: right;
+  }
+</style>

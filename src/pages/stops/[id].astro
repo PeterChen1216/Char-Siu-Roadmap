@@ -1,146 +1,255 @@
 ---
-import { getCollection, type CollectionEntry } from 'astro:content';
+/**
+ * Stop page, built from one stop YAML (src/content/stops/<id>.yaml) in the new
+ * exhibition design: top bar, hero, fact strip, story (timeline), comparison,
+ * kitchen swaps, recipes, sources, the dev-only research to-do list and the
+ * previous / next pager. Sections without content in the YAML are left out.
+ */
+import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import SectionHeader from '../../components/ui/SectionHeader.astro';
+import Ornament from '../../components/ui/Ornament.astro';
+import StopTopBar from '../../components/stop/StopTopBar.astro';
+import StopHero from '../../components/stop/StopHero.astro';
+import FactStrip from '../../components/stop/FactStrip.astro';
+import StoryList from '../../components/stop/StoryList.astro';
+import CompareTable from '../../components/stop/CompareTable.astro';
+import SwapList from '../../components/stop/SwapList.astro';
+import RecipeCard from '../../components/stop/RecipeCard.astro';
+import SourceList from '../../components/stop/SourceList.astro';
+import StopPager from '../../components/stop/StopPager.astro';
+import MixedText from '../../components/stop/MixedText.astro';
+import {
+  getOrderedStops,
+  catalogueNo,
+  neighbours,
+  regionZh,
+  ROUTE_NOTES,
+  type Stop,
+} from '../../components/stop/stops';
+import { withBase } from '../../lib/site';
 
 export async function getStaticPaths() {
-  const stops = await getCollection('stops');
-  return stops.map((stop) => ({ params: { id: stop.id }, props: { stop } }));
+  const stops = await getOrderedStops();
+  return stops.map((stop, index) => {
+    const { prev, next } = neighbours(stops, index);
+    return {
+      params: { id: stop.id },
+      props: { stop, index, prev, next, lastIndex: stops.length - 1 },
+    };
+  });
 }
 
-const { stop } = Astro.props as { stop: CollectionEntry<'stops'> };
+interface Props {
+  stop: Stop;
+  index: number;
+  prev?: Stop;
+  next?: Stop;
+  lastIndex: number;
+}
+const { stop, index, prev, next, lastIndex } = Astro.props;
 const d = stop.data;
-const sourceIndex = new Map(d.sources.map((s, i) => [s.id, i + 1]));
+const no = catalogueNo(index);
+const prevNo = catalogueNo(index - 1);
+const nextNo = catalogueNo(index + 1);
+const stopHref = (s: Stop) => withBase(`/stops/${s.id}/`);
+
+const sourceIndex = new Map(d.sources.map((s, i) => [s.id, { n: i + 1, title: s.title }]));
 const recipes = (await getCollection('recipes')).filter((r) => r.data.stop.id === stop.id);
-const base = import.meta.env.BASE_URL;
-const youtubeVideoId = d.media.video?.url.match(/youtube\.com\/(?:watch\?v=|shorts\/)([A-Za-z0-9_-]+)/)?.[1];
-const isYouTubeShort = d.media.video?.url.includes('/shorts/');
+
+const facts = [
+  d.era && { label: 'When', value: d.era },
+  d.carriers && { label: 'Who carried it', value: d.carriers },
+  d.migrationWave && { label: 'Migration wave', value: d.migrationWave },
+  { label: 'Route', value: ROUTE_NOTES[d.route] },
+].filter((f): f is { label: string; value: string } => Boolean(f));
+
+// with both a video and an image, the video leads the hero and the image opens the story
+const extraImage = d.media.video && d.media.image ? d.media.image : undefined;
 ---
 
-<Base title={`${d.region}: ${d.title}`} description={d.summary}>
-  <p><a href={base}>← Back to roadmap</a></p>
-  <p class="region">
-    <span class={`badge route-${d.route}`}>{d.route}</span>
-    {d.status !== 'final' && <span class="badge">{d.status}</span>}
-  </p>
-  <h1>{d.region}: {d.title}</h1>
-  {(d.localName.script || d.localName.latin || d.localName.language || d.localName.nameLink || d.summary || d.media.video || d.carriers || d.migrationWave || d.era) && (
-    <div class="stop-title-layout">
-      <div>
-        {(d.localName.script || d.localName.latin || d.localName.language) && (
-          <p class="local-name">
-            <strong>{d.localName.script}</strong>
-            {d.localName.latin && <em> {d.localName.latin}</em>}
-            {d.localName.language && <span class="note"> · {d.localName.language}</span>}
-          </p>
-        )}
-        {d.localName.nameLink && <p class="note">{d.localName.nameLink}</p>}
-        {d.summary && <p>{d.summary}</p>}
-        {(d.carriers || d.migrationWave || d.era) && (
-          <ul>
-            {d.era && <li><strong>When:</strong> {d.era}</li>}
-            {d.carriers && <li><strong>Who carried it:</strong> {d.carriers}</li>}
-            {d.migrationWave && <li><strong>Migration wave:</strong> {d.migrationWave}</li>}
-          </ul>
-        )}
-      </div>
-      {d.media.video && (
-        <figure class:list={['stop-video', isYouTubeShort && 'stop-video-short']}>
-          {youtubeVideoId ? (
-            <iframe
-              src={`https://www.youtube.com/embed/${youtubeVideoId}?playsinline=1`}
-              title={d.media.video.caption ?? `${d.region} video`}
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              referrerpolicy="strict-origin-when-cross-origin"
-              allowfullscreen
-            />
-          ) : (
-            <p><a href={d.media.video.url}>{d.media.video.caption ?? 'Watch video'}</a></p>
-          )}
-          {youtubeVideoId && <figcaption><a href={d.media.video.url}>Watch on YouTube</a></figcaption>}
-        </figure>
-      )}
+<Base title={`${d.region}: ${d.title}`} description={d.summary} wrap={false}>
+  <article class="stop" aria-labelledby="stop-title">
+    <div class="wrap">
+      <StopTopBar
+        region={d.region}
+        no={no}
+        last={catalogueNo(lastIndex)}
+        prev={prev && { href: stopHref(prev), label: `${prevNo} · ${prev.data.region}` }}
+        next={next && { href: stopHref(next), label: `${nextNo} · ${next.data.region}` }}
+      />
     </div>
-  )}
 
-  {d.media.image && (
-    <figure>
-      <img src={d.media.image.src} alt={d.media.image.alt} style="max-width:100%;border-radius:12px" />
-      <figcaption class="note">{d.media.image.credit}</figcaption>
-    </figure>
-  )}
+    <header class="wrap stop__hero">
+      <StopHero stop={stop} no={no} regionZh={regionZh(stop.id)} />
+    </header>
 
-  {d.timeline.length > 0 && (
-    <section>
-      <h2>Historical timeline</h2>
-      <ol class="timeline">
-        {d.timeline.map((t) => (
-          <li>
-            <div class="period">{t.period}</div>
-            <h3>{t.heading}</h3>
-            <p>
-              {t.body}
-              {t.sources.map((id) => sourceIndex.has(id) && <sup><a href={`#src-${id}`}>[{sourceIndex.get(id)}]</a></sup>)}
-            </p>
-          </li>
-        ))}
-      </ol>
+    <section class="wrap stop__facts" aria-label="Key facts">
+      <FactStrip facts={facts} />
     </section>
-  )}
 
-  {d.comparison && (
-    <section>
-      <h2>How does it compare?</h2>
-      <div class="table-scroll">
-        <table>
-          <thead>
-            <tr><th>Feature</th><th>{d.comparison.reference}</th><th>{d.comparison.local}</th></tr>
-          </thead>
-          <tbody>
-            {d.comparison.rows.map((r) => (
-              <tr><th scope="row">{r.feature}</th><td>{r.reference}</td><td>{r.local}</td></tr>
+    {
+      (d.timeline.length > 0 || extraImage) && (
+        <section class="wrap section stop__section" aria-labelledby="story">
+          <Ornament name="divider" class="stop__divider" />
+          <SectionHeader as="h2" size="h2" id="story" kicker="The story" title="How it got here" />
+          {extraImage && (
+            <figure class="stop__figure">
+              <img src={withBase(extraImage.src)} alt={extraImage.alt} loading="lazy" decoding="async" />
+              <figcaption class="t-mono-caption">{extraImage.credit}</figcaption>
+            </figure>
+          )}
+          {d.timeline.length > 0 && <StoryList entries={d.timeline} sourceIndex={sourceIndex} />}
+        </section>
+      )
+    }
+
+    {
+      d.comparison && (
+        <section class="wrap section stop__section" aria-labelledby="compare">
+          <SectionHeader
+            as="h2"
+            size="h2"
+            id="compare"
+            kicker="Side by side"
+            title="How does it compare?"
+            intro={`${d.comparison.local} next to ${d.comparison.reference}, feature by feature.`}
+          />
+          <CompareTable comparison={d.comparison} region={d.region} />
+        </section>
+      )
+    }
+
+    {
+      d.swaps.length > 0 && (
+        <section class="wrap section stop__section" aria-labelledby="swaps">
+          <SectionHeader
+            as="h2"
+            size="h2"
+            id="swaps"
+            kicker="In the kitchen"
+            title="What changed in the kitchen"
+            intro="Ingredients and techniques that local cooks swapped, from the Cantonese way to theirs."
+          />
+          <SwapList swaps={d.swaps} />
+        </section>
+      )
+    }
+
+    {
+      recipes.length > 0 && (
+        <section class="wrap section stop__section" aria-labelledby="recipes">
+          <SectionHeader as="h2" size="h2" id="recipes" kicker="Cook it" title="Recipes from here" />
+          <ul class="stop__recipes" role="list">
+            {recipes.map((recipe) => (
+              <li>
+                <RecipeCard recipe={recipe} place={`${no} · ${d.region}`} />
+              </li>
             ))}
-          </tbody>
-        </table>
-      </div>
-      {d.comparison.note && <p class="note">{d.comparison.note}</p>}
-    </section>
-  )}
+          </ul>
+        </section>
+      )
+    }
 
-  {d.swaps.length > 0 && (
-    <section>
-      <h2>What changed in the kitchen</h2>
-      <ul>
-        {d.swaps.map((s) => <li>{s.from} → <strong>{s.to}</strong>{s.why && <span class="note"> ({s.why})</span>}</li>)}
-      </ul>
-    </section>
-  )}
+    {
+      d.sources.length > 0 && (
+        <section class="wrap section stop__section" id="sources" aria-labelledby="sources-title">
+          <SectionHeader
+            as="h2"
+            size="h2"
+            id="sources-title"
+            kicker="Sources"
+            title="Where this comes from"
+            intro="Numbers in the story point here. Notes say why the team chose each source."
+          />
+          <SourceList sources={d.sources} />
+        </section>
+      )
+    }
 
-  {recipes.length > 0 && (
-    <section>
-      <h2>Recipes from here</h2>
-      <ul>{recipes.map((r) => <li><a href={`${base}recipes/${r.id}/`}>{r.data.name}</a></li>)}</ul>
-    </section>
-  )}
+    {
+      import.meta.env.DEV && d.todo.length > 0 && (
+        <aside class="wrap section stop__todo" aria-labelledby="todo-title">
+          <h2 id="todo-title" class="t-h3">
+            Research to-do <span class="t-caption">(only visible in dev)</span>
+          </h2>
+          <ul class="t-small">
+            {d.todo.map((t) => (
+              <li>
+                <MixedText text={t} />
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )
+    }
+  </article>
 
-  {d.sources.length > 0 && (
-    <section>
-      <h2>Sources</h2>
-      <ol>
-        {d.sources.map((s) => (
-          <li id={`src-${s.id}`}>
-            {s.url ? <a href={s.url}>{s.title}</a> : s.title}
-            {s.type && <span class="note"> · {s.type}</span>}
-            {s.note && <div class="note">{s.note}</div>}
-          </li>
-        ))}
-      </ol>
-    </section>
-  )}
-
-  {import.meta.env.DEV && d.todo.length > 0 && (
-    <section class="todo">
-      <h2>Research to-do <span class="note">(only visible in dev)</span></h2>
-      <ul>{d.todo.map((t) => <li>{t}</li>)}</ul>
-    </section>
-  )}
+  <StopPager
+    prev={prev && { href: stopHref(prev), no: prevNo, region: prev.data.region, regionZh: regionZh(prev.id) }}
+    next={next && { href: stopHref(next), no: nextNo, region: next.data.region, regionZh: regionZh(next.id) }}
+  />
 </Base>
+
+<style>
+  .stop__hero {
+    margin-top: var(--space-48);
+  }
+  .stop__facts {
+    margin-top: var(--space-48);
+  }
+  .stop__section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-32);
+  }
+  /* Ornament does not take the page scope, hence :global */
+  :global(.stop__divider) {
+    margin-bottom: var(--space-16);
+  }
+  .stop__figure {
+    max-width: 588px;
+    margin: 0;
+  }
+  .stop__figure img {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-object);
+  }
+  .stop__figure figcaption {
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+  }
+  .stop__recipes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    gap: var(--space-24);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .stop__recipes > li {
+    display: flex;
+  }
+  .stop__recipes > li > :global(*) {
+    flex: 1 1 auto;
+  }
+  .stop__todo {
+    padding: var(--space-16) var(--space-24);
+    border: 1.5px dashed var(--color-border-ink);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-surface);
+  }
+  .stop__todo h2 {
+    margin: 0 0 var(--space-8);
+  }
+  .stop__todo h2 span {
+    color: var(--color-text-secondary);
+  }
+  .stop__todo ul {
+    margin: 0;
+    padding-left: 1.25em;
+  }
+</style>

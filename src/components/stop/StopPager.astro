@@ -1,0 +1,149 @@
+---
+/**
+ * Previous / next bar at the foot of a stop page (Figma: Nav/Stop pager
+ * 55:1156): full-bleed surface band with a hairline on top, previous stop on the
+ * left, an "All stops" secondary button in the middle and the next stop on the
+ * right. Each side is one link (icon circle + mono label + serif stop name).
+ * Place it as the last child of <main>; it cancels main's bottom padding so it
+ * sits on the footer.
+ *
+ * Props
+ * - prev?: { href, no, region, regionZh? }
+ * - next?: { href, no, region, regionZh? }
+ */
+import Button from '../ui/Button.astro';
+import IconLink from './IconLink.astro';
+import { withBase } from '../../lib/site';
+
+interface Neighbour {
+  href: string;
+  no: string;
+  region: string;
+  regionZh?: string;
+}
+interface Props {
+  prev?: Neighbour;
+  next?: Neighbour;
+}
+const { prev, next } = Astro.props;
+---
+
+<nav class="stop-pager" aria-label="Previous and next stop">
+  <div class="wrap stop-pager__inner">
+    <div class="stop-pager__side stop-pager__side--prev">
+      {
+        prev && (
+          <a class="stop-pager__link" href={prev.href} rel="prev">
+            <IconLink direction="previous" label="" decorative />
+            <span class="stop-pager__text">
+              <span class="stop-pager__label t-mono-label">Previous</span>
+              <span class="stop-pager__name t-h3">
+                {prev.no} · {prev.region}
+                {prev.regionZh && <span lang="zh-HK">{prev.regionZh}</span>}
+              </span>
+            </span>
+          </a>
+        )
+      }
+    </div>
+
+    <Button variant="secondary" href={withBase('/stops/')} class="stop-pager__all">All stops</Button>
+
+    <div class="stop-pager__side stop-pager__side--next">
+      {
+        next && (
+          <a class="stop-pager__link" href={next.href} rel="next">
+            <span class="stop-pager__text">
+              <span class="stop-pager__label t-mono-label">Next</span>
+              <span class="stop-pager__name t-h3">
+                {next.no} · {next.region}
+                {next.regionZh && <span lang="zh-HK">{next.regionZh}</span>}
+              </span>
+            </span>
+            <IconLink direction="next" label="" decorative />
+          </a>
+        )
+      }
+    </div>
+  </div>
+</nav>
+
+<style>
+  .stop-pager {
+    margin-top: var(--section-gap);
+    /* sit flush on the footer: cancel .site-main's bottom padding */
+    margin-bottom: calc(-1 * var(--section-gap));
+    border-top: 1px solid var(--color-border-subtle);
+    background: var(--color-bg-surface);
+  }
+  .stop-pager__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-24);
+    padding-block: var(--space-24);
+  }
+  .stop-pager__side {
+    display: flex;
+    min-width: 0;
+  }
+  .stop-pager__side--next {
+    justify-content: flex-end;
+    text-align: right;
+  }
+  .stop-pager__link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-16);
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
+  }
+  .stop-pager__text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+  }
+  .stop-pager__side--next .stop-pager__text {
+    align-items: flex-end;
+  }
+  .stop-pager__label {
+    color: var(--color-text-secondary);
+  }
+  .stop-pager__name {
+    color: var(--color-text-heading);
+  }
+  .stop-pager__name span {
+    margin-left: 0.25em;
+    white-space: nowrap; /* never split 夏威夷 across lines */
+  }
+  .stop-pager__link:hover .stop-pager__name {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+  .stop-pager__link:hover :global(.icon-link) {
+    background: var(--color-bg-selected);
+    border-color: var(--color-border-inverse);
+  }
+
+  @media (max-width: 720px) {
+    .stop-pager__inner {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-16);
+    }
+    .stop-pager__inner > :global(.stop-pager__all) {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      justify-self: center;
+    }
+    .stop-pager__link {
+      gap: var(--space-8);
+    }
+    .stop-pager__name {
+      font-size: var(--t-body-size);
+      line-height: var(--t-body-line);
+    }
+  }
+</style>

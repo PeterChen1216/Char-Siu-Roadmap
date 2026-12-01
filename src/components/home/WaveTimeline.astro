@@ -1,0 +1,296 @@
+---
+/**
+ * Graphic/Wave timeline (Figma 55:1298), drawn as inline SVG from data.
+ * Three migration waves to scale on an 1840–2030 axis. Bars use the map
+ * legend's line patterns: Wave 1 solid, Wave 2 dashed, Wave 3 dashed with a
+ * dotted tail to 2030 because it is still going on.
+ *
+ * Two drawings from the same data:
+ * - wide (Figma layout, 1200 x 200, axis inset 24 each side:
+ *   x = 24 + (year − 1840) / 190 × 1152). Keeps at least 880px and scrolls
+ *   sideways inside its box when the column is narrower.
+ * - compact (phones and small tablets, under 900px): one lane per wave, labels above each bar,
+ *   ticks every 40 years.
+ */
+
+const START = 1840;
+const END = 2030;
+
+interface Wave {
+  range: string;
+  label: string;
+  from: number;
+  to: number;
+  style: 'solid' | 'dashed';
+  /** wide layout: top of the two-line label */
+  labelY: number;
+  /** label anchored at the band start or at the axis end */
+  align: 'start' | 'end';
+  /** wide layout: vertical leader from the label down to the band */
+  leader?: boolean;
+  /** dotted tail to the end of the axis (ongoing) */
+  ongoing?: boolean;
+}
+
+const waves: Wave[] = [
+  {
+    range: '1850s–1920s',
+    label: 'Wave 1 · Pearl River Delta labourers',
+    from: 1850,
+    to: 1924,
+    style: 'solid',
+    labelY: 68,
+    align: 'start',
+  },
+  {
+    range: '1984–1997',
+    label: 'Wave 2 · Hongkongers to Canada',
+    from: 1984,
+    to: 1997,
+    style: 'dashed',
+    labelY: 0,
+    align: 'start',
+    leader: true,
+  },
+  {
+    range: '2021–',
+    label: 'Wave 3 · Hongkongers to the UK',
+    from: 2021,
+    to: 2026,
+    style: 'dashed',
+    labelY: 68,
+    align: 'end',
+    ongoing: true,
+  },
+];
+
+const summary =
+  'Timeline, 1840 to 2030. Wave 1, Pearl River Delta labourers, 1850s to 1920s. Wave 2, Hongkongers to Canada, 1984 to 1997. Wave 3, Hongkongers to the UK, 2021 and still going.';
+
+/** Build a year -> x scale for an axis inset `inset` px inside `width`, rounded to whole px. */
+const scale = (width: number, inset: number) => (year: number) =>
+  Math.round(inset + ((year - START) / (END - START)) * (width - inset * 2));
+
+/* ---- wide layout (Figma) ---- */
+const W = { width: 1200, height: 200, inset: 24, axisY: 164, tick: 8, bandY: 120, bandH: 28 };
+const wx = scale(W.width, W.inset);
+const wideTicks = [1840, 1860, 1880, 1900, 1920, 1940, 1960, 1980, 2000, 2020, 2030];
+
+/* ---- compact layout (phones) ---- */
+const C = { width: 360, inset: 12, lane: 72, bandOffset: 40, bandH: 16, tick: 6 };
+const cx = scale(C.width, C.inset);
+const compactAxisY = C.lane * waves.length;
+const compactHeight = compactAxisY + 30;
+const compactTicks = [1840, 1880, 1920, 1960, 2000, 2030];
+const axisEnd = (width: number, inset: number) => width - inset;
+---
+
+<div class="wave-timeline">
+  {/* wide: the Figma drawing */}
+  <div class="wave-timeline__scroll" role="region" aria-label="Wave timeline (scrolls sideways)" tabindex="0">
+    <svg
+      class="wave-timeline__svg wave-timeline__svg--wide"
+      viewBox={`0 0 ${W.width} ${W.height}`}
+      width={W.width}
+      height={W.height}
+      role="img"
+      aria-label={summary}
+      focusable="false"
+    >
+      {
+        waves.map((wave) => {
+          const x0 = wx(wave.from);
+          const x1 = wx(wave.to);
+          const end = axisEnd(W.width, W.inset);
+          const labelX = wave.align === 'end' ? end : x0;
+          return (
+            <g>
+              <text class="wt-range" x={labelX} y={wave.labelY + 14.5} text-anchor={wave.align}>
+                {wave.range}
+              </text>
+              <text class="wt-label" x={labelX} y={wave.labelY + 39} text-anchor={wave.align}>
+                {wave.label}
+              </text>
+              {wave.leader && <line class="wt-leader" x1={x0 + 0.5} x2={x0 + 0.5} y1={wave.labelY + 52} y2={W.bandY - 4} />}
+              {wave.style === 'solid' ? (
+                <rect class="wt-band wt-band--solid" x={x0} y={W.bandY} width={x1 - x0} height={W.bandH} rx="4" />
+              ) : (
+                <rect class="wt-band wt-band--dashed" x={x0 + 1} y={W.bandY + 1} width={x1 - x0 - 2} height={W.bandH - 2} rx="3" />
+              )}
+              {wave.ongoing && (
+                <line class="wt-ongoing" x1={x1 + 5} x2={end - 1} y1={W.bandY + W.bandH / 2} y2={W.bandY + W.bandH / 2} />
+              )}
+            </g>
+          );
+        })
+      }
+      <g>
+        <line class="wt-axis" x1={W.inset} x2={axisEnd(W.width, W.inset)} y1={W.axisY + 0.5} y2={W.axisY + 0.5} />
+        {
+          wideTicks.map((year) => (
+            <>
+              <line class="wt-axis" x1={wx(year) + 0.5} x2={wx(year) + 0.5} y1={W.axisY} y2={W.axisY + W.tick} />
+              <text class="wt-year" x={wx(year)} y={W.axisY + 30.5} text-anchor="middle">
+                {year}
+              </text>
+            </>
+          ))
+        }
+      </g>
+    </svg>
+  </div>
+
+  {/* compact: phones */}
+  <svg
+    class="wave-timeline__svg wave-timeline__svg--compact"
+    viewBox={`0 0 ${C.width} ${compactHeight}`}
+    width={C.width}
+    height={compactHeight}
+    role="img"
+    aria-label={summary}
+    focusable="false"
+  >
+    {
+      waves.map((wave, i) => {
+        const top = i * C.lane;
+        const x0 = cx(wave.from);
+        const x1 = cx(wave.to);
+        const end = axisEnd(C.width, C.inset);
+        const labelX = wave.align === 'end' || x0 > C.width / 2 ? end : x0;
+        const anchor = labelX === end ? 'end' : 'start';
+        const bandY = top + C.bandOffset;
+        return (
+          <g>
+            <text class="wt-range wt-range--compact" x={labelX} y={top + 13} text-anchor={anchor}>
+              {wave.range}
+            </text>
+            <text class="wt-label wt-label--compact" x={labelX} y={top + 31} text-anchor={anchor}>
+              {wave.label}
+            </text>
+            {wave.style === 'solid' ? (
+              <rect class="wt-band wt-band--solid" x={x0} y={bandY} width={x1 - x0} height={C.bandH} rx="3" />
+            ) : (
+              <rect
+                class="wt-band wt-band--dashed wt-band--compact"
+                x={x0 + 1}
+                y={bandY + 1}
+                width={Math.max(x1 - x0 - 2, 6)}
+                height={C.bandH - 2}
+                rx="2"
+              />
+            )}
+            {wave.ongoing && (
+              <line class="wt-ongoing" x1={x1 + 4} x2={end} y1={bandY + C.bandH / 2} y2={bandY + C.bandH / 2} />
+            )}
+            {/* faint guide from the band down to the axis */}
+            <line class="wt-guide" x1={x0 + 0.5} x2={x0 + 0.5} y1={bandY + C.bandH} y2={compactAxisY} />
+          </g>
+        );
+      })
+    }
+    <g>
+      <line class="wt-axis" x1={C.inset} x2={axisEnd(C.width, C.inset)} y1={compactAxisY + 0.5} y2={compactAxisY + 0.5} />
+      {
+        compactTicks.map((year, i) => (
+          <>
+            <line class="wt-axis" x1={cx(year) + 0.5} x2={cx(year) + 0.5} y1={compactAxisY} y2={compactAxisY + C.tick} />
+            <text
+              class="wt-year wt-year--compact"
+              x={cx(year)}
+              y={compactAxisY + 22}
+              text-anchor={i === 0 ? 'start' : i === compactTicks.length - 1 ? 'end' : 'middle'}
+            >
+              {year}
+            </text>
+          </>
+        ))
+      }
+    </g>
+  </svg>
+</div>
+
+<style>
+  .wave-timeline__scroll {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    /* keep the year labels clear of a scrollbar */
+    padding-bottom: var(--space-4);
+  }
+  .wave-timeline__scroll:focus-visible {
+    outline-offset: 4px;
+  }
+  .wave-timeline__svg {
+    display: block;
+    height: auto;
+    overflow: visible;
+  }
+  .wave-timeline__svg--wide {
+    width: 100%;
+    min-width: 880px;
+  }
+  .wave-timeline__svg--compact {
+    display: none;
+    width: 100%;
+    max-width: 420px;
+  }
+  @media (max-width: 899.98px) {
+    .wave-timeline__scroll {
+      display: none;
+    }
+    .wave-timeline__svg--compact {
+      display: block;
+    }
+  }
+
+  .wt-axis {
+    stroke: var(--color-border-strong);
+    stroke-width: 1;
+  }
+  .wt-year,
+  .wt-range {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.02em;
+    fill: var(--color-text-secondary);
+  }
+  .wt-label {
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 600;
+    fill: var(--color-text-heading);
+  }
+  .wt-range--compact,
+  .wt-year--compact {
+    font-size: 12px;
+  }
+  .wt-label--compact {
+    font-size: 13px;
+  }
+  .wt-leader {
+    stroke: var(--color-border-default);
+    stroke-width: 1;
+  }
+  .wt-guide {
+    stroke: var(--color-border-subtle);
+    stroke-width: 1;
+  }
+  .wt-band--solid {
+    fill: var(--color-bg-accent);
+  }
+  .wt-band--dashed {
+    fill: var(--color-bg-inset);
+    stroke: var(--color-border-inverse);
+    stroke-width: 2;
+    stroke-dasharray: 6 4;
+  }
+  .wt-band--compact {
+    stroke-dasharray: 4 3;
+  }
+  .wt-ongoing {
+    stroke: var(--color-border-inverse);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 0.5 5.2;
+  }
+</style>

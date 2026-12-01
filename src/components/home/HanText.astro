@@ -1,0 +1,24 @@
+---
+/**
+ * Renders a string and wraps every run of Chinese characters in
+ * <span lang="…"> so the :lang() font rules pick the right face
+ * ("Suiyuan Shidan 隨園食單" -> Latin text + <span lang="zh-HK">隨園食單</span>).
+ *
+ * Props
+ * - text: string
+ * - lang?: string   lang for the Han runs (default 'zh-HK')
+ */
+interface Props {
+  text: string;
+  lang?: string;
+}
+const { text, lang = 'zh-HK' } = Astro.props;
+
+const HAN = /([\p{Script=Han}　-〿＀-￯]+)/u;
+const parts = text
+  .split(HAN)
+  .filter(Boolean)
+  .map((part) => ({ part, han: HAN.test(part) }));
+---
+
+{parts.map(({ part, han }) => (han ? <span lang={lang}>{part}</span> : part))}

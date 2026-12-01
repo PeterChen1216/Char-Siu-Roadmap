@@ -9,8 +9,32 @@ INFO 358 Final Food Media Project, by Peter Chen, Dongjun Ma, and Oscar Chao.
 
 ## Stack
 
-[Astro 7](https://astro.build) static site + React islands (the Leaflet map), content in YAML,
-deployed on Vercel.
+[Astro 7](https://astro.build) static site + a React island for the interactive map, content in YAML,
+deployed on Vercel. The map is an SVG drawn at build time with d3-geo from Natural Earth coastlines
+(world-atlas); no map tiles, no trackers, and it works as plain links without JavaScript.
+
+## Design
+
+The UI follows the team's [Figma file](https://www.figma.com/design/7nrJBfjlZZ5uHWBWk5pT9T)
+("cream paper + olive": museum-exhibit cards, paper-cut 窗花 ornaments, Hong Kong old-school signs).
+
+- [docs/design-system.md](docs/design-system.md): tokens, type, fonts, components and the rules
+  (colours only through `src/styles/tokens.css`, `lang` attributes on every non-English run).
+- English only for now; 简体中文 and 粵語 show as "Coming soon" in the language switcher.
+
+## Pages
+
+| URL | What it is | Built from |
+|---|---|---|
+| `/` | Home: hero, the exhibit wall, Stop 00, three waves, media layer, map hand-off | `src/components/home/`, stops |
+| `/map/` | Interactive map: pins, routes, stop cards and a synced stop list | stops |
+| `/stops/` | Every stop as a catalogue card | stops |
+| `/stops/<id>/` | One stop: name, story timeline, comparison, kitchen swaps, recipes, sources | one stop YAML |
+| `/names/` | Name board: the local names of char siu | stops (`localName`) |
+| `/recipes/` | Recipe gallery | recipes |
+| `/recipes/<id>/` | One recipe (the nav's "How to make your Char Siu" is `/recipes/original-char-siu/`) | one recipe YAML |
+| `/about/` | Creator team, sources & credits, corrections | stops, recipes |
+| `/404` | Not-found page (Vercel serves `404.html`) | |
 
 ## Run it locally
 
@@ -29,10 +53,13 @@ src/
   content.config.ts        # schema for stops and recipes (what fields exist, which are required)
   content/stops/*.yaml     # one file per roadmap stop  ← most of our work goes here
   content/recipes/*.yaml   # recipe gallery entries, each linked to a stop
-  components/RoadMap.tsx   # interactive map (React + Leaflet)
-  pages/                   # index (map + stops), stops/[id], recipes/, recipes/[id]
+  components/map/          # interactive map (AtlasMap.astro + MapCards.tsx React island)
+  components/ui/           # shared design-system components (Button, Card, Badge, ...)
+  components/{home,stop,recipe,site}/  # page sections, nav and footer
+  styles/tokens.css        # design tokens from the Figma variables (the only file with hex colours)
+  pages/                   # see the Pages table above
 public/media/<stop-id>/    # images we have the right to use
-docs/                      # proposal and planning doc
+docs/                      # proposal, planning doc and design-system.md
 ```
 
 ## Adding or editing a stop

@@ -1,34 +1,155 @@
 ---
-import { getCollection, getEntry } from 'astro:content';
+/**
+ * /recipes/: recipe index. Section header, a 3-up grid of Card/Recipe cards
+ * fed by src/content/recipes/*.yaml (ordered by their stop's place on the
+ * route), and an Evidence/Gap note naming the stops that have no recipe yet.
+ */
+import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import SectionHeader from '../../components/ui/SectionHeader.astro';
+import Ornament from '../../components/ui/Ornament.astro';
+import Badge from '../../components/ui/Badge.astro';
+import RecipeCard from '../../components/recipe/RecipeCard.astro';
+import GapNote from '../../components/recipe/GapNote.astro';
+import { withBase } from '../../lib/site';
+import { langForLanguage, plural, stopNumber } from '../../components/recipe/recipe-utils';
 
+const stops = (await getCollection('stops')).sort((a, b) => a.data.order - b.data.order);
 const recipes = await getCollection('recipes');
-const rows = await Promise.all(
-  recipes.map(async (r) => ({ recipe: r, stop: await getEntry(r.data.stop) })),
-);
-const base = import.meta.env.BASE_URL;
+
+const rows = recipes
+  .map((recipe) => {
+    const stop = stops.find((s) => s.id === recipe.data.stop.id);
+    return { recipe, stop };
+  })
+  .sort(
+    (a, b) =>
+      (a.stop?.data.order ?? Number.POSITIVE_INFINITY) - (b.stop?.data.order ?? Number.POSITIVE_INFINITY) ||
+      a.recipe.data.name.localeCompare(b.recipe.data.name),
+  );
+
+const stopsWithRecipe = new Set(rows.map((row) => row.stop?.id));
+const waiting = stops.filter((stop) => !stopsWithRecipe.has(stop.id)).map((stop) => stop.data.region);
+const waitingList = new Intl.ListFormat('en', { style: 'long', type: 'conjunction' }).format(waiting);
+
+const cards = rows.map(({ recipe, stop }) => {
+  const d = recipe.data;
+  const number = stop ? stopNumber(stop.id, stops) : undefined;
+  const meta = [d.serves && `Serves ${d.serves}`, plural(d.ingredients.length, 'ingredient'), plural(d.steps.length, 'step')]
+    .filter(Boolean)
+    .join(' · ');
+  const changed = d.ingredients.filter((i) => i.changed).length + d.steps.filter((s) => s.changed).length;
+  return {
+    id: recipe.id,
+    href: withBase(`/recipes/${recipe.id}/`),
+    name: d.name,
+    localName: d.localName || undefined,
+    lang: langForLanguage(stop?.data.localName.language),
+    place: [number, stop?.data.region].filter(Boolean).join(' · ') || 'Recipe',
+    badge: stop?.data.route === 'origin' ? 'Reference' : changed > 0 ? 'Adapted' : undefined,
+    meta,
+    image: stop?.data.media.image,
+  };
+});
 ---
 
-<Base title="Recipes">
-  <h1>Recipe gallery</h1>
-  <p>Each recipe marks the ingredients and steps that differ from the Cantonese original, and says where the recipe came from.</p>
-  {rows.length === 0 ? (
-    <p class="note">No recipes yet. Add one in <code>src/content/recipes/</code> (copy <code>_template.yaml</code>).</p>
-  ) : (
-    <ul class="stops recipe-list">
-      {rows.map(({ recipe, stop }) => (
-        <li class="card">
-          <a href={`${base}recipes/${recipe.id}/`}>
-            <div class="local">{recipe.data.localName ?? recipe.data.name}</div>
-            <div class="region">{stop?.data.region}</div>
-            <p>{recipe.data.name}</p>
-            <p class="note ingredient-preview">
-              <strong>Ingredients:</strong> {recipe.data.ingredients.slice(0, 4).map((ingredient) => `${ingredient.amount ? `${ingredient.amount} ` : ''}${ingredient.item}`).join(' · ')}
-              {recipe.data.ingredients.length > 4 && ` + ${recipe.data.ingredients.length - 4} more`}
-            </p>
-          </a>
-        </li>
-      ))}
-    </ul>
-  )}
+<Base
+  title="Recipes"
+  description="Recipes from the stops on the char siu route. Each one marks what changed from the Cantonese original and says where it came from."
+>
+  <div class="recipes-index">
+    <div class="recipes-index__head">
+      <SectionHeader
+        as="h1"
+        kicker="Recipes"
+        title="Kitchens along the route"
+        intro="Each recipe marks the ingredients and steps that differ from the Cantonese original, and says where the recipe came from."
+      />
+      <Ornament name="window-flower" size={128} class="recipes-index__flower" />
+    </div>
+
+    <p class="recipes-index__legend t-caption">
+      <Badge tone="olive">Changed</Badge>
+      <span>marks an ingredient or step that differs from the Cantonese original.</span>
+    </p>
+
+    <Ornament name="divider" class="recipes-index__divider" />
+
+    <h2 class="sr-only">All recipes</h2>
+    {
+      cards.length === 0 ? (
+        <GapNote label="No recipes yet">
+          <p>
+            Add one in <code>src/content/recipes/</code> (copy <code>_template.yaml</code>).
+          </p>
+        </GapNote>
+      ) : (
+        <ul class="recipes-index__grid" role="list">
+          {cards.map((card) => (
+            <RecipeCard
+              href={card.href}
+              name={card.name}
+              localName={card.localName}
+              lang={card.lang}
+              place={card.place}
+              badge={card.badge}
+              meta={card.meta}
+              image={card.image}
+              headingLevel="h3"
+            />
+          ))}
+          {waiting.length > 0 && (
+            <GapNote as="li" label="More recipes are being tested" class="recipes-index__gap">
+              <p>Each new recipe will mark what changed from the Cantonese original and cite where it came from.</p>
+              <p>Stops without a recipe yet: {waitingList}.</p>
+            </GapNote>
+          )}
+        </ul>
+      )
+    }
+  </div>
 </Base>
+
+<style>
+  .recipes-index__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-32);
+  }
+  .recipes-index__head :global(.recipes-index__flower) {
+    margin-right: var(--space-24);
+  }
+  .recipes-index__legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-8);
+    margin: var(--space-24) 0 0;
+    color: var(--color-text-secondary);
+  }
+  .recipes-index :global(.recipes-index__divider) {
+    margin-block: var(--space-32) var(--space-48);
+  }
+
+  /* 3-up at 1200 (384 + 24 + 384 + 24 + 384), 2-up on tablets, 1-up on phones.
+     auto-fill keeps a lone card at 384 and left-aligned. */
+  .recipes-index__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    gap: var(--space-24);
+    align-items: stretch;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .recipes-index__grid :global(.recipes-index__gap) {
+    align-self: start;
+  }
+
+  @media (max-width: 720px) {
+    .recipes-index__head :global(.recipes-index__flower) {
+      display: none;
+    }
+  }
+</style>

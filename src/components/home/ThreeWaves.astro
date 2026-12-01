@@ -1,0 +1,150 @@
+---
+/**
+ * Home · Three waves (Figma 149:405): section header, three minibus placards,
+ * the wave timeline and three Card/Wave (55:479) summaries.
+ * The nav's "Immigrants Story" link points here (#three-waves).
+ */
+import SectionHeader from '../ui/SectionHeader.astro';
+import Card from '../ui/Card.astro';
+import Badge from '../ui/Badge.astro';
+import EvidenceStamp from '../ui/EvidenceStamp.astro';
+import MinibusPlacard from './MinibusPlacard.astro';
+import WaveTimeline from './WaveTimeline.astro';
+import { getOrderedStops, catalogueNos } from '../stop/stops';
+
+const stops = await getOrderedStops();
+
+/** "Seeded stops 01 · 02 · 04", numbered like the map and the stop pages (from the stops collection). */
+function seededLine(ids: string[]): string {
+  const nos = catalogueNos(stops, ids);
+  if (nos.length === 0) return 'No stop on the map yet';
+  return `${nos.length === 1 ? 'Seeded stop' : 'Seeded stops'} ${nos.join(' · ')}`;
+}
+
+const placards = [
+  { destination: '往 檀香山', english: 'Honolulu', years: '1852–' },
+  { destination: '往 溫哥華', english: 'Vancouver', years: '1984–97' },
+  { destination: '往 倫敦', english: 'London', years: '2021–' },
+];
+
+interface WaveCard {
+  badge: string;
+  years: string;
+  text: string;
+  seeded: string;
+  evidence: 'documented' | 'reported' | 'story';
+}
+const waves: WaveCard[] = [
+  {
+    badge: 'Wave 1',
+    years: '1850s–',
+    text: 'Pearl River Delta labourers to Hawaii, California and Malaya.',
+    seeded: seededLine(['north-america', 'malaysia', 'hawaii']),
+    evidence: 'documented',
+  },
+  {
+    badge: 'Wave 2',
+    years: '1984–1997',
+    text: 'About 335,000 Hongkongers moved to Canada (reported, per SCMP).',
+    seeded: seededLine(['north-america']),
+    evidence: 'reported',
+  },
+  {
+    badge: 'Wave 3',
+    years: '2021–',
+    text: '189,347 BN(O) visas granted to Hongkongers by Sept 2026.',
+    // no UK stop in src/content/stops yet
+    seeded: seededLine(['united-kingdom', 'uk', 'london']),
+    evidence: 'documented',
+  },
+];
+---
+
+<section id="three-waves" class="waves wrap" aria-labelledby="three-waves-title">
+  <SectionHeader
+    id="three-waves-title"
+    kicker="Three waves"
+    title="Three waves carried it out"
+    intro="Most people who took char siu abroad were Cantonese. Each wave seeded new stops."
+  />
+
+  <ul class="waves__placards" aria-label="Destinations">
+    {placards.map((p) => <MinibusPlacard as="li" {...p} />)}
+  </ul>
+
+  <WaveTimeline />
+
+  <ul class="waves__cards">
+    {
+      waves.map((wave) => (
+        <Card as="li" padding="lg" class="wave-card">
+          <Badge>{wave.badge}</Badge>
+          <h3 class="wave-card__years t-h2">
+            <span class="sr-only">{wave.badge}: </span>
+            {wave.years}
+          </h3>
+          <p class="wave-card__text t-body">{wave.text}</p>
+          <p class="wave-card__seeded t-mono-caption">{wave.seeded}</p>
+          <EvidenceStamp type={wave.evidence} />
+        </Card>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .waves {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-48);
+    padding-block: var(--section-gap);
+  }
+  .waves__placards,
+  .waves__cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-24);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .waves__cards {
+    align-items: stretch;
+  }
+  .wave-card {
+    align-items: flex-start;
+  }
+  .wave-card__years {
+    margin: 0;
+    color: var(--color-text-heading);
+  }
+  .wave-card__text {
+    margin: 0;
+    color: var(--color-text-primary);
+  }
+  .wave-card__seeded {
+    margin: 0;
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 1023.98px) {
+    .waves__cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 960px) {
+    .waves__placards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 680px) {
+    .waves__placards {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-16);
+    }
+    .waves__cards {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

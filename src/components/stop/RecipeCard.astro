@@ -1,0 +1,108 @@
+---
+/**
+ * Recipe card on a stop page (Figma: Card/Recipe 55:409): mono place row with a
+ * serves badge, the dish in its own script, the English name, a meta line and
+ * a link into the recipe. The Figma photo slot and the "Add to compare"
+ * checkbox are left out: there are no cleared photos yet and the compare tray
+ * is not part of the stop page.
+ *
+ * Props
+ * - recipe: CollectionEntry<'recipes'>
+ * - place: string     mono place row, e.g. "00 · Guangdong"
+ */
+import type { CollectionEntry } from 'astro:content';
+import Card from '../ui/Card.astro';
+import Badge from '../ui/Badge.astro';
+import LocalName from './LocalName.astro';
+import { withBase } from '../../lib/site';
+
+interface Props {
+  recipe: CollectionEntry<'recipes'>;
+  place: string;
+}
+const { recipe, place } = Astro.props;
+const r = recipe.data;
+const meta = [
+  `${r.ingredients.length} ingredients`,
+  `${r.steps.length} steps`,
+  r.ingredients.some((i) => i.changed) || r.steps.some((s) => s.changed) ? 'marks what changed' : undefined,
+]
+  .filter(Boolean)
+  .join(' · ');
+---
+
+<Card as="article" interactive class="recipe-card">
+  <div class="recipe-card__place">
+    <p class="t-mono-label">{place}</p>
+    {r.serves && <Badge tone="outline">Serves {r.serves}</Badge>}
+  </div>
+  {
+    r.localName ? (
+      <>
+        <LocalName script={r.localName} language="" as="p" class="recipe-card__dish ff-serif" />
+        <h3 class="recipe-card__name t-body">
+          <a class="card__link" href={withBase(`/recipes/${recipe.id}/`)}>
+            {r.name}
+          </a>
+        </h3>
+      </>
+    ) : (
+      <h3 class="recipe-card__dish">
+        <a class="card__link" href={withBase(`/recipes/${recipe.id}/`)}>
+          {r.name}
+        </a>
+      </h3>
+    )
+  }
+  <p class="recipe-card__meta t-caption">{meta}</p>
+  <hr class="recipe-card__rule" />
+  <p class="recipe-card__open t-ui" aria-hidden="true">Open recipe <span>→</span></p>
+</Card>
+
+<style>
+  .recipe-card__place {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+  }
+  .recipe-card__place p {
+    flex: 1 1 auto;
+    margin: 0;
+    color: var(--color-text-heading);
+  }
+  /* also set on LocalName's element, hence :global */
+  :global(.card-ui) :global(.recipe-card__dish) {
+    margin: 0;
+    color: var(--color-text-heading);
+    font-size: var(--t-h2-size);
+    line-height: var(--t-h2-line);
+    font-weight: 600;
+  }
+  .recipe-card__name {
+    margin: 0;
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+    font-size: var(--t-body-size);
+    line-height: var(--t-body-line);
+    font-weight: 400;
+  }
+  .recipe-card__meta {
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
+  .recipe-card__rule {
+    width: 100%;
+    margin: 0;
+  }
+  .recipe-card__open {
+    margin: 0;
+    color: var(--color-text-link);
+  }
+  .recipe-card__open span {
+    display: inline-block;
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+  :global(.card-ui:hover) .recipe-card__open span {
+    transform: translateX(3px);
+  }
+</style>

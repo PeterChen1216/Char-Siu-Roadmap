@@ -1,0 +1,114 @@
+---
+/**
+ * Atlas map (Figma Map/Canvas 55:3748, map style board 5:38 "06 · Map style").
+ *
+ * The world is drawn here at build time with d3-geo from Natural Earth
+ * (world-atlas land-110m): Pacific-centred Natural Earth projection, cream sea,
+ * sage land with a 1px olive coast, a faint 30° graticule. Pins and routes
+ * come from the stops collection; <MapCards> (React, client:visible) adds the
+ * pins, cards, key and (variant "full") the synced stop list on top.
+ *
+ * Props
+ * - variant?: 'compact' | 'full'   compact = map + key (1200×680, for the home page);
+ *                                  full = map + key + stop list (1200×760, /map/)
+ * - id?: string                    id prefix, unique per page (default `atlas-${variant}`)
+ * - caption?: boolean              show the projection / data credit line (default true)
+ * - class?: string
+ */
+import { getCollection } from 'astro:content';
+import type { Topology } from 'topojson-specification';
+import landTopology from 'world-atlas/land-110m.json';
+import { withBase } from '../../lib/site';
+import { nameRuns } from './localName';
+import { projectMap } from './project';
+import type { MapStopData } from './types';
+import MapCards from './MapCards';
+import './atlas-map.css';
+
+interface Props {
+  variant?: 'compact' | 'full';
+  id?: string;
+  caption?: boolean;
+  class?: string;
+}
+
+const { variant = 'compact', id = `atlas-${variant}`, caption = true, class: className } = Astro.props;
+
+const WIDTH = 1200;
+const HEIGHT = variant === 'full' ? 760 : 680;
+
+const entries = (await getCollection('stops')).sort((a, b) => a.data.order - b.data.order);
+
+const map = projectMap({
+  topology: landTopology as unknown as Topology,
+  stops: entries.map((e) => ({ id: e.id, route: e.data.route, lat: e.data.coords.lat, lng: e.data.coords.lng })),
+  width: WIDTH,
+  height: HEIGHT,
+});
+
+const stops: MapStopData[] = entries.map((entry, index) => {
+  const d = entry.data;
+  const projected = map.stops[index];
+  return {
+    id: entry.id,
+    num: String(index).padStart(2, '0'),
+    region: d.region,
+    title: d.title,
+    href: withBase(`/stops/${entry.id}/`),
+    route: d.route,
+    status: d.status,
+    era: d.era || undefined,
+    summary: d.summary.trim(),
+    localName: {
+      text: d.localName.script,
+      runs: nameRuns(d.localName.script, d.localName.language),
+      latin: d.localName.latin || undefined,
+      language: d.localName.language,
+    },
+    hasVideo: Boolean(d.media.video?.url),
+    pins: projected.pins,
+    labelLeft: projected.pins.xl.x > 70,
+    leaders: projected.leaders,
+    routePath: projected.routePath,
+  };
+});
+
+const origin = entries.find((e) => e.data.route === 'origin');
+const descId = `${id}-desc`;
+---
+
+<figure class:list={['atlas-map', `atlas-map--${variant}`, className]} id={id} aria-describedby={descId}>
+  <p class="sr-only" id={descId}>
+    Map of {stops.length} stops{origin && `, with a route from ${origin.data.region} to each of the others`}. Each pin
+    is a button: press Enter to open the stop's card, then Tab into it. Escape closes the card.
+  </p>
+  <MapCards client:visible stops={stops} width={WIDTH} height={HEIGHT} variant={variant} idPrefix={id}>
+    <svg
+      class="atlas-map__base"
+      viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+      width={WIDTH}
+      height={HEIGHT}
+      aria-hidden="true"
+      focusable="false"
+    >
+      <rect class="atlas-map__sea" width={WIDTH} height={HEIGHT}></rect>
+      <path class="atlas-map__graticule" d={map.graticule} vector-effect="non-scaling-stroke"></path>
+      <path class="atlas-map__land" d={map.land} vector-effect="non-scaling-stroke"></path>
+      {
+        map.oceanLabel && (
+          <text class="atlas-map__ocean" x={map.oceanLabel.x} y={map.oceanLabel.y} text-anchor="middle">
+            PACIFIC OCEAN
+          </text>
+        )
+      }
+    </svg>
+  </MapCards>
+  {
+    caption && (
+      <figcaption class="atlas-map__caption t-mono-caption">
+        Pacific-centred Natural Earth projection · Land: Natural Earth 1:110m · Lines are great circles from
+        {origin ? ` ${origin.data.region}` : ' the origin'}, not exact travel paths
+      </figcaption>
+    )
+  }
+</figure>

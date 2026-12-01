@@ -1,0 +1,236 @@
+---
+/**
+ * Home · Stop 00 (Figma 149:404): divider, the Exhibit/Word stack (53:67)
+ * "The word / came / first" in raised wall lettering, four Card/Exhibit
+ * (55:438) dictionary cards with scan placeholders and evidence stamps, and
+ * the Evidence/Myth callout (55:506).
+ */
+import Ornament from '../ui/Ornament.astro';
+import Kicker from '../ui/Kicker.astro';
+import Card from '../ui/Card.astro';
+import EvidenceStamp from '../ui/EvidenceStamp.astro';
+import ImagePlaceholder from './ImagePlaceholder.astro';
+import HanText from './HanText.astro';
+
+interface Exhibit {
+  scan: string;
+  year: string;
+  title: string;
+  gloss: string;
+  evidence: 'documented' | 'reported' | 'story';
+}
+
+const exhibits: Exhibit[] = [
+  {
+    scan: 'SCAN · Suiyuan Shidan, Wikisource',
+    year: '1792',
+    title: 'Suiyuan Shidan 隨園食單',
+    gloss: 'Fork-roasting is a technique: 上叉燒之 — no dish called char siu yet.',
+    evidence: 'documented',
+  },
+  {
+    scan: 'SCAN · Williams 1856 dictionary page, Internet Archive',
+    year: '1856',
+    title: 'S. Wells Williams, Canton-dialect dictionary',
+    gloss: 'ch‘á shiú: to roast on a fork — still a verb.',
+    evidence: 'documented',
+  },
+  {
+    scan: 'SCAN · Chalmers 1907 entry, Internet Archive',
+    year: '1907',
+    title: 'Chalmers, English and Cantonese Dictionary',
+    gloss: '(strips of) lean pork roasted on spits — now a food.',
+    evidence: 'documented',
+  },
+  {
+    scan: 'SCAN · Qing Bai Lei Chao page, Wikisource',
+    year: '1916',
+    title: 'Qing Bai Lei Chao 清稗類鈔',
+    gloss: "Char siu on Guangzhou's late-night cold plates.",
+    evidence: 'documented',
+  },
+];
+---
+
+<section id="stop-00" class="stop-zero wrap" aria-labelledby="stop-00-title">
+  <Ornament name="divider" />
+
+  <div class="stop-zero__row">
+    <div class="word-stack">
+      <Kicker>Stop 00 · Guangdong · 1792–1916</Kicker>
+      <hgroup class="word-stack__group">
+        <h2 id="stop-00-title" class="word-stack__title t-wall-title">
+          <span>The word</span>
+          <span>came</span>
+          <span>first</span>
+        </h2>
+        <p class="word-stack__zh t-wall-subtitle" lang="zh-HK">先有詞，後有菜</p>
+      </hgroup>
+      <p class="word-stack__intro t-body">
+        Cantonese had a verb for fork-roasting long before it had a dish called char siu. Four books show the change.
+      </p>
+    </div>
+
+    <ul class="exhibit-grid" aria-label="Four books, 1792 to 1916">
+      {
+        exhibits.map((item) => (
+          <Card as="li" perforated class="exhibit">
+            <ImagePlaceholder label={item.scan} height={160} />
+            <div class="exhibit__text">
+              <h3 class="exhibit__heading">
+                <span class="exhibit__year t-h2">{item.year}</span>{' '}
+                <span class="exhibit__title t-body-strong">
+                  <HanText text={item.title} />
+                </span>
+              </h3>
+              <p class="exhibit__gloss t-small">
+                <HanText text={item.gloss} />
+              </p>
+            </div>
+            <EvidenceStamp type={item.evidence} />
+          </Card>
+        ))
+      }
+    </ul>
+  </div>
+
+  <div class="myth" role="note">
+    <EvidenceStamp type="story" />
+    <p class="myth__text t-body">
+      “A royal recipe from the Zhou dynasty, 3,000 years ago” is repeated online, but no source supports it.
+    </p>
+  </div>
+</section>
+
+<style>
+  .stop-zero {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-48);
+    padding-block: var(--section-gap);
+  }
+
+  .stop-zero__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-24);
+    align-items: start;
+  }
+
+  /* ---- Exhibit/Word stack ---- */
+  .word-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+    min-width: 0;
+  }
+  .word-stack__group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+    margin: 0;
+  }
+  .word-stack__title {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+    margin: 0;
+    /* the heavy olive rule under the last word */
+    padding-bottom: var(--space-12);
+    border-bottom: 4px solid var(--color-bg-accent);
+    color: var(--color-text-accent-large);
+    text-shadow: var(--raised-on-cream);
+    text-wrap: initial;
+    white-space: nowrap;
+  }
+  .word-stack__zh {
+    margin: 0;
+    color: var(--color-text-heading);
+  }
+  .word-stack__intro {
+    margin: 0;
+    color: var(--color-text-primary);
+  }
+
+  /* ---- Card/Exhibit grid ---- */
+  .exhibit-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-24);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .exhibit {
+    align-items: flex-start;
+  }
+  .exhibit > :global(.placeholder) {
+    align-self: stretch;
+  }
+  .exhibit__text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    width: 100%;
+  }
+  .exhibit__heading {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    margin: 0;
+  }
+  .exhibit__year {
+    color: var(--color-text-heading);
+  }
+  .exhibit__title {
+    color: var(--color-text-primary);
+  }
+  /* Noto Sans HK Medium, as in Figma (the Latin run stays Inter SemiBold) */
+  .exhibit__title :global([lang|='zh']) {
+    font-weight: 500;
+  }
+  .exhibit__gloss {
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
+
+  /* ---- Evidence/Myth callout ---- */
+  .myth {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-16);
+    padding: var(--space-24);
+    border: 1.5px dashed var(--color-border-ink);
+    border-radius: var(--radius-md);
+  }
+  .myth :global(.stamp) {
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .myth__text {
+    margin: 0;
+    color: var(--color-text-primary);
+  }
+
+  @media (max-width: 1099.98px) {
+    .stop-zero__row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-48);
+    }
+  }
+  @media (max-width: 640px) {
+    .word-stack__title {
+      text-shadow: var(--raised-on-cream-sm);
+    }
+    .myth {
+      flex-direction: column;
+      gap: var(--space-12);
+      padding: var(--space-16);
+    }
+  }
+  @media (max-width: 560px) {
+    .exhibit-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

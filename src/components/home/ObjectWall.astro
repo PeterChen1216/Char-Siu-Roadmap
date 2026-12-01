@@ -1,0 +1,43 @@
+---
+/**
+ * Home · Object wall (Figma 149:403): the Exhibit/Roast-shop window art
+ * (55:4359) full-bleed, with a mono caption row under it.
+ * The art is a static SVG image, so the strips do not sway; the caption says
+ * only what the image is. On phones the window keeps a readable height and
+ * crops from the right, so the sign board and counter label stay in view.
+ */
+import { withBase } from '../../lib/site';
+---
+
+<figure class="object-wall">
+  <img
+    class="object-wall__art"
+    src={withBase('/art/roast-shop-window.svg')}
+    width="1440"
+    height="640"
+    decoding="async"
+    alt="Drawing of a Hong Kong roast-meat shop window. A dark olive sign board says “roast meats · char siu” in Chinese. Behind the glass, rows of lacquered char siu strips hang on S-hooks from two rails, with a hazy back row behind them. The counter ledge is labelled No. 01 · Guangdong — where it starts."
+  />
+  <figcaption class="object-wall__caption wrap t-mono-caption">
+    Exhibit object: a Hong Kong roast-meat window, drawn by the team.
+  </figcaption>
+</figure>
+
+<style>
+  .object-wall {
+    margin: 0;
+  }
+  .object-wall__art {
+    width: 100%;
+    height: auto;
+    min-height: 240px;
+    object-fit: cover;
+    object-position: left center;
+    background: var(--color-bg-surface);
+  }
+  .object-wall__caption {
+    margin-top: 0;
+    padding-top: var(--space-16);
+    color: var(--color-text-secondary);
+  }
+</style>

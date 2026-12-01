@@ -1,0 +1,123 @@
+---
+/**
+ * 粵語片 title card for media-layer items (Figma: Print/Film title card 60:1646,
+ * Peter's instance 62:1473): night background with a soft vignette, thin
+ * double rule frame, Chinese title, English title and a mono credit line.
+ * Scales with its container (16:9); Chinese runs in the credit are tagged
+ * lang="zh-HK" automatically.
+ *
+ * Props
+ * - chineseTitle: string      e.g. "黯然銷魂飯"
+ * - englishTitle: string      e.g. "Sorrowful Rice" (rendered uppercase)
+ * - credit?: string           e.g. "The God of Cookery 食神 · 1996 · Film"
+ * - chineseLang?: string      lang of the Chinese text (default 'zh-HK')
+ * - class?: string
+ */
+interface Props {
+  chineseTitle: string;
+  englishTitle: string;
+  credit?: string;
+  chineseLang?: string;
+  class?: string;
+}
+const { chineseTitle, englishTitle, credit, chineseLang = 'zh-HK', class: className } = Astro.props;
+
+// split the credit into Latin and Han runs so each gets the right font
+const HAN = /([\p{Script=Han}\u3000-\u303f\uff00-\uffef]+)/u;
+const creditParts = credit ? credit.split(HAN).filter(Boolean).map((text) => ({ text, han: HAN.test(text) })) : [];
+---
+
+<div class:list={['film-card', className]}>
+  <div class="film-card__inner">
+    <div class="film-card__frame" aria-hidden="true"></div>
+    <p class="film-card__zh" lang={chineseLang}>{chineseTitle}</p>
+    <span class="film-card__rule" aria-hidden="true"></span>
+    <p class="film-card__en">{englishTitle}</p>
+    {
+      credit && (
+        <p class="film-card__credit t-mono-caption">
+          {creditParts.map((part) => (part.han ? <span lang={chineseLang}>{part.text}</span> : part.text))}
+        </p>
+      )
+    }
+  </div>
+</div>
+
+<style>
+  .film-card {
+    position: relative;
+    container-type: inline-size;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+  }
+  .film-card__inner {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: min(var(--space-12), 1.9cqi);
+    padding: min(var(--space-48), 7.5cqi);
+    overflow: hidden;
+    background: var(--color-bg-night);
+    color: var(--color-text-on-inverse);
+    text-align: center;
+    box-shadow: inset 0 0 min(140px, 22cqi) var(--ink-900);
+  }
+  .film-card__frame,
+  .film-card__frame::after {
+    position: absolute;
+    border: 1px solid var(--color-text-on-inverse);
+    pointer-events: none;
+  }
+  .film-card__frame {
+    inset: 16px;
+  }
+  .film-card__frame::after {
+    content: '';
+    inset: 5px; /* inner rule sits at 22px from the edge */
+  }
+  .film-card p {
+    position: relative;
+    margin: 0;
+  }
+  .film-card__zh {
+    --ff-yue: var(--font-film-zh);
+    --ff-hans: var(--font-film-zh);
+    font-family: var(--font-film-zh);
+    font-size: min(72px, 11.25cqi); /* Deco/Film title 中: 72/84, +6% */
+    line-height: 1.1667;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+  .film-card__rule {
+    position: relative;
+    width: 96px;
+    height: 1px;
+    background: var(--color-text-on-inverse);
+  }
+  .film-card__en {
+    --ff-en: var(--font-film-en);
+    font-family: var(--font-film-en);
+    font-size: min(28px, 4.4cqi); /* Deco/Film title EN: 28/34, +6%, uppercase */
+    line-height: 1.214;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .film-card__credit {
+    font-size: min(var(--t-mono-caption-size), 2.6cqi);
+    text-transform: uppercase; /* Peter's card sets the credit in caps */
+  }
+
+  @container (max-width: 420px) {
+    .film-card__frame {
+      inset: 10px;
+    }
+    .film-card__frame::after {
+      inset: 3px;
+    }
+  }
+</style>

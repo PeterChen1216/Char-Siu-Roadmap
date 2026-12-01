@@ -1,0 +1,35 @@
+---
+/**
+ * A stop's local name (localName.script) with every script run tagged with the
+ * right `lang`, so the :lang() font rules choose the face per run
+ * (e.g. "BBQ pork · 叉燒" -> English run + zh-HK run).
+ * Has no styling of its own: the caller sets the type style through `class`.
+ *
+ * Props
+ * - script: string        localName.script
+ * - language: string      localName.language (decides the lang of Latin runs)
+ * - as?: element          (default 'span')
+ * - class?: string
+ */
+import { scriptRuns } from './stops';
+
+interface Props {
+  script: string;
+  language: string;
+  as?: 'span' | 'p' | 'h1' | 'h2' | 'h3' | 'div';
+  class?: string;
+}
+const { script, language, as: Tag = 'span', class: className } = Astro.props;
+const runs = scriptRuns(script, language);
+const single = runs.length === 1 ? runs[0] : undefined;
+---
+
+{
+  single ? (
+    <Tag class={className} lang={single.lang}>
+      {single.text}
+    </Tag>
+  ) : (
+    <Tag class={className}>{runs.map((run) => (run.lang ? <span lang={run.lang}>{run.text}</span> : run.text))}</Tag>
+  )
+}

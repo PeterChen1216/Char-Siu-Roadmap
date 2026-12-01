@@ -1,0 +1,87 @@
+---
+/**
+ * Sign/Minibus placard (Figma 58:5849): Hong Kong minibus destination card,
+ * hand-lettered. 往 + destination, the English name and a years box; long
+ * names truncate on one line.
+ *
+ * Props
+ * - destination: string   e.g. "往 檀香山" (Cantonese, lang zh-HK)
+ * - english: string       e.g. "Honolulu" (rendered uppercase)
+ * - years: string         e.g. "1852–"
+ * - as?: 'div' | 'li'     (default 'div')
+ */
+interface Props {
+  destination: string;
+  english: string;
+  years: string;
+  as?: 'div' | 'li';
+}
+const { destination, english, years, as: Tag = 'div' } = Astro.props;
+---
+
+<Tag class="placard">
+  <p class="placard__zh" lang="zh-HK">{destination}</p>
+  <p class="placard__row">
+    <span class="placard__en">{english}</span>{' '}
+    <span class="placard__years">{years}</span>
+  </p>
+</Tag>
+
+<style>
+  .placard {
+    --ff-en: var(--font-marker);
+    --ff-yue: var(--font-marker-zh);
+    --ff-hans: var(--font-marker-zh);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-width: 0;
+    height: 140px;
+    padding: var(--space-16) var(--space-24);
+    background: var(--color-bg-surface);
+    border: 1px solid var(--color-border-default);
+    border-radius: 10px;
+    box-shadow: var(--shadow-object);
+  }
+  .placard p {
+    margin: 0;
+  }
+  .placard__zh {
+    overflow: hidden;
+    font-family: var(--font-marker-zh);
+    font-size: 2.75rem; /* 44/52 */
+    line-height: 52px;
+    font-weight: 700;
+    color: var(--color-text-heading);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .placard__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-8);
+    font-family: var(--font-marker);
+  }
+  .placard__en {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 1.5rem; /* 24/30 */
+    line-height: 30px;
+    color: var(--color-text-primary);
+    text-transform: uppercase;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .placard__years {
+    flex-shrink: 0;
+    padding: var(--space-4) var(--space-8);
+    border: 2px solid var(--color-border-inverse);
+    border-radius: var(--radius-sm);
+    font-size: 1.125rem; /* 18/22 */
+    line-height: 22px;
+    color: var(--color-text-heading);
+    white-space: nowrap;
+  }
+</style>

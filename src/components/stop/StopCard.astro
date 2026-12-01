@@ -1,0 +1,193 @@
+---
+/**
+ * Catalogue card for the stop grid (Figma: Card/Stop 55:458, 3-up at 384):
+ * "NO. 04 · MIGRATION" kicker, an object plate, the local name in its own
+ * script, romanization / language as the dictionary gloss, a summary excerpt,
+ * and the place with an "Open stop →" link that makes the whole card
+ * clickable. There are no cleared stop photos yet, so the plate shows the
+ * catalogue number as raised wall lettering with a paper-cut window flower
+ * instead of an empty image placeholder; a stop with media.image shows it.
+ *
+ * Props
+ * - stop: CollectionEntry<'stops'>
+ * - no: string                 catalogue number ("04")
+ * - headingLevel?: 'h2' | 'h3' (default 'h2')
+ */
+import type { CollectionEntry } from 'astro:content';
+import Card from '../ui/Card.astro';
+import Kicker from '../ui/Kicker.astro';
+import Badge from '../ui/Badge.astro';
+import Ornament from '../ui/Ornament.astro';
+import LocalName from './LocalName.astro';
+import MixedText from './MixedText.astro';
+import { ROUTE_LABELS, STATUS_SHORT, fitEms } from './stops';
+import { withBase } from '../../lib/site';
+
+interface Props {
+  stop: CollectionEntry<'stops'>;
+  no: string;
+  headingLevel?: 'h2' | 'h3';
+}
+const { stop, no, headingLevel: Heading = 'h2' } = Astro.props;
+const d = stop.data;
+const image = d.media.image;
+---
+
+<Card as="article" interactive class="stop-card">
+  <div class="stop-card__top">
+    <Kicker>No. {no} · {ROUTE_LABELS[d.route]}</Kicker>
+    {d.status !== 'final' && <Badge tone="outline">{STATUS_SHORT[d.status]}</Badge>}
+  </div>
+
+  {
+    image ? (
+      <img
+        class="stop-card__photo"
+        src={image.src.startsWith('http') ? image.src : withBase(image.src)}
+        alt={image.alt}
+        loading="lazy"
+        decoding="async"
+      />
+    ) : (
+      <div class="stop-card__plate" aria-hidden="true">
+        <span class="stop-card__no">{no}</span>
+        <Ornament name="window-flower" tone="sage" size={112} class="stop-card__flower" />
+      </div>
+    )
+  }
+
+  <div class="stop-card__text">
+    <Heading class="stop-card__name t-h2" style={`--fit-ems: ${fitEms(d.localName.script)}`}>
+      <LocalName script={d.localName.script} language={d.localName.language} />
+    </Heading>
+    <p class="stop-card__gloss t-dict">
+      {d.localName.latin && <span>{d.localName.latin} · </span>}
+      <span class="stop-card__language">{d.localName.language}</span>
+    </p>
+  </div>
+
+  <p class="stop-card__summary t-small">
+    <MixedText text={d.summary} />
+  </p>
+
+  <div class="stop-card__footer">
+    <p class="stop-card__place t-small">{d.region}</p>
+    <a class="card__link stop-card__open t-ui" href={withBase(`/stops/${stop.id}/`)}>
+      <span class="stop-card__open-label">Open stop</span><span class="sr-only">: {d.region}</span>
+      <span class="stop-card__arrow" aria-hidden="true">→</span>
+    </a>
+  </div>
+</Card>
+
+<style>
+  .stop-card__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-8);
+    min-height: 24px;
+  }
+  .stop-card__photo,
+  .stop-card__plate {
+    width: 100%;
+    height: 180px;
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-inset);
+  }
+  .stop-card__photo {
+    object-fit: cover;
+  }
+  .stop-card__plate {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    padding: var(--space-16) var(--space-24);
+    overflow: hidden;
+  }
+  /* catalogue number as raised wall lettering (Exhibit/Raised title, small) */
+  .stop-card__no {
+    position: relative;
+    z-index: 1;
+    font-family: var(--font-wall);
+    font-size: 6rem;
+    line-height: 0.9;
+    font-weight: 800;
+    color: var(--color-text-accent-large);
+    text-shadow: var(--raised-on-cream-sm);
+  }
+  .stop-card__plate :global(.stop-card__flower) {
+    position: absolute;
+    right: -20px;
+    top: -20px;
+    transform: rotate(12deg);
+  }
+
+  .stop-card__text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    container-type: inline-size;
+  }
+  .stop-card__name {
+    margin: 0;
+    color: var(--color-text-heading);
+    font-size: min(var(--t-h2-size), calc(98cqi / var(--fit-ems, 1)));
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .stop-card__gloss {
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
+  .stop-card__language {
+    font-style: normal;
+  }
+  .stop-card__summary {
+    margin: 0;
+    color: var(--color-text-primary);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+  }
+
+  .stop-card__footer {
+    display: flex;
+    align-items: center;
+    gap: var(--space-16);
+    margin-top: auto;
+    padding-top: var(--space-4);
+  }
+  .stop-card__place {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
+  /* Button / Text / Small with a trailing arrow (Figma 42:22) */
+  /* beats Card's `.card-ui .card__link { color: inherit }` */
+  :global(.card-ui.stop-card) .stop-card__open {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-8);
+    padding-block: var(--space-8);
+    color: var(--color-text-link);
+    white-space: nowrap;
+  }
+  :global(.card-ui.stop-card) .stop-card__open:hover {
+    text-decoration: none;
+  }
+  .stop-card__open-label {
+    border-bottom: 1px solid currentColor;
+  }
+  .stop-card__arrow {
+    display: inline-block;
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+  :global(.card-ui:hover) .stop-card__arrow {
+    transform: translateX(3px);
+  }
+</style>
