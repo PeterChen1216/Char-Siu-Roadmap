@@ -23,7 +23,7 @@ const isYouTubeShort = d.media.video?.url.includes('/shorts/');
     {d.status !== 'final' && <span class="badge">{d.status}</span>}
   </p>
   <h1>{d.region}: {d.title}</h1>
-  {(d.localName.script || d.localName.latin || d.localName.language || d.localName.nameLink || d.summary || d.media.video) && (
+  {(d.localName.script || d.localName.latin || d.localName.language || d.localName.nameLink || d.summary || d.media.video || d.carriers || d.migrationWave || d.era) && (
     <div class="stop-title-layout">
       <div>
         {(d.localName.script || d.localName.latin || d.localName.language) && (
@@ -35,6 +35,13 @@ const isYouTubeShort = d.media.video?.url.includes('/shorts/');
         )}
         {d.localName.nameLink && <p class="note">{d.localName.nameLink}</p>}
         {d.summary && <p>{d.summary}</p>}
+        {(d.carriers || d.migrationWave || d.era) && (
+          <ul>
+            {d.era && <li><strong>When:</strong> {d.era}</li>}
+            {d.carriers && <li><strong>Who carried it:</strong> {d.carriers}</li>}
+            {d.migrationWave && <li><strong>Migration wave:</strong> {d.migrationWave}</li>}
+          </ul>
+        )}
       </div>
       {d.media.video && (
         <figure class:list={['stop-video', isYouTubeShort && 'stop-video-short']}>
@@ -53,14 +60,6 @@ const isYouTubeShort = d.media.video?.url.includes('/shorts/');
         </figure>
       )}
     </div>
-  )}
-
-  {(d.carriers || d.migrationWave || d.era) && (
-    <ul>
-      {d.era && <li><strong>When:</strong> {d.era}</li>}
-      {d.carriers && <li><strong>Who carried it:</strong> {d.carriers}</li>}
-      {d.migrationWave && <li><strong>Migration wave:</strong> {d.migrationWave}</li>}
-    </ul>
   )}
 
   {d.media.image && (
