@@ -1,12 +1,152 @@
 ---
+/**
+ * Page shell: <head> (fonts, favicon, meta), skip link, <Nav />, <main>, <Footer />.
+ *
+ * Props
+ * - title: string            page name; "Char Siu Atlas" alone for the home page
+ * - description?: string     meta + Open Graph description
+ * - ogImage?: string         root-relative path or absolute URL of a 1200x630 PNG/JPG
+ *                            (default: the site share image, /og-image.png)
+ * - ogImageAlt?: string      alt text for a page's own ogImage
+ * - wrap?: boolean           wrap the page content in .wrap (default true). Pass
+ *                            wrap={false} for pages built from full-bleed bands and
+ *                            put .wrap on each band yourself.
+ * - flushTop?: boolean       drop main's top padding (e.g. page opens with a band)
+ * - handGlyphs?: string      every character this page sets in the handwriting face
+ *                            (--font-marker-zh, LXGW WenKai TC 700). When given, that face
+ *                            is loaded as a `text=` subset of exactly these glyphs instead
+ *                            of the whole family (the Recipe Lab passes its slip words).
+ * - noindex?: boolean        leave out the canonical link and og:url (the 404 page, which
+ *                            adds its own robots noindex meta through the head slot)
+ *
+ * Slots
+ * - default                  page content (inside <main id="main">)
+ * - head                     extra tags for <head> (preloads, JSON-LD, page meta)
+ */
 import '../styles/global.css';
+import Nav from '../components/site/Nav.astro';
+import Footer from '../components/site/Footer.astro';
+import { withBase } from '../lib/site';
+import { allRegionZh } from '../components/stop/stops';
+import { CHROME_SUBSETS } from '../lib/chrome-glyphs';
 
 interface Props {
   title: string;
   description?: string;
+  ogImage?: string;
+  ogImageAlt?: string;
+  wrap?: boolean;
+  flushTop?: boolean;
+  handGlyphs?: string;
+  noindex?: boolean;
 }
-const { title, description = 'How a single Cantonese dish became a family of dishes around the world.' } = Astro.props;
-const base = import.meta.env.BASE_URL;
+
+const SITE_NAME = 'Char Siu Atlas';
+const OG_DEFAULT = '/og-image.png';
+const OG_DEFAULT_ALT =
+  'Char Siu Atlas 叉燒地圖: the title “One fork. Many homes.” in raised green lettering on cream paper, above a drawing of a tram stopped near a siu mei shop.';
+const {
+  title,
+  description = 'How one Cantonese roast pork became a family of dishes around the world: a food-history atlas of char siu.',
+  ogImage = OG_DEFAULT,
+  ogImageAlt,
+  wrap = true,
+  flushTop = false,
+  handGlyphs,
+  noindex = false,
+} = Astro.props;
+
+const fullTitle = title === SITE_NAME ? `${SITE_NAME} · 叉燒地圖` : `${title} · ${SITE_NAME}`;
+const canonical = !noindex && Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+const ogImageUrl = ogImage
+  ? ogImage.startsWith('http')
+    ? ogImage
+    : Astro.site
+      ? new URL(withBase(ogImage), Astro.site).href
+      : withBase(ogImage)
+  : undefined;
+const isDefaultOg = ogImage === OG_DEFAULT;
+const ogAlt = ogImageAlt ?? (isDefaultOg ? OG_DEFAULT_ALT : undefined);
+
+/*
+ * Google Fonts, split in two so the 1 MB+ of CJK @font-face rules never block
+ * rendering:
+ * - core: Latin families (render-blocking, ~15 KB of CSS)
+ * - cjk: Cantonese / Simplified / Japanese / Thai faces, loaded without blocking
+ * Both use display=swap. Weights are exactly the ones the Figma text styles use.
+ *
+ * - wall: Chiron Hei HK is requested with `text=` (only the glyphs below).
+ *   Google's CSS for this family ends with a catch-all U+4E00-9FFF face, and
+ *   browsers pick the last matching face, so the normal request downloaded a
+ *   1-3 MB file on every page with a street sign or a wall subtitle. The
+ *   subset is a few KB. Any glyph missing from it falls back to Noto Sans HK.
+ * - hand (only when the page passes handGlyphs): the handwriting face, LXGW WenKai TC
+ *   700, as a `text=` subset of the page's own handwritten strings, loaded like the cjk
+ *   request (non-blocking). The cjk request then leaves that family out, so the page
+ *   never downloads its ~115 unicode-range slices. A missing glyph falls back to Noto Sans HK.
+ * - chrome: the Chinese glyphs the nav and footer show on every page (叉燒地圖 in Chiron Sung
+ *   HK, 粵 / 粵語 in Noto Sans HK, 简 / 简体中文 in Noto Sans SC; listed in
+ *   src/lib/chrome-glyphs.ts). Each of these families is requested once more with `text=` set
+ *   to its glyphs, after the cjk request and with the same axes. That returns one small WOFF2
+ *   face with a unicode-range of exactly those glyphs, so it takes over those characters and the
+ *   page no longer downloads a ~100 KB slice of the full family for each of them. Everything
+ *   else still comes from the full family, so a glyph missing from the list is only a missed
+ *   saving, never a missing character.
+ */
+// Every Chinese string set in the wall face (RaisedTitle / .t-wall-subtitle lines and street signs).
+// Add new wall lettering here.
+// 叮叮 / 燒臘 / 總站: the tram street on the home hero and the footer depot band (src/components/tram).
+const WALL_ZH = ['一支叉，好多個屋企', '先有詞，後有菜', '叮叮', '燒臘', '總站', ...allRegionZh()].join('');
+const wallGlyphs = [...new Set(WALL_ZH.replace(/\s/g, ''))].sort().join('');
+const FONTS = 'https://fonts.googleapis.com/css2?';
+// The cjk request's entry for a family that also has a chrome subset, built from the same `family`
+// and `axes` strings so the two requests cannot drift apart.
+const cjkFamily = (family: (typeof CHROME_SUBSETS)[number]['family']) => {
+  const subset = CHROME_SUBSETS.find((s) => s.family === family)!;
+  return `family=${subset.family}:${subset.axes}`;
+};
+const coreFonts =
+  FONTS +
+  [
+    // opsz axis: headings use the display optical size, as in Figma (font-optical-sizing: auto)
+    'family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400',
+    'family=Inter:wght@400..600',
+    // 600: the Recipe Lab bill's table number and TOTAL row
+    'family=IBM+Plex+Mono:wght@400;500;600',
+    'family=Barlow+Condensed:wght@600;800',
+    'family=Playfair+Display:wght@700',
+    'family=Permanent+Marker',
+    'display=swap',
+  ].join('&');
+const cjkFonts =
+  FONTS +
+  [
+    // Chiron Sung HK 400: 叉燒 / 叉烧 in the dish line of the recipe gallery covers 00, 01 and 02
+    cjkFamily('Chiron+Sung+HK'),
+    cjkFamily('Noto+Sans+HK'),
+    'family=Noto+Serif+HK:wght@900',
+    'family=Noto+Serif+SC:wght@400..700',
+    cjkFamily('Noto+Sans+SC'),
+    // 600: 日本 on the recipe gallery cover 05 Japan
+    'family=Noto+Serif+JP:wght@600..700',
+    'family=Noto+Sans+JP:wght@400',
+    'family=Noto+Sans+Thai:wght@400',
+    'family=Noto+Serif+Thai:wght@600',
+    // The handwriting face; a page that passes handGlyphs gets a subset of it instead (below).
+    ...(handGlyphs ? [] : ['family=LXGW+WenKai+TC:wght@700']),
+    'display=swap',
+  ].join('&');
+const handFonts = handGlyphs
+  ? `${FONTS}family=LXGW+WenKai+TC:wght@700&text=${encodeURIComponent([...new Set(handGlyphs)].sort().join(''))}&display=swap`
+  : undefined;
+// `text=` applies to every family in a request, so the wall face has its own stylesheet.
+// One static weight (700): a weight range makes Google serve uncompressed TrueType.
+const wallFonts = `${FONTS}family=Chiron+Hei+HK:wght@700&text=${encodeURIComponent(wallGlyphs)}&display=swap`;
+// One stylesheet per chrome family as well. They must follow the cjk link in the document: for the
+// characters in its unicode-range, a later @font-face rule is tried first.
+const chromeFonts = CHROME_SUBSETS.map(
+  (s) => `${FONTS}family=${s.family}:${s.axes}&text=${encodeURIComponent(s.glyphs)}&display=swap`,
+);
 ---
 
 <!doctype html>
@@ -14,25 +154,54 @@ const base = import.meta.env.BASE_URL;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
-    <title>{title === 'Char Siu Atlas' ? title : `${title} · Char Siu Atlas`}</title>
+    {canonical && <link rel="canonical" href={canonical} />}
+    <link rel="icon" href={withBase('/favicon.ico')} sizes="32x32" />
+    <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
+    <meta name="color-scheme" content="light" />
+
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
+    {
+      ogImageUrl && isDefaultOg && (
+        <>
+          <meta property="og:image:type" content="image/png" />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+        </>
+      )
+    }
+    {ogImageUrl && ogAlt && <meta property="og:image:alt" content={ogAlt} />}
+    <meta name="twitter:card" content={ogImageUrl ? 'summary_large_image' : 'summary'} />
+    {ogImageUrl && <meta name="twitter:image" content={ogImageUrl} />}
+    {ogImageUrl && ogAlt && <meta name="twitter:image:alt" content={ogAlt} />}
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href={coreFonts} />
+    <link rel="stylesheet" href={cjkFonts} media="print" onload={"this.media='all'"} />
+    {chromeFonts.map((href) => <link rel="stylesheet" href={href} media="print" onload={"this.media='all'"} />)}
+    <link rel="stylesheet" href={wallFonts} media="print" onload={"this.media='all'"} />
+    {handFonts && <link rel="stylesheet" href={handFonts} media="print" onload={"this.media='all'"} />}
+    <noscript><link rel="stylesheet" href={cjkFonts} />{chromeFonts.map((href) => <link rel="stylesheet" href={href} />)}<link rel="stylesheet" href={wallFonts} />{handFonts && <link rel="stylesheet" href={handFonts} />}</noscript>
+
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+    <slot name="head" />
   </head>
   <body>
-    <header class="site-header">
-      <div class="wrap">
-        <a class="brand" href={base}>叉燒 Char Siu Atlas</a>
-        <nav>
-          <a href={base}>Roadmap</a>
-          <a href={`${base}recipes/`}>Recipes</a>
-        </nav>
-      </div>
-    </header>
-    <main class="wrap site-main">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Nav />
+    <main id="main" tabindex="-1" class:list={['site-main', { wrap, 'flush-top': flushTop }]}>
       <slot />
     </main>
-    <footer class="site-footer">
-      <div class="wrap">INFO 358 Final Food Media Project · Peter Chen, Dongjun Ma, Oscar Chao</div>
-    </footer>
+    <Footer />
   </body>
 </html>

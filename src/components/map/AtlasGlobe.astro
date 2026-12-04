@@ -1,0 +1,67 @@
+---
+/**
+ * Atlas globe: reads the stops collection and renders <GlobeMap> (React,
+ * client:visible), the draggable orthographic globe with flight arcs from the
+ * origin, numbered pins and stop cards. The first frame is rendered here on
+ * the server, so the globe, the pins (links) and the list (links) work
+ * without JS.
+ *
+ * Props
+ * - variant?: 'compact' | 'full'   full = /map/ band (globe left, header + stop list right);
+ *                                  compact = home panel (globe, stop chips, card beside it)
+ * - id?: string                    id prefix, unique per page (default `globe-${variant}`)
+ * - class?: string
+ * Slot (variant "full"): the page header, shown above the stop list.
+ */
+import { withBase } from '../../lib/site';
+import { catalogueNo, getOrderedStops } from '../stop/stops';
+import { nameRuns } from './localName';
+import type { GlobeStop } from './types';
+import GlobeMap from './GlobeMap';
+import './globe-map.css';
+
+interface Props {
+  variant?: 'compact' | 'full';
+  id?: string;
+  class?: string;
+}
+
+const { variant = 'compact', id = `globe-${variant}`, class: className } = Astro.props;
+
+const stops: GlobeStop[] = (await getOrderedStops()).map((entry, index) => {
+  const d = entry.data;
+  return {
+    id: entry.id,
+    num: catalogueNo(index),
+    region: d.region,
+    title: d.title,
+    href: withBase(`/stops/${entry.id}/`),
+    route: d.route,
+    status: d.status,
+    era: d.era || undefined,
+    summary: d.summary.trim(),
+    localName: {
+      text: d.localName.script,
+      runs: nameRuns(d.localName.script, d.localName.language),
+      latin: d.localName.latin || undefined,
+      language: d.localName.language,
+    },
+    hasVideo: Boolean(d.media.video?.url),
+    lat: d.coords.lat,
+    lng: d.coords.lng,
+  };
+});
+const hasHeader = Astro.slots.has('default');
+---
+
+<div class:list={['atlas-globe', `atlas-globe--${variant}`, className]} id={id}>
+  {
+    hasHeader ? (
+      <GlobeMap client:visible stops={stops} variant={variant} idPrefix={id}>
+        <slot />
+      </GlobeMap>
+    ) : (
+      <GlobeMap client:visible stops={stops} variant={variant} idPrefix={id} />
+    )
+  }
+</div>

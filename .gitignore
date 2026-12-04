@@ -22,7 +22,7 @@ dist/
 .vercel_build_output/
 
 # ---- Secrets and environment variables ----
-# Real keys (TTS, analytics) live in Vercel env vars. List the variable
+# Real keys, if a feature ever needs one, live in Vercel env vars. List the variable
 # names, with empty values, in .env.example so teammates know what to set.
 .env
 .env.*
@@ -32,13 +32,6 @@ dist/
 # Article PDFs, book scans, other people's photos, course handouts.
 # Keep them here locally; cite them in content YAML instead of committing them.
 /_private/
-
-# ---- Generated audio working files ----
-# Final TTS clips that the site plays are committed under public/.
-# Raw generator output and caches are not.
-/scripts/.tts-cache/
-*.tmp.mp3
-*.tmp.wav
 
 # ---- Tests and reports ----
 coverage/

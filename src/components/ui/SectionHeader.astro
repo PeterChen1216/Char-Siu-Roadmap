@@ -1,0 +1,99 @@
+---
+/**
+ * Section header (Figma: Section/Header 55:1142): mono kicker, title in the
+ * EN/H1 style and an optional one- or two-sentence intro, 720px wide.
+ *
+ * Props
+ * - title: string
+ * - kicker?: string
+ * - intro?: string            (or use the default slot for richer intro markup)
+ * - as?: 'h1' | 'h2' | 'h3'   heading level (default 'h2'); the look stays EN/H1
+ * - size?: 'h1' | 'h2'        visual size of the title (default 'h1', as in Figma)
+ * - align?: 'start' | 'center' (default 'start')
+ * - id?: string               id for the heading (anchor links, aria-labelledby)
+ * - tone?: 'light' | 'inverse' use 'inverse' on dark olive bands
+ * - class?: string
+ * Slots: default (extra intro content), actions (buttons under the intro)
+ */
+import Kicker from './Kicker.astro';
+
+interface Props {
+  title: string;
+  kicker?: string;
+  intro?: string;
+  as?: 'h1' | 'h2' | 'h3';
+  size?: 'h1' | 'h2';
+  align?: 'start' | 'center';
+  id?: string;
+  tone?: 'light' | 'inverse';
+  class?: string;
+}
+const {
+  title,
+  kicker,
+  intro,
+  as: Heading = 'h2',
+  size = 'h1',
+  align = 'start',
+  id,
+  tone = 'light',
+  class: className,
+} = Astro.props;
+const hasSlot = Astro.slots.has('default');
+const hasActions = Astro.slots.has('actions');
+---
+
+<header class:list={['section-header', `section-header--${align}`, `section-header--${tone}`, className]}>
+  {kicker && <Kicker tone={tone === 'inverse' ? 'on-inverse' : 'heading'}>{kicker}</Kicker>}
+  <Heading id={id} class:list={['section-header__title', size === 'h1' ? 't-h1' : 't-h2']}>{title}</Heading>
+  {intro && <p class="section-header__intro t-body">{intro}</p>}
+  {
+    hasSlot && (
+      <div class="section-header__intro t-body">
+        <slot />
+      </div>
+    )
+  }
+  {
+    hasActions && (
+      <div class="section-header__actions">
+        <slot name="actions" />
+      </div>
+    )
+  }
+</header>
+
+<style>
+  .section-header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+    max-width: 720px;
+  }
+  .section-header--center {
+    margin-inline: auto;
+    align-items: center;
+    text-align: center;
+  }
+  .section-header__title {
+    margin: 0;
+    color: var(--color-text-heading);
+  }
+  .section-header__intro {
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
+  .section-header__intro :global(p) {
+    margin: 0 0 var(--space-8);
+  }
+  .section-header__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-12);
+    margin-top: var(--space-12);
+  }
+  .section-header--inverse .section-header__title,
+  .section-header--inverse .section-header__intro {
+    color: var(--color-text-on-inverse);
+  }
+</style>

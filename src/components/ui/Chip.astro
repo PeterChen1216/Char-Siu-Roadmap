@@ -1,0 +1,97 @@
+---
+/**
+ * Chip (Figma: Chip 43:12): pill-shaped filter / toggle for wave, era and
+ * region filters. Default = outlined surface pill; Selected = dark olive with a
+ * leading ✓ so the state never relies on colour alone.
+ * As a <button> it exposes aria-pressed; scripts can flip aria-pressed and the
+ * check mark and colours follow (CSS keys off [aria-pressed='true']).
+ *
+ * Props
+ * - selected?: boolean               (default false)
+ * - as?: 'button' | 'a' | 'span'     (default 'button'; 'span' for static tags)
+ * - href?: string                    for as='a' (selected then sets aria-current="true")
+ * - class?: string
+ * - ...rest                          passed through (data-*, aria-*, name, value ...)
+ * Slot: the label.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = {
+  selected?: boolean;
+  as?: 'button' | 'a' | 'span';
+  href?: string;
+  class?: string;
+} & Omit<HTMLAttributes<'button'> & HTMLAttributes<'a'>, 'class' | 'href'>;
+
+const { selected = false, as = 'button', href, class: className, ...rest } = Astro.props;
+// buttons carry state in aria-pressed, links in aria-current, static tags in .is-selected
+const classes = ['chip', { 'is-selected': selected && as === 'span' }, className];
+---
+
+{
+  as === 'a' ? (
+    <a href={href} class:list={classes} aria-current={selected ? 'true' : undefined} {...rest}>
+      <span class="chip__check" aria-hidden="true">✓</span>
+      <slot />
+    </a>
+  ) : as === 'span' ? (
+    <span class:list={classes} {...rest}>
+      <span class="chip__check" aria-hidden="true">✓</span>
+      <slot />
+    </span>
+  ) : (
+    <button type="button" class:list={classes} aria-pressed={selected ? 'true' : 'false'} {...rest}>
+      <span class="chip__check" aria-hidden="true">✓</span>
+      <slot />
+    </button>
+  )
+}
+
+<style>
+  .chip {
+    width: fit-content; /* never stretch inside flex/grid columns (cards) */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-8);
+    padding: calc(var(--space-8) - 1px) calc(var(--space-16) - 1px);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-full);
+    background: var(--color-bg-surface);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+    font-size: var(--t-ui-size);
+    line-height: var(--t-ui-line);
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+  button.chip,
+  a.chip {
+    cursor: pointer;
+  }
+  button.chip:hover,
+  a.chip:hover {
+    border-color: var(--color-border-strong);
+    background: var(--color-bg-selected);
+  }
+  .chip__check {
+    display: none;
+  }
+  .chip.is-selected,
+  .chip[aria-pressed='true'],
+  .chip[aria-current='true'] {
+    background: var(--color-bg-inverse);
+    border-color: var(--color-bg-inverse);
+    color: var(--color-text-on-inverse);
+  }
+  .chip.is-selected .chip__check,
+  .chip[aria-pressed='true'] .chip__check,
+  .chip[aria-current='true'] .chip__check {
+    display: inline;
+  }
+</style>

@@ -19,18 +19,19 @@ media:
   video:
     url: https://www.youtube.com/watch?v=d2kSpEd6vFk
     caption: Hong Kong char siu
+    source: Bon Appétit
 timeline:
   - period: Late 1800s
-    heading: Roast shops with Guangdong roots
+    heading: A roast shop with Guangdong roots
     body: >-
-      Some of Hong Kong's best-known siu laap shops trace their founding to Guangdong; Joy
-      Hing, for example, is said to have been founded there in the late 1800s.
+      Joy Hing, often named among Hong Kong's best siu laap (燒臘) shops, is said to have been
+      founded in Guangdong in the late 1800s.
     sources: [localiiz-siumei]
   - period: Around 1949
     heading: Guangzhou's chefs move south
     body: >-
       Many renowned Cantonese chefs left Guangzhou for Hong Kong after the Communist
-      victory, making the city a new centre of Cantonese cooking.
+      victory in 1949.
     sources: [wiki-hk-cuisine]
   - period: 1950s–1960s
     heading: Char siu rice for a busy city
@@ -45,28 +46,25 @@ timeline:
       favour and pork collar became the dominant cut for char siu. Pork belly char siu is
       now rare.
     sources: [michelin-iconic, michelin-2020]
-swaps:
-  - { from: Fatty pork / pork belly, to: Pork collar, why: health-conscious diners from the 1990s }
 sources:
   - id: localiiz-siumei
-    title: "The history of Cantonese barbecue (siu mei) — Localiiz"
-    url: https://localiiz.com/post/food-drink-history-cantonese-barbecue-siu-mei
+    title: "Hidden Hong Kong: A history of Cantonese barbecue (siu mei) — Gabrielle Caselis, Localiiz (2021), archived copy"
+    url: https://web.archive.org/web/20251119074026/https://www.localiiz.com/post/food-drink-history-cantonese-barbecue-siu-mei
     type: article
   - id: wiki-hk-cuisine
     title: Hong Kong cuisine — Wikipedia
     url: https://en.wikipedia.org/wiki/Hong_Kong_cuisine
     type: encyclopedia
-    note: Use as a lead only; find the original source it cites.
   - id: going-charsiu
     title: "Char Siu: The Barbecued Meat That's the Heart of Hong Kong Cuisine — Going"
     url: https://going.com/guides/char-siu-hong-kong
     type: article
   - id: michelin-iconic
-    title: "Iconic dish: char siu — MICHELIN Guide (2024)"
+    title: "The Evolution of Char Siu: A Timeless Delicacy Across Generations — MICHELIN Guide (2024)"
     url: https://guide.michelin.com/en/article/features/iconic-dish-char-siu-history-recommendation
     type: article
   - id: michelin-2020
-    title: "Cantonese BBQ pork (char siu) — MICHELIN Guide Hong Kong (2020)"
+    title: "Restaurant Secrets: How To Order Char Siu Like An Expert — MICHELIN Guide Hong Kong (2020)"
     url: https://guide.michelin.com/hk/en/article/dining-out/cantonese-bbq-pork-char-siu
     type: article
 todo:

@@ -11,17 +11,18 @@ localName:
   nameLink: "“Char siew” is a local romanization of the same Cantonese name."
 era: 19th century onward
 carriers: Cantonese migrants in early Kuala Lumpur
-migrationWave: Southern Chinese migration to British Malaya; Cantonese dominant in KL until the 1930s
+migrationWave: Southern Chinese migration to British Malaya; Cantonese the dominant Chinese group in KL until the 1930s
 summary: >-
   Cantonese migrants helped build early Kuala Lumpur, and char siew became part of
-  everyday Malaysian Chinese food — most famously sliced over dry, soy-dressed wantan mee.
+  everyday Malaysian Chinese food, eaten with rice and sliced over dry, soy-dressed wantan
+  mee.
 timeline:
   - period: 19th century – 1930s
     heading: The Cantonese in early Kuala Lumpur
     body: >-
-      The Cantonese contributed significantly to the early development of Kuala Lumpur and
-      became the dominant group in the city's economic and social life until the 1930s,
-      after replacing the Hakka.
+      The Cantonese contributed significantly to the early development of Kuala Lumpur. They
+      gradually replaced the Hakka as the dominant group within the city's Chinese
+      community, in both economic and social life, until the 1930s.
     sources: [um-cantonese-kl]
   - period: Today
     heading: Char siew rice and dry wantan mee
@@ -33,8 +34,10 @@ timeline:
   - period: Today
     heading: A darker, caramelised style
     body: >-
-      Kuala Lumpur char siew is often described as the caramelised version of the dish,
-      though not every diner likes a thick glaze.
+      Malay Mail's 2015 guide to char siew in KL, Shah Alam and PJ is written for fans of
+      the caramelised version of the dish, and praises one Kuala Lumpur restaurant for its
+      almost blackened, caramelised skin. The Star notes that not everyone likes a thick
+      caramelised glaze.
     sources: [malaymail-charsiew, star-wantan]
 comparison:
   reference: Hong Kong wonton noodles
@@ -46,17 +49,16 @@ comparison:
   note: Based on the SCMP comparison and Malay Mail coverage; styles vary by shop and state.
 sources:
   - id: um-cantonese-kl
-    title: University of Malaya — Journal of Chinese Literature and Culture article on Cantonese in Kuala Lumpur
-    url: https://samudera.um.edu.my/index.php/JCLC/article/download/28226/12741
+    title: "Wen Wei & Danny Wong Tze Ken, 'The Development of Cantonese Chinese Community in the Klang Valley, 1860-1941', Journal of Chinese Literature and Culture (University of Malaya), vol. 8, no. 1 (2020), pp. 1-24"
+    url: https://samudera.um.edu.my/index.php/JCLC/article/view/28226
     type: academic
-    note: Fill in the article's author and title.
   - id: malaymail-charsiew
     title: "5 favourite places for char siew in KL, Shah Alam and PJ — Malay Mail (2015)"
-    url: https://malaymail.com/news/eat-drink/2015/03/22/5-favourite-places-for-char-siew-in-kl-shah-alam-and-pj/863883
+    url: https://www.malaymail.com/news/eat-drink/2015/03/22/5-favourite-places-for-char-siew-in-kl-shah-alam-and-pj/863883
     type: article
   - id: scmp-wonton
     title: "How does Hong Kong's version of wonton noodles compare with Singapore's or Malaysia's? — SCMP"
-    url: https://amp.scmp.com/magazines/style/leisure/article/3022402/how-does-hong-kongs-version-wonton-noodles-compare
+    url: https://www.scmp.com/magazines/style/leisure/article/3022402/how-does-hong-kongs-version-wonton-noodles-compare
     type: article
   - id: star-wantan
     title: "Wantan mee with ideal meaty bites — The Star (2026)"

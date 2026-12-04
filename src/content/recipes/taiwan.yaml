@@ -1,0 +1,154 @@
+stop: taiwan
+name: Taiwan's Hong Kong-Style Char Siu (Siu Mei Lunchbox)
+localName: 港式叉燒 (Gǎngshì chāshāo)
+serves: "4"
+interactiveGame: "/lab/"
+ingredients:
+  - item: Pork collar (梅花肉), thick-cut
+    amount: 600 g
+    changed: false
+    note: >-
+      The marbled shoulder cut Taiwanese cooks ask for by name. Buy it as thick slices or cut a
+      whole piece into slabs about 4 cm thick. The 1959 recipe also uses front shoulder.
+  - item: Red fermented bean curd (南乳, sold in Taiwan as 紅豆腐乳 or 紅麴豆腐乳)
+    amount: 2 cubes
+    changed: true
+    note: >-
+      Gives the red colour and a winey, salty depth; not in the 1959 recipe. No 南乳? Use
+      1–1.5 Tbsp supermarket red-lees paste (紅糟醬), and add a pinch of red yeast rice powder
+      (紅麴粉) if you want a redder edge.
+  - item: White sugar
+    amount: 5 Tbsp
+    changed: false
+  - item: Taiwanese brewed soy sauce (醬油)
+    amount: 2 Tbsp
+    changed: false
+    note: >-
+      One all-purpose soy sauce does the job of the original's light and dark pair. 豆油伯 uses its
+      own 甘田 soy sauce; the brewery says it contracts with local farmers for its soybeans, black
+      beans and wheat.
+  - item: 豆油伯 豉留香 seasoning sauce
+    amount: 1 Tbsp
+    changed: true
+    note: 豆油伯 uses its own 豉留香 here. It fills the slot of the 1959 recipe's ground bean paste.
+  - item: Oyster sauce (蠔油)
+    amount: 1 Tbsp
+    changed: true
+    note: Not in the 豆油伯 recipe, but Milas adds 1 Tbsp for the same 600 g.
+  - item: Taiwanese rice wine (米酒)
+    amount: 1 Tbsp
+    changed: true
+    note: >-
+      Taiwan's everyday cooking wine instead of 40% white spirit. The cook 煮 · 家菜 keeps rose
+      wine (玫瑰露酒), 1 Tbsp for 500 g.
+  - item: Five-spice powder
+    amount: 1 tsp
+    changed: false
+    note: One of the spice options in the 1959 recipe.
+  - item: Spring onion, cut into lengths
+    amount: 2 stalks
+    changed: true
+  - item: Ginger
+    amount: 4 slices
+    changed: true
+  - item: Garlic, finely minced
+    amount: 1 tsp
+    changed: true
+    note: From 煮 · 家菜's version (1 tsp for 500 g).
+  - item: Honey, for glazing
+    amount: 2 Tbsp
+    changed: true
+    note: >-
+      Thinned with a little water (Milas uses 1 tsp water per 1 Tbsp honey). The ready-made
+      港式叉燒醬 sachet that 蘇菲 buys at the 全聯 supermarket comes with maltose water
+      instead, which is closer to the original.
+  - item: Cornstarch mixed with a little water (optional)
+    amount: A little, for thickening the sauce
+    changed: true
+  - item: To serve as a lunchbox (便當)
+    amount: Cooked rice and blanched greens, as many boxes as you need
+    changed: true
+steps:
+  - text: >-
+      If your pork is one big piece, cut it into slabs about 4 cm thick. Work each slab over
+      with a fork so the marinade can get in. The 1959 strips were thinner (under 2 cm) and the
+      recipe has no fork step.
+    changed: true
+  - text: >-
+      Make the marinade in a mixing bowl. Mash the red bean curd into the sugar, then stir in
+      the soy sauce, 豉留香, oyster sauce, rice wine, five-spice and garlic. Add the
+      spring onion and ginger and scrunch them in the liquid with your fingers to release their
+      aroma.
+    changed: true
+  - text: >-
+      Massage the marinade into the pork until every surface is coated. Cover and chill
+      overnight, or for at least 6 hours, flipping the pieces once halfway if you can. The
+      original marinated for just 1 hour.
+    changed: true
+  - text: >-
+      Heat the oven to 205°C (400°F) with top and bottom heat. Set the pork on a lined tray,
+      keeping the leftover marinade in its bowl, and spoon a little of it over the meat.
+    changed: true
+  - text: >-
+      Roast for 20 minutes, turn the pieces over and roast for 20 minutes more, until the
+      thickest piece reads 63°C (145°F) in the middle. Using an air fryer instead? 蘇菲 cooks a
+      300 g piece at 200°C for 10 minutes, turns it, then gives it about 12 minutes more;
+      adjust for your machine.
+    changed: true
+  - text: >-
+      Loosen the honey with a little water and paint it over the top of the pork. Grill under
+      top heat only for 3 minutes, turn, glaze the other side and grill 3 minutes more, until
+      sticky and dark at the edges. With no top-heat setting, return the glazed pork to the
+      oven for 5–8 minutes until it colours, as 蘇菲 does. Unlike the 1959 recipe, the glaze
+      goes back into the heat to caramelise.
+    changed: true
+  - text: >-
+      Pick the spring onion and ginger out of the leftover marinade. Boil it hard in a small
+      pan, since it has held raw pork, and let it reduce until syrupy, adding a little
+      cornstarch mixture if you want it thicker. This sweet-salty sauce is what soaks the rice
+      in a siu mei lunchbox.
+    changed: true
+  - text: >-
+      Rest the pork for a few minutes, then slice it thinly across the grain. For a 燒臘便當,
+      fill each box with hot rice, add blanched greens, fan the char siu over the rice and
+      spoon the sauce on top.
+    changed: true
+origin:
+  title: "第一次做叉燒肉就上手 (First-time char siu), 豆油伯 Doyoubo, iCook 愛料理, 11 Feb 2020"
+  url: https://icook.tw/recipes/323191
+  note: >-
+    Synthesised from: 第一次做叉燒肉就上手, 豆油伯 Doyoubo, a soy sauce brewery in Pingtung,
+    iCook 愛料理 (https://icook.tw/recipes/323191); 蜜汁叉燒肉／家常菜, Milas_Meal_Time, iCook 愛料理
+    (https://icook.tw/recipes/414290); 港式燒味系列：蜜汁叉燒, 煮 · 家菜, iCook 愛料理
+    (https://icook.tw/recipes/291490); 年菜分享｜港式叉燒肉, 蘇菲姊姊的人妻便當日常,
+    iCook 愛料理 (https://icook.tw/recipes/364895); 超簡單自製燒臘, 阿珊廚房, iCook 愛料理
+    (https://icook.tw/recipes/389514).
+    How the sources were reconciled: the marinade follows 豆油伯 (600 g pork, 2 cubes 南乳, 5 Tbsp
+    sugar, 2 Tbsp soy, 1 Tbsp 豉留香, 1 Tbsp rice wine, 1 tsp five-spice, spring onion,
+    ginger, honey). The oyster sauce, the fork tip, the 6-hour chill and the 紅糟醬 or 紅麴粉
+    substitutes come from Milas. The garlic comes from 煮 · 家菜 (1 tsp for 500 g, kept at 1 tsp).
+    No source adds plain salt, so none is listed. For roasting, 豆油伯 gives only 220°C for 15
+    minutes with no turn or glaze timing, and the other cited versions roast at 200–205°C. Milas's
+    205°C (400°F), 20 + 20 minutes for 4 cm slabs, followed by two 3-minute honey glazes under the
+    grill, is used because it is the most complete. The air-fryer timing, the 5–8 minute glaze
+    finish without a grill and packing the slices into a lunchbox come from 蘇菲 (whose 300 g batch
+    uses a supermarket 港式叉燒醬 sachet with maltose water). Turning the pork once while it
+    marinates and boiling down the strained marinade, thickened with starch, come from 阿珊, who
+    says the result tastes much like the sauce in a 燒臘便當. The 63°C (145°F) check is carried
+    over from our Guangdong recipe, not from these sources. What is local: a Hong Kong roast made
+    in Taiwanese home ovens and air fryers with Taiwanese soy sauce, rice wine and red fermented
+    bean curd (or red lees), honey-glazed, sliced thin over rice in the siu mei lunchbox. The
+    company 新東陽 recruited Hong Kong roast cooks in the late 1970s and early 1980s and sold siu
+    mei lunchboxes in its stores; those cooks later opened their own shops, first in Taipei and
+    then across Taiwan (TVBS 食尚玩家, text from 尖端出版社,
+    https://supertaste.tvbs.com.tw/food/312313).
+# Recipe Lab (/lab/): the answers this recipe's own text supports. Schema: src/content.config.ts.
+lab:
+  cut: { accepts: [collar], why: "Pork collar (梅花肉)" }
+  red: { accepts: [nanru], why: "Red fermented bean curd (南乳); the pinch of red yeast rice powder (紅麴粉) is optional, and the red-lees paste (紅糟醬) swap is not one of the five red cards" }
+  marinate: { accepts: [overnight], why: "Cover and chill overnight, or for at least 6 hours" }
+  method: { accepts: [oven-roast], why: "Roasted at 205°C (400°F)" }
+  # No charred, on purpose: charred is coded only where a recipe says charred (Malaysia, Hong
+  # Kong); this one says "sticky and dark at the edges". With charred, Taiwan would accept every
+  # answer Hong Kong accepts and come earlier on the route, so Hong Kong could never win.
+  glaze: { accepts: [light, glossy], why: "Honey painted on once per side under the grill, 'two 3-minute honey glazes', until sticky and dark at the edges" }

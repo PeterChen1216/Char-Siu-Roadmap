@@ -1,0 +1,180 @@
+---
+/**
+ * Type layer of Gallery/Cover · 01 North America (Figma component 170:509, "Type" frame 194:1944).
+ *
+ * Figma layout (cover px, the Type frame is 282 × 400 with 16 padding, items centred), cream
+ * ink (text/on-inverse) on the night board:
+ * - Top (gap 4): series and "NO. 01" in Mono/Label, one centred line each
+ * - Title block (fills the rest, 24 bottom padding, gap 12, centred): the city line in
+ *   Mono/Caption (13/20, +2%) over the lit neon sign: an ink plate (border/ink fill) with a
+ *   2px neon-core tube for a border, radius/lg, 12/16/16/16 padding and the Glow/Neon yellow
+ *   effect; 北美 (yue/H3) in neon pink with Glow/Neon pink, North America (EN/H2) in the neon
+ *   core colour with Glow/Neon yellow
+ * - Bottom (space-between, gap 12): dish line (EN/Dictionary italic 20/28, 叉燒 in
+ *   Chiron Sung HK Regular) left, the 24px publisher seal (Logo/B/Mark Small, cream) right
+ * The glows are the Glow/Neon effect styles (--glow-neon-* in tokens.css: 2/6/16/36 blur at
+ * 100/90/60/35%) rebuilt from the --color-neon-* tokens so the blur scales with the cover.
+ * Only the sign glows. Everything is in cover units (--cu, see ../CoverFront.astro).
+ *
+ * Props: CoverTypeProps { cover, no }.
+ */
+import type { CoverTypeProps } from '../gallery-data';
+import MarkSmall from '../../../../assets/logo/mark-small.svg';
+
+type Props = CoverTypeProps;
+const { cover, no } = Astro.props;
+const t = cover.type;
+---
+
+<span class="t01">
+  <span class="t01__top ff-mono">
+    <span class="t01__label">{t.series}</span>
+    <span class="t01__label">{`NO. ${no}`}</span>
+  </span>
+
+  <span class="t01__title">
+    {t.cities && <span class="t01__cities ff-mono">{t.cities}</span>}
+    <span class="t01__sign ff-serif">
+      {t.placeLocal && <span class="t01__place-local" lang={t.placeLocal.lang}>{t.placeLocal.text}</span>}
+      <span class="t01__place">{t.place}</span>
+    </span>
+  </span>
+
+  <span class="t01__bottom">
+    <span class="t01__dish ff-serif">
+      <span class="t01__dish-en" lang={t.dish.lang}>{t.dish.text}</span>
+      {
+        t.dishLocal && (
+          <>
+            <span class="t01__sep">·</span>
+            <span class="t01__dish-local" lang={t.dishLocal.lang}>{t.dishLocal.text}</span>
+          </>
+        )
+      }
+    </span>
+    <MarkSmall class="t01__seal" aria-hidden="true" focusable="false" />
+  </span>
+</span>
+
+<style>
+  .t01 {
+    /* Glow/Neon yellow and Glow/Neon pink, in cover units */
+    --t01-glow-yellow: 0 0 calc(2 * var(--cu)) var(--color-neon-yellow),
+      0 0 calc(6 * var(--cu)) color-mix(in srgb, var(--color-neon-yellow) 90%, transparent),
+      0 0 calc(16 * var(--cu)) color-mix(in srgb, var(--color-neon-yellow) 60%, transparent),
+      0 0 calc(36 * var(--cu)) color-mix(in srgb, var(--color-neon-yellow) 35%, transparent);
+    --t01-glow-pink: 0 0 calc(2 * var(--cu)) var(--color-neon-pink),
+      0 0 calc(6 * var(--cu)) color-mix(in srgb, var(--color-neon-pink) 90%, transparent),
+      0 0 calc(16 * var(--cu)) color-mix(in srgb, var(--color-neon-pink) 60%, transparent),
+      0 0 calc(36 * var(--cu)) color-mix(in srgb, var(--color-neon-pink) 35%, transparent);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    padding: calc(16 * var(--cu));
+    color: var(--color-text-on-inverse);
+    white-space: nowrap;
+  }
+
+  /* ---- Top: series + volume (Mono/Label 12/16, +8%, uppercase) ---- */
+  .t01__top {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(4 * var(--cu));
+    width: 100%;
+  }
+  .t01__label {
+    /* Figma sets IBM Plex Mono 1px lower in its 16px line than the browser does */
+    position: relative;
+    top: var(--cu);
+    font-size: calc(12 * var(--cu));
+    line-height: calc(16 * var(--cu));
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    /* CSS tracking also follows the last letter; Figma's text box ends at the glyph */
+    margin-inline-end: -0.08em;
+  }
+
+  /* ---- Title block: city line over the neon sign ---- */
+  .t01__title {
+    flex: 1 0 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: calc(12 * var(--cu));
+    width: 100%;
+    padding-bottom: calc(24 * var(--cu));
+    text-align: center;
+  }
+  .t01__cities {
+    font-size: calc(13 * var(--cu));
+    line-height: calc(20 * var(--cu));
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    margin-inline-end: -0.02em;
+  }
+  .t01__sign {
+    /* 2px neon-core inside stroke + 12/16/16/16 padding */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: calc(14 * var(--cu)) calc(18 * var(--cu)) calc(18 * var(--cu));
+    border-radius: calc(12 * var(--cu)); /* radius/lg at cover scale */
+    background: var(--color-border-ink);
+    box-shadow:
+      inset 0 0 0 calc(2 * var(--cu)) var(--color-neon-core),
+      var(--t01-glow-yellow);
+    font-weight: 600;
+  }
+  .t01__place-local {
+    font-size: calc(21 * var(--cu));
+    line-height: calc(30 * var(--cu));
+    color: var(--color-neon-pink);
+    text-shadow: var(--t01-glow-pink);
+  }
+  .t01__place {
+    font-size: calc(32 * var(--cu));
+    line-height: calc(40 * var(--cu));
+    /* keep Figma's optical size at every cover width, so the words fit the sign the same way */
+    font-variation-settings: 'opsz' 32;
+    color: var(--color-neon-core);
+    text-shadow: var(--t01-glow-yellow);
+  }
+
+  /* ---- Bottom: dish line + publisher seal ---- */
+  .t01__bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(12 * var(--cu));
+    width: 100%;
+  }
+  .t01__dish {
+    display: flex;
+    align-items: center;
+    gap: calc(8 * var(--cu));
+    font-size: calc(20 * var(--cu));
+    line-height: calc(28 * var(--cu));
+    font-weight: 400;
+    font-variation-settings: 'opsz' 20;
+  }
+  .t01__dish-en,
+  .t01__sep {
+    font-style: italic;
+  }
+  .t01__dish-local {
+    /* same 1px baseline difference as the mono labels (Chiron Sung HK in a 28px line) */
+    position: relative;
+    top: var(--cu);
+  }
+  .t01__seal {
+    flex-shrink: 0;
+    width: calc(24 * var(--cu));
+    height: calc(24 * var(--cu));
+    color: var(--color-text-on-inverse);
+  }
+</style>

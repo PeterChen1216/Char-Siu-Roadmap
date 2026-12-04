@@ -1,0 +1,100 @@
+---
+/**
+ * MenuSheet (table group) — Figma Game/Menu sheet 60:2267 (Lunch 60:2109, Tea set 60:2216),
+ * design spec a.2 and (b). Contract: contracts.md.
+ *
+ * Props
+ * - sheet: MenuSheet     one entry of MENU.sheets (lab-copy): kicker, title, hours, items,
+ *                        drinks?, footerNote, circleKey
+ * - headingLevel?: 2 | 3 default 3 (the menu section / dialog owns the h2)
+ * - class?: string
+ *
+ * Layout (a.2): a 520-wide paper sheet (100 % in the phone dialog): a header band (Lunch:
+ * olive accent with on-accent text; Tea set: sage with heading-olive text), the items in two
+ * 212-wide columns (one column when narrow), an optional drinks list, and a footer.
+ * Every item is the name, an optional circled set letter and the English line; there are no
+ * photos. The tea sheet's spare cell holds the sage window flower
+ * (public/art/ornament/window-flower-sage.svg, decorative).
+ *
+ * Real HTML (selectable, zoomable, translatable), no prices, no ordering codes, no stop
+ * numbers from Figma's old 13-stop list: a circle prints item.circle (a set letter) or is not
+ * drawn at all, and the dotted leader only runs to a circle. Chinese runs carry lang="zh-HK".
+ * Leaders and the flower are aria-hidden decoration. Under the glass the sheet has no shadow;
+ * it is never given an id (both menu variants are on the page at once).
+ */
+import { withBase } from '../../lib/site';
+import { YUE, type MenuSheet as MenuSheetData } from './lab-copy.ts';
+
+interface Props {
+  sheet: MenuSheetData;
+  headingLevel?: 2 | 3;
+  class?: string;
+}
+const { sheet, headingLevel = 3, class: className } = Astro.props;
+const Heading = headingLevel === 2 ? 'h2' : 'h3';
+const flower = `--lab-art-flower: url('${withBase('/art/ornament/window-flower-sage.svg')}')`;
+---
+
+<article class:list={['lab-sheet', `lab-sheet--${sheet.id}`, className]}>
+  <header class="lab-sheet__head">
+    <p class="lab-sheet__kicker t-mono-label"><span lang={YUE}>{sheet.kicker.yue}</span> {sheet.kicker.en}</p>
+    <Heading class="lab-sheet__title t-h2"><span lang={YUE}>{sheet.title.yue}</span> {sheet.title.en}</Heading>
+    <p class="lab-sheet__hours t-ui">{sheet.hours}</p>
+  </header>
+
+  <div class="lab-sheet__body">
+    <ul class="lab-sheet__items" style={sheet.id === 'tea' ? flower : undefined}>
+      {
+        sheet.items.map((item) => (
+          <li class="lab-sheet__item">
+            <span class="lab-sheet__text">
+              <span class="lab-sheet__name-row">
+                <span class="lab-sheet__name t-body-strong" lang={YUE}>
+                  {item.yue}
+                </span>
+                {item.circle && (
+                  <>
+                    <span class="lab-sheet__leader" aria-hidden="true" />
+                    <span class="lab-sheet__circle t-mono-caption">{item.circle}</span>
+                  </>
+                )}
+              </span>
+              <span class="lab-sheet__en t-caption">{item.en}</span>
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+
+    {
+      sheet.drinks && (
+        <div class="lab-sheet__drinks">
+          <p class="lab-sheet__drinks-label t-mono-label">
+            <span lang={YUE}>{sheet.drinks.label.yue}</span> {sheet.drinks.label.en}
+          </p>
+          <ul class="lab-sheet__drink-list">
+            {sheet.drinks.items.map((drink) => (
+              <li class="lab-sheet__drink">
+                <span class="lab-sheet__name t-body-strong" lang={YUE}>
+                  {drink.yue}
+                </span>
+                <span class="lab-sheet__en t-caption">{drink.en}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+  </div>
+
+  <footer class="lab-sheet__foot">
+    <p class="lab-sheet__foot-note t-caption"><span lang={YUE}>{sheet.footerNote.yue}</span> · {sheet.footerNote.en}</p>
+    {
+      sheet.circleKey && (
+        <p class="lab-sheet__foot-key t-mono-label">
+          <span lang={YUE}>{sheet.circleKey.yue}</span> {sheet.circleKey.en}
+        </p>
+      )
+    }
+  </footer>
+</article>

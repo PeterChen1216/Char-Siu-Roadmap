@@ -1,0 +1,172 @@
+stop: north-america
+name: Chinatown BBQ Pork (with a takeout “boneless spare ribs” variation)
+localName: 叉燒 (char siu) · “BBQ pork”
+serves: "6"
+interactiveGame: "/lab/"
+ingredients:
+  - item: Boneless pork shoulder (sold as pork butt or Boston butt)
+    amount: 900 g (2 lb)
+    changed: false
+    note: >-
+      Made With Lau also suggests the fattier neck end or belly. The Woks of Life says to keep
+      the fat, which melts into the meat as it roasts.
+  - item: Garlic salt
+    amount: 1 tbsp
+    changed: true
+    note: >-
+      The 1959 recipe used fine salt. The Woks of Life uses plain salt (2 tsp) plus 3 cloves of
+      fresh garlic for 1.4 kg (3 lb) of pork.
+  - item: Brown sugar
+    amount: 4 tbsp
+    changed: true
+    note: >-
+      The 1959 recipe used white sugar. The Woks of Life uses white sugar (¼ cup for 1.4 kg / 3 lb)
+      with 2 tsp molasses.
+  - item: Oyster sauce
+    amount: 2 tbsp
+    changed: true
+    note: Not in the 1959 recipe.
+  - item: Light soy sauce
+    amount: 2 tbsp
+    changed: false
+    note: Ordinary bottled supermarket soy, oyster and hoisin sauces are all you need.
+  - item: Hoisin sauce
+    amount: 1 tbsp
+    changed: false
+    note: The 1959 recipe already allowed hoisin in place of its bean paste.
+  - item: Red wine
+    amount: 2 tbsp
+    changed: true
+    note: The 1959 recipe used a 40% white spirit instead.
+  - item: Shaoxing rice wine, or dry sherry
+    amount: 1 tbsp
+    changed: true
+    note: The Woks of Life suggests dry cooking sherry if you have no Shaoxing wine.
+  - item: Red fermented bean curd (南乳, naam4 jyu5)
+    amount: 1 cube
+    changed: true
+    note: >-
+      Mash it into the marinade. Made With Lau (which calls it “lam yuh”) uses it for flavour
+      and a soft, natural reddish-brown.
+  - item: Five-spice powder
+    amount: 1 tsp
+    changed: false
+    note: One of the spice options in the 1959 recipe.
+  - item: Red food colouring (optional)
+    amount: ¼ tsp (a few drops)
+    changed: true
+    note: >-
+      Made With Lau says the bright red of shop char siu usually comes from added dye, which
+      does not change the taste. The Woks of Life uses ⅛ tsp for 1.4 kg (3 lb). Chef Brandon
+      Jew's recipe for Sunset uses beet juice instead of dye.
+  - item: Honey (or maltose), thinned with 2 tsp hot water, for basting
+    amount: 2 tbsp
+    changed: true
+    note: >-
+      The 1959 recipe glazed with maltose after roasting. Made With Lau bastes with honey, and
+      The Woks of Life accepts either (warm maltose first so it loosens).
+  - item: Ketchup (takeout “boneless spare ribs” only)
+    amount: about 2½ tsp
+    changed: true
+    note: Scaled to 900 g from The Woks of Life's 1 tbsp for 1.1 kg (2½ lb).
+  - item: Pineapple juice (takeout “boneless spare ribs” only)
+    amount: about 2½ tbsp
+    changed: true
+    note: >-
+      Scaled to 900 g from The Woks of Life's 3 tbsp for 1.1 kg (2½ lb). The Woks of Life notes that
+      some restaurants use applesauce or crushed pineapple instead.
+  - item: Ground bean sauce (takeout “boneless spare ribs” only)
+    amount: about 2½ tsp
+    changed: false
+    note: >-
+      Scaled to 900 g from The Woks of Life's 1 tbsp for 1.1 kg (2½ lb). This is the same kind of
+      ground fermented bean paste that the 1959 Guangzhou recipe used.
+steps:
+  - text: >-
+      Slice the pork lengthwise into 2.5 cm (1 in) strips, keeping them evenly thick so none
+      finish early, and leave the fat on. Stab both sides of every strip many times with a
+      fork.
+    changed: true
+  - text: >-
+      In a bowl, stir together the garlic salt, brown sugar, oyster sauce, soy sauce, hoisin,
+      both wines, the mashed red bean curd, the five-spice and the food colouring, if using.
+    changed: true
+  - text: >-
+      Tip the pork and marinade into a zip-top bag, press out the air and seal it, then squeeze
+      and rub the bag for about 2 minutes. Chill it overnight, or for at least 6 to 8 hours,
+      but no longer than 24.
+    changed: true
+  - text: >-
+      An hour before cooking, take the bag out of the fridge. Heat the oven to 220°C (425°F).
+    changed: true
+  - text: >-
+      Set a wire rack in a foil-lined sheet pan and add about 120 ml (½ cup) hot water to the
+      pan, like the water tray under the hanging pork in a shop oven. Space the strips out on
+      the rack and keep the marinade left in the bag for basting.
+    changed: true
+  - text: >-
+      Roast for 15 minutes, flip the strips and paint both sides with the saved marinade.
+      After 15 minutes more, paint both sides with marinade again, topping up the water if
+      the pan looks dry.
+    changed: true
+  - text: >-
+      Stir the honey (or warmed maltose) with 2 tsp hot water. Roast the pork for 10 more
+      minutes, then brush this glaze over both sides.
+    changed: true
+  - text: >-
+      Raise the oven to 230°C (450°F) and give the pork a last 5 minutes. For darker edges, run
+      it under the broiler for a minute or two, staying right by the oven since the sugar
+      scorches quickly. The thickest strip should read at least 63°C (145°F).
+    changed: true
+  - text: >-
+      Brush the hot pork with one more coat of glaze and let it sit for 5 to 10 minutes.
+    changed: false
+  - text: >-
+      Cut the pork across the grain into thin slices and serve it with steamed rice.
+    changed: false
+  - text: >-
+      Takeout “boneless spare ribs” variation, part 1: cut the pork into flatter slabs about
+      2 cm (¾ in) thick instead of strips, and add the ketchup, pineapple juice and ground bean
+      sauce to the marinade before chilling.
+    changed: true
+  - text: >-
+      Takeout variation, part 2: roast the slabs on the rack over hot water at 220°C (425°F)
+      for 15 minutes a side, glaze them, broil briefly if you like and rest them. Slice into
+      long, narrow pieces and pile them on fried rice.
+    changed: true
+origin:
+  title: "Dad's Char Siu Pork: The Chinese Restaurant Way — Made With Lau"
+  url: https://madewithlau.com/recipes/char-siu-chinese-bbq-pork
+  note: >-
+    Synthesised from: Dad's Char Siu Pork: The Chinese Restaurant Way — Made With Lau
+    (https://madewithlau.com/recipes/char-siu-chinese-bbq-pork); Char Siu (Chinese BBQ Pork),
+    Restaurant-Style — The Woks of Life (https://thewoksoflife.com/chinese-bbq-pork-cha-siu/);
+    Boneless Spare Ribs: Chinese Takeout Recipe! — The Woks of Life
+    (https://thewoksoflife.com/chinese-boneless-spare-ribs/); Char Siu, Brandon Jew — Sunset,
+    2019 (https://sunset.com/recipe/from-mu-shu-to-char-siu-old-school-chinese-dishes-get-a-brandon-jew-chef-makeover-char-siu-0819).
+    Local: this is Chinatown barbecue rebuilt from a North American pantry. Garlic salt,
+    supermarket bottled sauces, red wine or sherry, honey and a drop of red dye replace the
+    1959 recipe's spirit and maltose, and the same marinade becomes the “boneless spare ribs”
+    of Chinese-American takeout menus. Both main voices are restaurant cooks: Made With Lau is
+    a Bay Area family project that records Daddy Lau's recipe from 50 years as a professional
+    Chinese chef, and The Woks of Life recipe comes from Bill Leung's father, a chef in upstate
+    New York who later owned the family's Chinese restaurant in New Jersey. How we reconciled
+    them: the marinade amounts, the 220°C → 230°C basting schedule, the hour out of the fridge
+    and the overnight marinade (at least 6–8 hours, at most 24) follow Made With Lau. The Woks
+    of Life starts hotter (475°F, then 375°F); we took from it the sherry and maltose options,
+    the optional broil, the 5–10 minute rest and the 63°C (145°F) USDA doneness check. For the
+    water in the pan, Made With Lau uses 1–2 tbsp and The Woks of Life's char siu 1½ cups, so
+    we used ½ cup, the figure from The Woks of Life's takeout ribs. The takeout additions,
+    slab thickness and 15 + 15 minute roast are The Woks of Life's boneless-rib recipe, with
+    amounts scaled from 1.1 kg to 900 g. The Woks of Life describes boneless ribs as char siu
+    with ketchup, bean sauce and pineapple added, adopted because they are cheaper than bone-in
+    ribs. Sunset is used only for beet juice as a natural colour and for the point that US
+    takeout char siu often runs sweet and dyed. Spoon measures stay in US units because every
+    source gives them that way.
+# Recipe Lab (/lab/): the answers this recipe's own text supports. Schema: src/content.config.ts.
+lab:
+  cut: { accepts: [shoulder, collar, belly], why: "Boneless pork shoulder (pork butt); Made With Lau also suggests the fattier neck end (collar) or belly" }
+  red: { accepts: [nanru], why: "Red fermented bean curd (南乳); the red food colouring is optional" }
+  marinate: { accepts: [overnight], why: "Chill it overnight, or for at least 6 to 8 hours, but no longer than 24" }
+  method: { accepts: [oven-roast], why: "Roasted in a 220°C (425°F) oven on a rack over water" }
+  glaze: { accepts: [glossy], why: "A honey (or maltose) glaze brushed on, then one more coat on the hot pork" }

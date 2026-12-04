@@ -1,0 +1,96 @@
+---
+/**
+ * /lab/: Recipe Lab · Table 13 (十三號枱落單), the cha chaan teng ordering game.
+ * Spec: the team's design doc (互动游戏脚本, 游戏交互方式);
+ * layout: design spec (c) and the back-kitchen spec (C.1); props contracts:
+ * src/components/lab/contracts.md.
+ *
+ * - The glass table (GlassTable) holds the RecipeLab island (client:visible) on the glass and
+ *   our menu (UnderGlassMenu) under it. The island's first render is the door, so the page
+ *   title, the intro and the "skip the game" link are in the server HTML.
+ * - The island stays inside GlassTable in every phase (a hydrated island cannot move): in the
+ *   back kitchen (data-phase kitchen / pass, data-place kitchen) table.css hides the table
+ *   layers, as at the door, and the island draws the kitchen itself.
+ * - The status region is server-rendered here so it exists before any update.
+ * - Without JavaScript (<html> lacks the "js" class) a notice explains the game needs it and
+ *   links to the recipes and the stops; the door's "Come in" button is hidden.
+ * - getLabStops() (server-only: it reads astro:content) feeds the island as a plain prop,
+ *   already trimmed to what the island reads (toClientStop: the `why` notes and recipe names
+ *   stay on the server).
+ * - CSS order: lab (core) · table · questions · slip · glaze · kitchen · bill.
+ * - Fonts: the neon 「叉燒」 (LXGW WenKai TC 300) is a two-glyph subset in the head slot; the
+ *   handwriting face (LXGW WenKai TC 700) is a subset of handGlyphs, loaded by Base.
+ */
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import GlassTable from '../../components/lab/GlassTable.astro';
+import UnderGlassMenu from '../../components/lab/UnderGlassMenu.astro';
+import RecipeLab from '../../components/lab/RecipeLab';
+import StatusRegion from '../../components/lab/StatusRegion';
+import { getLabStops } from '../../components/lab/lab-stops';
+import { DOOR, PAGE, READBACK_WORDS, REGULAR_MARK } from '../../components/lab/lab-copy';
+import { LAB_FIELDS, LAB_OPTIONS } from '../../components/lab/lab-data';
+import { withBase } from '../../lib/site';
+import '../../components/lab/lab.css';
+import '../../components/lab/table.css';
+import '../../components/lab/questions.css';
+import '../../components/lab/slip.css';
+import '../../components/lab/glaze.css';
+import '../../components/lab/kitchen.css';
+import '../../components/lab/bill.css';
+
+const stops = await getLabStops();
+const recipeCount = (await getCollection('recipes')).length;
+const stopCount = (await getCollection('stops')).length;
+const hrefs = { lab: withBase('/lab/'), recipes: withBase('/recipes/'), stops: withBase('/stops/') };
+
+// Everything the page sets in the handwriting face (.hand): the door's 是日午餐 board, the
+// pencilled 「× 例牌」 and every word the pen can write on the slip and the phone strip (each
+// option's Cantonese term, its short word and the waiter's spoken word), plus printable ASCII.
+// Base loads LXGW WenKai TC 700 as a subset of exactly these glyphs (Google Fonts `text=`).
+const ascii = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join('');
+const handGlyphs = [
+  DOOR.boardTitle.yue,
+  DOOR.boardLine(recipeCount).yue ?? '',
+  REGULAR_MARK.mark,
+  REGULAR_MARK.word,
+  ...LAB_FIELDS.flatMap((field) => LAB_OPTIONS[field].flatMap((option) => [option.zh?.text ?? '', option.short ?? ''])),
+  ...LAB_FIELDS.flatMap((field) => Object.values(READBACK_WORDS[field]).map((words) => words.en)),
+  ascii,
+].join('');
+
+// The neon 「叉燒」 on the door (LXGW WenKai TC Light, Deco/Neon 中): two glyphs, /lab/ only.
+const neonFont = 'https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@300&text=%E5%8F%89%E7%87%92&display=swap';
+---
+
+<Base title={PAGE.title} description={PAGE.description} wrap={false} flushTop handGlyphs={handGlyphs}>
+  <Fragment slot="head">
+    <link rel="stylesheet" href={neonFont} media="print" onload={"this.media='all'"} />
+    <noscript><link rel="stylesheet" href={neonFont} /></noscript>
+    <script is:inline>
+      // A link with answers: keep the door hidden until the island has read it (lab.css).
+      if (location.search) document.documentElement.classList.add('lab-boot');
+    </script>
+  </Fragment>
+
+  <div class="lab" id="lab" data-step="door" data-phase="door" data-place="table">
+    <div class="lab-nojs wrap">
+      <div class="lab-nojs__inner">
+        <p class="t-body">{PAGE.noJs(recipeCount)}</p>
+        <ul class="lab-nojs__links">
+          <li><a class="t-ui" href={hrefs.recipes}>{PAGE.noJsLink(recipeCount).label}</a></li>
+          <li><a class="t-ui" href={hrefs.stops}>{PAGE.noJsStopsLink(stopCount).label}</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <GlassTable>
+      <UnderGlassMenu slot="under" />
+      <RecipeLab client:visible stops={stops} recipeCount={recipeCount} hrefs={hrefs}>
+        <UnderGlassMenu slot="menu" variant="dialog" />
+      </RecipeLab>
+    </GlassTable>
+
+    <StatusRegion />
+  </div>
+</Base>

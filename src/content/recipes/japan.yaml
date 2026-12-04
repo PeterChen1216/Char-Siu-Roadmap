@@ -1,0 +1,139 @@
+stop: japan
+name: Japanese Braised Chāshū (Rolled Pork Belly for Ramen)
+localName: チャーシュー（叉焼） (chāshū)
+serves: "8 (up to 10 as a ramen topping)"
+interactiveGame: "/lab/"
+ingredients:
+  - item: Skinless pork belly, in one block
+    amount: 1 kg (2.2 lb), about 20 × 23 cm (8 × 9 in)
+    changed: true
+    note: >-
+      Rolled into a log instead of cut into strips. Pork shoulder (肩ロース, kata-rōsu) also
+      works; Kikkoman's 簡単煮豚 and NHK use it, and Just One Cookbook calls it a workable
+      substitute. Shoulder cooks faster (see step 7).
+  - item: Kitchen (butcher's) twine
+    amount: As needed
+    changed: true
+    note: Holds the rolled log together while it simmers.
+  - item: Neutral oil, for searing
+    amount: 15 ml (1 Tbsp)
+    changed: true
+  - item: Water
+    amount: 1 L (about 4¼ cups)
+    changed: true
+    note: The pork is braised in liquid rather than roasted dry.
+  - item: Soy sauce (regular Japanese koikuchi)
+    amount: 250 ml (about 1 cup + 1 Tbsp)
+    changed: false
+    note: >-
+      One Japanese soy sauce does the work of the Cantonese light and dark soy pair. There is
+      no bean paste, hoisin, five-spice or maltose.
+  - item: Sake
+    amount: 110 ml (a scant ½ cup)
+    changed: true
+    note: Japanese rice wine takes the place of the Cantonese white spirit.
+  - item: Hon-mirin (本みりん, true mirin)
+    amount: 110 ml (a scant ½ cup)
+    changed: true
+    note: >-
+      Sweet rice seasoning that gives the sauce gloss. Just One Cookbook uses all sake and no
+      mirin; both Kikkoman recipes use hon-mirin.
+  - item: White sugar
+    amount: 115 g (about ½ cup + 1 Tbsp)
+    changed: false
+  - item: Negi (Japanese long green onion), green part only
+    amount: 1 stalk
+    changed: true
+    note: Or the green part of 1 leek, or 2–3 green onions.
+  - item: Fresh ginger
+    amount: 2.5 cm (1 in) piece
+    changed: true
+    note: Thinly sliced; no need to peel.
+  - item: Garlic
+    amount: 1 clove (optional)
+    changed: true
+    note: Crushed. Kikkoman's shoulder version adds it; the other sources leave it out.
+steps:
+  - text: >-
+      Trim off the rind if your belly still has it. Roll the slab up tightly into a log, so
+      the cut ends reveal stripes of fat and meat.
+    changed: true
+  - text: >-
+      Tie the log firmly with twine. Knot it at one end, then wrap the twine round it every
+      1 cm (⅓ in) along its length, so it keeps its round shape in the pot.
+    changed: true
+  - text: >-
+      Cut the negi greens into a few pieces, slice the unpeeled ginger into thin coins, and
+      crush the garlic if you are using it.
+    changed: true
+  - text: >-
+      Heat the oil in a heavy frying pan over high heat. Brown the log all over, giving it a
+      quarter turn every few minutes, for about 10–15 minutes in all. Cantonese char siu gets
+      its colour in the oven at the end; chāshū gets it in the pan at the start.
+    changed: true
+  - text: >-
+      Choose a pot the log fits into snugly. Pour in the water, soy sauce, sake, mirin and
+      sugar, heat to a boil, then lower in the browned pork with the negi, ginger and garlic.
+    changed: true
+  - text: >-
+      When the pot boils again, spoon away the scum that rises. Lower the heat until the
+      surface barely trembles, and lay a drop lid (otoshibuta), or a circle of parchment or
+      foil, right on the meat.
+    changed: true
+  - text: >-
+      Simmer gently for about 2 hours. Every 30 minutes, roll the log over so each side gets
+      time in the liquid, and add a splash of water if the level falls a lot. It is ready when
+      a skewer pushed into the middle brings up clear juice. A 400 g shoulder block needs only
+      50–60 minutes (Kikkoman); bigger pieces take longer, so trust the skewer.
+    changed: true
+  - text: >-
+      Turn off the heat and let the log rest in its liquid until you can handle it. Strain the
+      liquid. Seal the pork in a bag or close-fitting box with about 120 ml (½ cup) of it and
+      leave it in the fridge overnight, at least 8 hours, so it soaks up flavour and firms up
+      for neat slicing. Chill the remaining liquid too.
+    changed: true
+  - text: >-
+      The next day, scrape the set white fat off the cold liquid; what is left is your sauce
+      (tare). Cut away the twine and slice the log into rounds 6 mm (¼ in) thick.
+    changed: true
+  - text: >-
+      Serve the slices warmed in a little hot tare, or blister their tops with a kitchen torch
+      or under the broiler for aburi chāshū (炙りチャーシュー). Lay them on ramen or rice with
+      a spoonful of tare. For ramen eggs, soak peeled soft-boiled eggs in some of the leftover
+      tare in the fridge. The chāshū keeps up to 7 days chilled or 1 month frozen.
+    changed: true
+origin:
+  title: "Chashu (Japanese Braised Pork Belly) チャーシュー — Namiko Hirasawa Chen, Just One Cookbook"
+  url: https://www.justonecookbook.com/homemade-chashu/
+  note: >-
+    Synthesised from: Chashu (Japanese Braised Pork Belly) チャーシュー, Just One Cookbook
+    (https://www.justonecookbook.com/homemade-chashu/); たれが美味！シンプル煮豚, Kikkoman Home
+    Cooking, recipe by 伊藤玲子 (https://www.kikkoman.co.jp/homecook/search/recipe/00000760/index.html);
+    かたまり肉でごちそう！簡単煮豚, Kikkoman Home Cooking
+    (https://www.kikkoman.co.jp/homecook/search/recipe/00056640/); チャーシュー by 西部るみ, NHK
+    みんなのきょうの料理
+    (https://www.kyounoryouri.jp/recipe/19848_%E3%83%81%E3%83%A3%E3%83%BC%E3%82%B7%E3%83%A5%E3%83%BC.html).
+    The cut and size, rolling and tying, searing time, the 2-hour simmer turned every 30
+    minutes, the overnight rest, slice thickness, aburi finish, ramen-egg tip and storage
+    times follow Just One Cookbook. The braising liquid is Kikkoman's シンプル煮豚 formula,
+    written for a 600 g loin block (150 ml soy sauce, ⅓ Japanese cup, about 67 ml, each of
+    hon-mirin and sake, 70 g sugar, 3 Japanese cups or 600 ml of water), scaled by 1⅔ to 1 kg
+    and rounded. Per kilo its soy sauce is close to Just One Cookbook's (1 cup for 0.9–1.1 kg),
+    while it uses less sugar (115 g against ⅔ cup, about 150 g) and about twice the water (1 L
+    against 2 cups). Just One Cookbook uses all sake and no mirin. We follow both Kikkoman
+    recipes in adding hon-mirin. Kikkoman simmers its 600 g loin for only 40–50 minutes; we keep
+    Just One Cookbook's 2 hours because a 1 kg rolled belly is thicker and fattier. Topping up
+    with water and the 400 g shoulder timing come from Kikkoman's 簡単煮豚.
+    The clear-juice skewer test comes from NHK, and NHK and Kikkoman also cool the pork in its
+    liquid. US conversions are ours and approximate. What is local: instead of marinating strips
+    and roasting them, Japanese cooks roll the belly, brown it, and simmer it under a drop lid in
+    soy sauce, sake, mirin and sugar with negi and ginger. Japanese home recipes often call this
+    煮豚 (nibuta, "simmered pork"). It is then sliced thin for ramen, often torched, and the
+    leftover liquid is reused for ramen eggs.
+# Recipe Lab (/lab/): the answers this recipe's own text supports. Schema: src/content.config.ts.
+lab:
+  cut: { accepts: [belly, shoulder], why: "Skinless pork belly; pork shoulder (肩ロース) also works" }
+  red: { accepts: [soy], why: "Soy sauce, sake, mirin and sugar, and no red ingredient" }
+  marinate: { accepts: [0h], why: "No marinade: instead of marinating, the pork is browned and simmered" }
+  method: { accepts: [simmer, braise], why: "Braised: simmered gently in soy sauce, sake, mirin and sugar for about 2 hours" }
+  glaze: { accepts: [none], why: "No glaze: the colour comes from browning in the pan and the braising liquid" }

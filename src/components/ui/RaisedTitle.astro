@@ -1,0 +1,98 @@
+---
+/**
+ * Raised wall lettering for exhibition chapter openers (Figma: Exhibit/Raised
+ * title 53:60): condensed uppercase English title with the 6px hard extrusion
+ * + soft cast shadow, and a Cantonese subtitle underneath (no extrusion).
+ *
+ * Props
+ * - title: string             use "\n" for a line break ("One fork.\nMany homes.")
+ * - chinese?: string          subtitle, e.g. "一支叉，好多個屋企"
+ * - chineseLang?: string      lang of the subtitle (default 'zh-HK')
+ * - wall?: 'cream' | 'olive'  ground colour (default 'cream'); olive = cream letters
+ * - as?: 'h1' | 'h2' | 'p'    element for the title (default 'h2')
+ * - id?: string               id on the title element
+ * - class?: string
+ */
+interface Props {
+  title: string;
+  chinese?: string;
+  chineseLang?: string;
+  wall?: 'cream' | 'olive';
+  as?: 'h1' | 'h2' | 'p';
+  id?: string;
+  class?: string;
+}
+const { title, chinese, chineseLang = 'zh-HK', wall = 'cream', as: Tag = 'h2', id, class: className } = Astro.props;
+const lines = title.split('\n');
+const Wrapper = chinese && Tag !== 'p' ? 'hgroup' : 'div';
+---
+
+<Wrapper class:list={['raised', `raised--${wall}`, className]}>
+  <Tag id={id} class="raised__title t-wall-title">
+    {
+      lines.map((line, i) => (
+        <>
+          {line}
+          {i < lines.length - 1 && <br />}
+        </>
+      ))
+    }
+  </Tag>
+  {
+    chinese && (
+      <p class="raised__zh" lang={chineseLang}>
+        {chinese}
+      </p>
+    )
+  }
+</Wrapper>
+
+<style>
+  .raised {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-8);
+    margin: 0;
+  }
+  .raised__title {
+    margin: 0;
+    text-wrap: initial;
+    /* leave room for the 6px extrusion and cast shadow */
+    padding-right: 0.08em;
+  }
+  .raised__zh {
+    --ff-yue: var(--font-yue-wall);
+    --ff-hans: var(--font-hans-wall);
+    margin: 0;
+    font-family: var(--font-yue-wall);
+    font-size: clamp(1.375rem, 1.1rem + 0.9vw, 1.875rem); /* yue/Wall subtitle: 30/38, +2% */
+    line-height: 1.267;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .raised--cream {
+    color: var(--color-text-accent-large);
+  }
+  .raised--cream .raised__title {
+    color: var(--color-text-accent-large);
+    text-shadow: var(--raised-on-cream);
+  }
+  .raised--olive {
+    color: var(--color-text-on-inverse);
+  }
+  .raised--olive .raised__title {
+    color: var(--color-text-on-inverse);
+    text-shadow: var(--raised-on-olive);
+  }
+
+  @media (max-width: 640px) {
+    .raised--cream .raised__title {
+      text-shadow: var(--raised-on-cream-sm);
+    }
+    .raised--olive .raised__title {
+      text-shadow: var(--raised-on-olive-sm);
+    }
+  }
+</style>

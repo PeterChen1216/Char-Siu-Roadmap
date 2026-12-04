@@ -30,7 +30,7 @@ swaps:
   - { from: "", to: "", why: "" }
 media:
   image: { src: /media/<stop-id>/photo.jpg, alt: "", credit: "" }
-  video: { url: "", caption: "" }
+  video: { url: "", caption: "", source: "" }
 sources:
   - id: source-id
     title: ""

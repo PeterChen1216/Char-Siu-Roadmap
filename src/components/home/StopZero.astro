@@ -1,0 +1,251 @@
+---
+/**
+ * Home · Stop 00 (Figma 149:404): divider, a tram roll sign as the kicker
+ * (00 廣東 GUANGDONG 1792–1917), the Exhibit/Word stack (53:67)
+ * "The word / came / first" in raised wall lettering, four Card/Exhibit
+ * (55:438) book cards, each title linked to the page we read, with evidence
+ * stamps, and the Evidence/Myth callout (55:506). The same four books are
+ * sources of the Guangdong stop (src/content/stops/guangdong.yaml).
+ */
+import Ornament from '../ui/Ornament.astro';
+import RollSign from '../tram/RollSign.astro';
+import Card from '../ui/Card.astro';
+import EvidenceStamp from '../ui/EvidenceStamp.astro';
+import HanText from './HanText.astro';
+import { withBase } from '../../lib/site';
+
+interface Exhibit {
+  href: string;
+  year: string;
+  title: string;
+  gloss: string;
+  evidence: 'documented' | 'reported' | 'story';
+}
+
+const exhibits: Exhibit[] = [
+  {
+    href: 'https://zh.wikisource.org/wiki/%E9%9A%A8%E5%9C%92%E9%A3%9F%E5%96%AE/%E7%AC%AC%E4%B8%89%E7%AF%80',
+    year: '1792',
+    title: 'Suiyuan Shidan 隨園食單',
+    gloss: 'Roasting on a fork is a technique, here for a duck: 上叉燒之. No dish is called char siu in this text.',
+    evidence: 'documented',
+  },
+  {
+    href: 'https://archive.org/details/tonicdictionaryo00will/page/n47/mode/1up',
+    year: '1856',
+    title: 'S. Wells Williams, Canton-dialect dictionary',
+    gloss: 'ch‘á shiú: “to roast on a fork”. Listed as a verb, under 叉 (fork).',
+    evidence: 'documented',
+  },
+  {
+    href: 'https://archive.org/details/englishcantonese00chaluoft/page/n474/mode/1up',
+    year: '1907',
+    title: 'Chalmers, rev. Dealy, English and Cantonese Dictionary',
+    gloss: '叉燒 ch‘a shiu: “(strips of) lean pork roasted on spits”. Listed as a food, under “Spit”.',
+    evidence: 'documented',
+  },
+  {
+    href: 'https://zh.wikisource.org/wiki/%E6%B8%85%E7%A8%97%E9%A1%9E%E9%88%94/105',
+    year: '1916–17',
+    title: 'Qing Bai Lei Chao 清稗類鈔',
+    gloss: 'Char siu (叉燒) is one of the cold plates of a late-night supper in Guangzhou restaurants. Prefaces dated 1916 and 1917.',
+    evidence: 'documented',
+  },
+];
+
+// the MICHELIN Guide article the myth note quotes (also a Hong Kong stop source)
+const MYTH_SOURCE = 'https://guide.michelin.com/en/article/features/iconic-dish-char-siu-history-recommendation';
+---
+
+<section id="stop-00" class="stop-zero wrap" aria-labelledby="stop-00-title">
+  <Ornament name="divider" />
+
+  <div class="stop-zero__row">
+    <div class="word-stack">
+      <RollSign number="00" zh="廣東" en="Guangdong" years="1792–1917" />
+      <hgroup class="word-stack__group">
+        <h2 id="stop-00-title" class="word-stack__title t-wall-title">
+          <span>The word</span>
+          <span>came</span>
+          <span>first</span>
+        </h2>
+        <p class="word-stack__zh t-wall-subtitle" lang="zh-HK">先有詞，後有菜</p>
+      </hgroup>
+      <p class="word-stack__intro t-body">
+        Four books show fork (<span lang="zh-HK">叉</span>) and roast (<span lang="zh-HK">燒</span>) turning from a way
+        of cooking into the name of a dish: a technique in a 1792 cookbook, a verb in an 1856 Canton dictionary, a food
+        in a 1907 dictionary, and a cold plate in Guangzhou restaurants by 1917.
+      </p>
+      <p class="word-stack__more t-small">
+        <a href={withBase('/stops/guangdong/')}>The full story and its sources: Stop 00, Guangdong</a>
+      </p>
+    </div>
+
+    <ul class="exhibit-grid" aria-label="Four books, 1792 to 1917">
+      {
+        exhibits.map((item) => (
+          <Card as="li" perforated class="exhibit">
+            <div class="exhibit__text">
+              <h3 class="exhibit__heading">
+                <span class="exhibit__year t-h2">{item.year}</span>{' '}
+                <span class="exhibit__title t-body-strong">
+                  <a href={item.href} rel="noopener"><HanText text={item.title} /></a>
+                </span>
+              </h3>
+              <p class="exhibit__gloss t-small">
+                <HanText text={item.gloss} />
+              </p>
+            </div>
+            <EvidenceStamp type={item.evidence} />
+          </Card>
+        ))
+      }
+    </ul>
+  </div>
+
+  <div class="myth" role="note">
+    <EvidenceStamp type="story" />
+    <p class="myth__text t-body">
+      The claim that char siu descends from a barbecued meat in a royal recipe book of the Zhou dynasty, over 3,000
+      years ago, is repeated online. The <a href={MYTH_SOURCE} rel="noopener">MICHELIN Guide</a> tells it too, saying
+      only “according to historical records”, and names no text.
+    </p>
+  </div>
+</section>
+
+<style>
+  .stop-zero {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-48);
+    padding-block: var(--section-gap);
+  }
+
+  .stop-zero__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-24);
+    align-items: start;
+  }
+
+  /* ---- Exhibit/Word stack ---- */
+  .word-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+    min-width: 0;
+  }
+  .word-stack__group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+    margin: 0;
+  }
+  .word-stack__title {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+    margin: 0;
+    /* the heavy olive rule under the last word */
+    padding-bottom: var(--space-12);
+    border-bottom: 4px solid var(--color-bg-accent);
+    color: var(--color-text-accent-large);
+    text-shadow: var(--raised-on-cream);
+    text-wrap: initial;
+    white-space: nowrap;
+  }
+  .word-stack__zh {
+    margin: 0;
+    color: var(--color-text-heading);
+  }
+  .word-stack__intro {
+    margin: 0;
+    color: var(--color-text-primary);
+  }
+  .word-stack__more {
+    margin: 0;
+  }
+
+  /* ---- Card/Exhibit grid ---- */
+  .exhibit-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-24);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .exhibit {
+    align-items: flex-start;
+  }
+  .exhibit__text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    width: 100%;
+  }
+  .exhibit__heading {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    margin: 0;
+  }
+  .exhibit__year {
+    color: var(--color-text-heading);
+  }
+  .exhibit__title {
+    color: var(--color-text-primary);
+  }
+  /* an in-text link (underline, focus ring) that keeps the title's ink colour */
+  .exhibit__title a {
+    color: inherit;
+  }
+  /* Noto Sans HK Medium, as in Figma (the Latin run stays Inter SemiBold) */
+  .exhibit__title :global([lang|='zh']) {
+    font-weight: 500;
+  }
+  .exhibit__gloss {
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
+
+  /* ---- Evidence/Myth callout ---- */
+  .myth {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-16);
+    padding: var(--space-24);
+    border: 1.5px dashed var(--color-border-ink);
+    border-radius: var(--radius-md);
+  }
+  .myth :global(.stamp) {
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .myth__text {
+    margin: 0;
+    color: var(--color-text-primary);
+  }
+
+  @media (max-width: 1099.98px) {
+    .stop-zero__row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-48);
+    }
+  }
+  @media (max-width: 640px) {
+    .word-stack__title {
+      text-shadow: var(--raised-on-cream-sm);
+    }
+    .myth {
+      flex-direction: column;
+      gap: var(--space-12);
+      padding: var(--space-16);
+    }
+  }
+  @media (max-width: 560px) {
+    .exhibit-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

@@ -1,34 +1,93 @@
 ---
-import { getCollection, getEntry } from 'astro:content';
+/**
+ * /recipes/: the recipe gallery (Figma page "07 Recipe gallery", frames Recipe gallery ·
+ * Desktop 204:2142 and Phone 207:3150). Three full-bleed bands:
+ * - header band (cream): kicker, "Nine kitchens on a string" and the intro, with the number
+ *   counted from the stops that have a cover and spelled out
+ * - wall band (night olive): RecipeGallery, the cookbooks on strings of fairy lights; each one
+ *   turns over to its stop's brief with links to the story and the recipe
+ * - note band (cream): one closing line
+ */
 import Base from '../../layouts/Base.astro';
+import SectionHeader from '../../components/ui/SectionHeader.astro';
+import RecipeGallery from '../../components/recipe/gallery/RecipeGallery.astro';
+import { getGalleryItems } from '../../components/recipe/gallery/gallery-data';
+import { numberWord } from '../../components/stop/stops';
 
-const recipes = await getCollection('recipes');
-const rows = await Promise.all(
-  recipes.map(async (r) => ({ recipe: r, stop: await getEntry(r.data.stop) })),
-);
-const base = import.meta.env.BASE_URL;
+const items = await getGalleryItems();
+const word = numberWord(items.length);
+const Word = word.charAt(0).toUpperCase() + word.slice(1);
 ---
 
-<Base title="Recipes">
-  <h1>Recipe gallery</h1>
-  <p>Each recipe marks the ingredients and steps that differ from the Cantonese original, and says where the recipe came from.</p>
-  {rows.length === 0 ? (
-    <p class="note">No recipes yet. Add one in <code>src/content/recipes/</code> (copy <code>_template.yaml</code>).</p>
-  ) : (
-    <ul class="stops recipe-list">
-      {rows.map(({ recipe, stop }) => (
-        <li class="card">
-          <a href={`${base}recipes/${recipe.id}/`}>
-            <div class="local">{recipe.data.localName ?? recipe.data.name}</div>
-            <div class="region">{stop?.data.region}</div>
-            <p>{recipe.data.name}</p>
-            <p class="note ingredient-preview">
-              <strong>Ingredients:</strong> {recipe.data.ingredients.slice(0, 4).map((ingredient) => `${ingredient.amount ? `${ingredient.amount} ` : ''}${ingredient.item}`).join(' · ')}
-              {recipe.data.ingredients.length > 4 && ` + ${recipe.data.ingredients.length - 4} more`}
-            </p>
-          </a>
-        </li>
-      ))}
-    </ul>
-  )}
+<Base
+  title="Recipes"
+  description={`${Word} cookbooks hung on a string of lights, one for each stop on the char siu route. Turn one over for the place's story and its recipe.`}
+  wrap={false}
+  flushTop
+>
+  <div class="gallery-page">
+    <div class="gallery-page__head">
+      <SectionHeader
+        as="h1"
+        class="wrap"
+        kicker="Recipe gallery"
+        title={`${Word} kitchens on a string`}
+        intro={`${Word} places, ${word} cookbooks, hung on a string of lights. Turn one over to meet the place, then step inside for the story and the recipe.`}
+      />
+    </div>
+
+    <RecipeGallery items={items} />
+
+    <div class="gallery-page__note">
+      <p class="wrap t-h3">Every cookbook opens onto its stop story and its recipe.</p>
+    </div>
+  </div>
 </Base>
+
+<style>
+  /* Figma phone frame: 16px side gutter */
+  @media (max-width: 767.98px) {
+    .gallery-page {
+      --gutter: var(--space-16);
+    }
+    /* phone header title is EN/H2 at its Figma size (32/40), so it stays on one line */
+    .gallery-page__head :global(.section-header__title) {
+      font-size: 2rem;
+      line-height: 2.5rem;
+      font-weight: var(--t-h2-weight);
+      letter-spacing: var(--t-h2-tracking);
+    }
+  }
+  /* the note band runs into the footer, as in Figma */
+  :global(.site-main:has(> .gallery-page)) {
+    padding-bottom: 0;
+  }
+
+  .gallery-page__head {
+    padding-block: clamp(var(--space-32), 6.7vw, var(--space-96)) clamp(var(--space-32), 4.4vw, var(--space-64));
+    background: var(--color-bg-page);
+  }
+  /* SectionHeader is 720px wide; .wrap puts it on the 1200 column */
+  .gallery-page__head :global(.section-header.wrap) {
+    max-width: none;
+  }
+  .gallery-page__head :global(.section-header__intro) {
+    max-width: 720px;
+  }
+
+  .gallery-page__note {
+    padding-block: var(--space-48) var(--space-64);
+    background: var(--color-bg-page);
+  }
+  .gallery-page__note p {
+    margin-block: 0;
+    color: var(--color-text-heading);
+    text-align: center;
+    text-wrap: balance;
+  }
+  @media (max-width: 767.98px) {
+    .gallery-page__note {
+      padding-block: var(--space-32) var(--space-48);
+    }
+  }
+</style>

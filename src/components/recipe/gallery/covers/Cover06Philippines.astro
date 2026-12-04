@@ -1,0 +1,132 @@
+---
+/**
+ * Type layer of Gallery/Cover · 06 The Philippines (Figma component 169:422, "Type" frame 196:2037).
+ * Olive ground: white Mono/Label head, a whiteboard title plate (cream board, 3px olive-700
+ * frame) with "The Philippines" in EN/H2 and "Pilipinas" in Deco/Marker EN, and a foot with the
+ * dish in EN/Dictionary next to the publisher seal (Logo/B/Mark Size=Small, cream on olive).
+ * The bunting, steamer and buns are in the exported art; only the plate is drawn here.
+ *
+ * Layout = the Figma auto-layout: column, space-between, padding 16 / 12. With a 32px head and a
+ * 28px foot that puts the 104px plate at y = 150 of the 400px cover, as in Figma.
+ * Every length is in cover units (--cu = 1 Figma px, set on .cover__type by CoverFront.astro).
+ *
+ * Props: CoverTypeProps { cover, no } — see the contract at the top of ../CoverFront.astro.
+ */
+import type { CoverTypeProps } from '../gallery-data';
+import MarkSmall from '../../../../assets/logo/mark-small.svg';
+
+type Props = CoverTypeProps;
+const { cover, no } = Astro.props;
+const t = cover.type;
+---
+
+<span class="c06">
+  <span class="c06__head">
+    <span class="c06__series">{t.series}</span>
+    <span class="c06__no">{`NO. ${no}`}</span>
+  </span>
+
+  <span class="c06__plate">
+    <span class="c06__place">{t.place}</span>
+    {t.placeLocal && <span class="c06__place-local" lang={t.placeLocal.lang}>{t.placeLocal.text}</span>}
+  </span>
+
+  <span class="c06__foot">
+    <span class="c06__dish" lang={t.dish.lang}>{t.dish.text}</span>
+    <MarkSmall class="c06__seal" aria-hidden="true" focusable="false" />
+  </span>
+</span>
+
+<style>
+  .c06 {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    height: 100%;
+    padding: calc(16 * var(--cu)) calc(12 * var(--cu));
+    color: var(--color-text-on-accent);
+  }
+
+  /* Header: Mono/Label 12/16, +8%, uppercase; the series wraps at 140 */
+  .c06__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: calc(12 * var(--cu));
+    width: 100%;
+    font-family: var(--font-mono);
+    font-size: calc(12 * var(--cu));
+    line-height: calc(16 * var(--cu));
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .c06__series {
+    flex: none;
+    width: calc(140 * var(--cu));
+  }
+  .c06__no {
+    flex: none;
+    white-space: nowrap;
+    margin-inline-end: -0.08em; /* drop the tracking after the last letter, as Figma does */
+  }
+
+  /* Plate · whiteboard: cream board, 3px olive-700 frame, radius/sm, padding 12 */
+  .c06__plate {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    padding: calc(12 * var(--cu));
+    overflow: clip;
+    /* rounded, not floored by the browser: 3px at 270, 2px at 156 */
+    border: max(1px, round(nearest, calc(3 * var(--cu)), 1px)) solid var(--color-border-inverse);
+    border-radius: calc(4 * var(--cu));
+    background: var(--color-bg-surface);
+    text-align: center;
+  }
+  /* EN/H2: Source Serif 4 SemiBold 32/40; opsz pinned to the design size so it scales as one */
+  .c06__place {
+    width: 100%;
+    font-family: var(--font-serif);
+    font-size: calc(32 * var(--cu));
+    line-height: calc(40 * var(--cu));
+    font-weight: 600;
+    font-variation-settings: 'opsz' 32;
+    color: var(--color-text-primary);
+  }
+  /* Deco/Marker EN: Permanent Marker 28/34, olive 500 (large text) */
+  .c06__place-local {
+    width: 100%;
+    font-family: var(--font-marker);
+    font-size: calc(28 * var(--cu));
+    line-height: calc(34 * var(--cu));
+    font-weight: 400;
+    color: var(--color-text-accent-large);
+  }
+
+  /* Footer: dish (EN/Dictionary, Source Serif 4 Italic 20/28) + 24px seal */
+  .c06__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(12 * var(--cu));
+    width: 100%;
+  }
+  .c06__dish {
+    font-family: var(--font-serif);
+    font-size: calc(20 * var(--cu));
+    line-height: calc(28 * var(--cu));
+    font-style: italic;
+    font-weight: 400;
+    font-variation-settings: 'opsz' 20;
+    white-space: nowrap;
+  }
+  .c06__seal {
+    flex: none;
+    width: calc(24 * var(--cu));
+    height: calc(24 * var(--cu));
+    color: var(--color-text-on-inverse);
+  }
+</style>

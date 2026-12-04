@@ -1,0 +1,237 @@
+---
+/**
+ * "How does it compare?" table built from stop.data.comparison, styled like the
+ * Figma compare table: column headers (Compare/Column header 55:1254: mono
+ * place over the serif dish name), row labels in mono on the inset fill
+ * (Compare/Row label 55:1267) and value cells with a hairline below
+ * (Compare/Cell 55:1549). A local value that differs from the reference gets the
+ * "Differs" treatment: green left bar and semibold text. The note becomes an
+ * Evidence/Insight callout (55:516) under the table.
+ * Below 640px each row stacks into a labelled block (roles keep table semantics).
+ *
+ * Props
+ * - comparison: { reference, local, rows: { feature, reference, local }[], note? }
+ * - region: string     place label over the local column
+ */
+import Card from '../ui/Card.astro';
+
+interface Props {
+  comparison: {
+    reference: string;
+    local: string;
+    rows: { feature: string; reference: string; local: string }[];
+    note?: string;
+  };
+  region: string;
+}
+const { comparison, region } = Astro.props;
+const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ');
+const rows = comparison.rows.map((row) => ({ ...row, differs: norm(row.reference) !== norm(row.local) }));
+const anyDiffers = rows.some((row) => row.differs);
+---
+
+<div class="compare">
+  <Card padding="none" class="compare__panel">
+    <table class="compare__table" role="table">
+      <caption class="sr-only">{comparison.reference} compared with {comparison.local}</caption>
+      <thead>
+        <tr class="compare__row" role="row">
+          <th class="compare__corner" scope="col" role="columnheader">
+            <span class="t-mono-label">Feature</span>
+          </th>
+          <th class="compare__col" scope="col" role="columnheader">
+            <span class="compare__place t-mono-label">Reference</span>
+            <span class="compare__dish t-h3">{comparison.reference}</span>
+          </th>
+          <th class="compare__col" scope="col" role="columnheader">
+            <span class="compare__place t-mono-label">{region}</span>
+            <span class="compare__dish t-h3">{comparison.local}</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          rows.map((row) => (
+            <tr class="compare__row" role="row">
+              <th class="compare__label t-mono-label" scope="row" role="rowheader">
+                {row.feature}
+              </th>
+              <td class="compare__cell t-small" role="cell" data-label={comparison.reference}>
+                {row.reference}
+              </td>
+              <td
+                class:list={['compare__cell', 't-small', { 'is-differs': row.differs }]}
+                role="cell"
+                data-label={comparison.local}
+              >
+                {row.local}
+                {row.differs && <span class="sr-only"> (differs from the reference)</span>}
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </Card>
+
+  {
+    anyDiffers && (
+      <p class="compare__legend t-caption">
+        <span class="compare__swatch" aria-hidden="true" />
+        Green bar: this version differs from the reference.
+      </p>
+    )
+  }
+
+  {
+    comparison.note && (
+      <aside class="insight" aria-label="About this comparison">
+        <p class="insight__kicker t-mono-label">About this comparison</p>
+        <p class="insight__text t-body">{comparison.note}</p>
+      </aside>
+    )
+  }
+</div>
+
+<style>
+  .compare {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+  }
+  .compare :global(.compare__panel) {
+    overflow: hidden;
+  }
+  .compare__table {
+    width: 100%;
+    min-width: 0;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+  .compare__row {
+    background: none;
+  }
+  .compare__table th,
+  .compare__table td {
+    padding: var(--space-12);
+    border-bottom: 1px solid var(--color-border-subtle);
+    text-align: left;
+    vertical-align: top;
+  }
+  .compare__corner {
+    width: 240px;
+    color: var(--color-text-secondary);
+    vertical-align: bottom;
+  }
+  .compare__table thead th {
+    padding-block: var(--space-16) var(--space-12);
+    border-bottom: 1px solid var(--color-border-default);
+    /* undo the global thead mono style; each span sets its own */
+    font-family: inherit;
+    font-size: inherit;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  .compare__col {
+    vertical-align: bottom;
+  }
+  .compare__place {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--color-text-heading);
+  }
+  .compare__dish {
+    display: block;
+    color: var(--color-text-heading);
+  }
+  .compare__label {
+    background: var(--color-bg-inset);
+    color: var(--color-text-heading);
+  }
+  .compare__cell {
+    position: relative;
+    color: var(--color-text-primary);
+  }
+  /* Compare/Cell Differs: semibold text and a 3px green bar on the left */
+  .compare__cell.is-differs {
+    font-weight: 600;
+    box-shadow: inset 3px 0 0 var(--color-bg-accent);
+  }
+  .compare__swatch {
+    background: var(--color-bg-accent);
+  }
+  .compare__table tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+
+  .compare__legend {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
+  .compare__swatch {
+    width: 3px;
+    height: 16px;
+  }
+
+  /* Evidence/Insight callout */
+  .insight {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+    padding: var(--space-24);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-inset);
+  }
+  .insight p {
+    margin: 0;
+  }
+  .insight__kicker {
+    color: var(--color-text-heading);
+  }
+  .insight__text {
+    color: var(--color-text-primary);
+  }
+
+  @media (max-width: 640px) {
+    .compare__table,
+    .compare__table tbody,
+    .compare__row,
+    .compare__table th,
+    .compare__table td {
+      display: block;
+      width: 100%;
+    }
+    .compare__table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .compare__row {
+      border-bottom: 1px solid var(--color-border-default);
+    }
+    .compare__table tbody tr:last-child {
+      border-bottom: 0;
+    }
+    .compare__table td {
+      padding-left: var(--space-16);
+    }
+    /* visible column name; empty alt text because the real header is still in the table */
+    .compare__cell::before {
+      content: attr(data-label) / '';
+      display: block;
+      margin-bottom: 2px;
+      font-family: var(--font-mono);
+      font-size: var(--t-mono-label-size);
+      line-height: var(--t-mono-label-line);
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--color-text-secondary);
+    }
+  }
+</style>

@@ -10,43 +10,51 @@ localName:
   language: Mandarin
   nameLink: Same characters as Cantonese 叉燒, read in Mandarin. Shops advertise “Hong Kong style” (港式).
 carriers: Hong Kong cooks and immigrants
-migrationWave: Hong Kong migration to Taiwan from the late 1960s on
+migrationWave: Hong Kong roast cooks recruited to Taiwan in the late 1970s and early 1980s
 summary: >-
   In Taiwan, char siu arrived by way of Hong Kong. “Hong Kong-style siu mei” (港式燒臘)
-  shops — and the siu mei lunchbox — spread across the island, run by Hong Kong cooks
-  and their apprentices.
+  shops spread across the island, opened by Hong Kong cooks.
 timeline:
   - period: "1969"
-    heading: A siu mei cook settles in Taiwan
+    heading: A Hong Kong cook arrives in Taiwan
     body: >-
       The Reporter (報導者) profiles a siu mei shop owner who came to Taiwan in 1969, carrying
-      his roasting skills with him — one of many Hong Kongers who moved to Taiwan between
-      1969 and 2020.
+      his roasting skills with him — one of the Hongkongers the article interviews, who moved
+      to Taiwan between 1969 and 2020.
     sources: [twreporter-hk]
+  - period: Late 1970s–early 1980s
+    heading: Roast cooks recruited from Hong Kong
+    body: >-
+      The food company Hsin Tung Yang (新東陽) recruited many siu laap cooks from Hong Kong and
+      sold siu laap lunchboxes in its shops. When their contracts ended, many of the early cooks
+      left to open their own shops in Taipei, and later in other cities.
+    sources: [tvbs-siumei]
   - period: "2018"
     heading: Hundreds of shops
     body: >-
       By March 2018, Taiwan had 392 registered Hong Kong-style siu mei shops, 90 of them in
       New Taipei City alone.
-    sources: [thenewslens-hk]
-  - period: Today
-    heading: The siu mei lunchbox
+    sources: [foodnext-siumei]
+  - period: "2018"
+    heading: How the char siu is made
     body: >-
       Char siu is usually made with pork shoulder roasted on forks and brushed with a sauce
       of garlic, five-spice, light soy sauce and fermented bean curd; half-fat, half-lean is
       considered ideal.
-    sources: [thenewslens-hk]
+    sources: [foodnext-siumei]
 sources:
   - id: twreporter-hk
-    title: "香港人移民台灣的世代 — 報導者 The Reporter"
+    title: "台灣，似近又遠──不同世代移台港人的融入與隔膜 — 報導者 The Reporter (2020)"
     url: https://www.twreporter.org/a/hongkonger-immigrate-to-taiwan-generations
     type: article
-  - id: thenewslens-hk
-    title: "外地港人專題 — 關鍵評論網 The News Lens"
-    url: https://www.thenewslens.com/feature/foreign-hker/190039
+  - id: tvbs-siumei
+    title: "為何台灣「港式燒臘」這麼多？原因實在太意外 — TVBS 食尚玩家 (2018)"
+    url: https://supertaste.tvbs.com.tw/food/312313
     type: article
-    note: Fill in the exact article title.
+  - id: foodnext-siumei
+    title: "來一碗「黯然銷魂飯」！一次看懂港式燒臘的經典菜色 — 食力 foodNEXT (2018)"
+    url: https://www.foodnext.net/life/culture/paper/5111112813
+    type: article
 todo:
-  - When did 燒臘便當 become common in Taiwan?
-  - Read the TVBS 食尚玩家 piece on why Taiwan has so many HK-style siu mei shops (supertaste.tvbs.com.tw/food/312313)
   - What changed for Taiwanese tastes, if anything? (comparison table)
+  - Check whether the News Lens column 【異鄉港人二三事】味覺鄉愁！談台灣港式燒臘與美味的距離 (https://www.thenewslens.com/feature/foreign-hker/190039, members only) supports anything worth citing

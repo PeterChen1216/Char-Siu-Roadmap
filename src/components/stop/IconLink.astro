@@ -1,0 +1,77 @@
+---
+/**
+ * Circular 40px icon-only link (Figma: Icon button 42:41, Previous / Next):
+ * surface fill, 1.5px olive outline, 18px arrow. Icon-only, so `label` becomes
+ * the accessible name. Without `href` it renders a dimmed, aria-disabled stub
+ * (e.g. no previous stop before the origin).
+ *
+ * Props
+ * - direction: 'previous' | 'next'
+ * - label: string          accessible name ("Previous stop: 03 · Vietnam")
+ * - href?: string
+ * - stretched?: boolean    adds Card's `card__link` so the whole card is clickable
+ * - decorative?: boolean   render as an aria-hidden circle (inside a larger link)
+ * - class?: string
+ */
+import Previous from './icons/previous.svg';
+import Next from './icons/next.svg';
+
+interface Props {
+  direction: 'previous' | 'next';
+  label: string;
+  href?: string;
+  stretched?: boolean;
+  decorative?: boolean;
+  class?: string;
+}
+const { direction, label, href, stretched = false, decorative = false, class: className } = Astro.props;
+const Icon = direction === 'previous' ? Previous : Next;
+const classes = ['icon-link', { card__link: stretched && !decorative }, className];
+---
+
+{
+  decorative ? (
+    <span class:list={classes} aria-hidden="true">
+      <Icon width={18} height={18} focusable="false" />
+    </span>
+  ) : href ? (
+    <a class:list={classes} href={href} aria-label={label}>
+      <Icon width={18} height={18} aria-hidden="true" focusable="false" />
+    </a>
+  ) : (
+    <span class:list={[...classes, 'is-disabled']} role="link" aria-disabled="true" aria-label={label}>
+      <Icon width={18} height={18} aria-hidden="true" focusable="false" />
+    </span>
+  )
+}
+
+<style>
+  .icon-link {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border: 1.5px solid var(--color-border-strong);
+    border-radius: var(--radius-full);
+    background: var(--color-bg-surface);
+    color: var(--color-text-link);
+    text-decoration: none;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out);
+  }
+  /* colour on the svg itself, so Card's `.card__link { color: inherit }` can't dull it */
+  .icon-link :global(svg) {
+    color: var(--color-text-link);
+  }
+  a.icon-link:hover,
+  :global(.card-ui:hover) a.icon-link.card__link {
+    background: var(--color-bg-selected);
+    border-color: var(--color-border-inverse);
+  }
+  .icon-link.is-disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+</style>

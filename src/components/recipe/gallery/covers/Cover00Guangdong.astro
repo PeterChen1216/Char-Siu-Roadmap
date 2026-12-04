@@ -1,0 +1,190 @@
+---
+/**
+ * Type layer of Gallery/Cover · 00 Guangdong (Figma component 169:467, "Type" frame 192:1776).
+ *
+ * Figma layout (cover px, the Type frame is 282 × 400 with 16 padding, items centred):
+ * - Top (gap 8): series in Mono/Label, wrapped in a 176-wide centred box; volume row
+ *   "NO. 00" + an olive "ORIGIN" pill (bg/inverse, 4/8 padding, radius full)
+ * - Title block (fills the rest, centred): the pasted cream title label: bg/page plate with a
+ *   2px border/inverse stroke and 4 padding, holding the plate rule (1px border/default,
+ *   8/16 padding) with 廣東 (yue/H3, Chiron Sung HK SemiBold 21/30) over Guangdong (EN/H2,
+ *   Source Serif 4 SemiBold 32/40)
+ * - Bottom (gap 12, centred): dish line (EN/Dictionary italic 20/28, "·" in text/secondary,
+ *   叉燒 in Chiron Sung HK Regular) + the 24px publisher seal (Logo/B/Mark Small, olive)
+ * Strokes are inside strokes that count in the layout, so they are inset box-shadows and the
+ * padding includes the stroke width. Everything is in cover units (--cu, see ../CoverFront.astro).
+ *
+ * Props: CoverTypeProps { cover, no }.
+ */
+import type { CoverTypeProps } from '../gallery-data';
+import MarkSmall from '../../../../assets/logo/mark-small.svg';
+
+type Props = CoverTypeProps;
+const { cover, no } = Astro.props;
+const t = cover.type;
+---
+
+<span class="t00">
+  <span class="t00__top ff-mono">
+    <span class="t00__label t00__series">{t.series}</span>
+    <span class="t00__volume">
+      <span class="t00__label t00__trim">{`NO. ${no}`}</span>
+      {
+        t.tag && (
+          <span class="t00__tag">
+            <span class="t00__label t00__trim">{t.tag}</span>
+          </span>
+        )
+      }
+    </span>
+  </span>
+
+  <span class="t00__title">
+    <span class="t00__plate">
+      <span class="t00__rule ff-serif">
+        {t.placeLocal && <span class="t00__place-local" lang={t.placeLocal.lang}>{t.placeLocal.text}</span>}
+        <span class="t00__place">{t.place}</span>
+      </span>
+    </span>
+  </span>
+
+  <span class="t00__bottom">
+    <span class="t00__dish ff-serif">
+      <span class="t00__dish-en" lang={t.dish.lang}>{t.dish.text}</span>
+      {
+        t.dishLocal && (
+          <>
+            <span class="t00__sep">·</span>
+            <span class="t00__dish-local" lang={t.dishLocal.lang}>{t.dishLocal.text}</span>
+          </>
+        )
+      }
+    </span>
+    <MarkSmall class="t00__seal" aria-hidden="true" focusable="false" />
+  </span>
+</span>
+
+<style>
+  .t00 {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    padding: calc(16 * var(--cu));
+    color: var(--color-text-heading);
+    white-space: nowrap;
+  }
+
+  /* ---- Top: series + volume (Mono/Label 12/16, +8%, uppercase) ---- */
+  .t00__top {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(8 * var(--cu));
+    width: 100%;
+  }
+  .t00__label {
+    /* Figma sets IBM Plex Mono 1px lower in its 16px line than the browser does */
+    position: relative;
+    top: var(--cu);
+    font-size: calc(12 * var(--cu));
+    line-height: calc(16 * var(--cu));
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  /* CSS tracking also follows the last letter; Figma's text box ends at the glyph */
+  .t00__trim {
+    margin-inline-end: -0.08em;
+  }
+  .t00__series {
+    width: calc(176 * var(--cu));
+    text-align: center;
+    white-space: normal;
+  }
+  .t00__volume {
+    display: flex;
+    align-items: center;
+    gap: calc(8 * var(--cu));
+  }
+  .t00__tag {
+    display: flex;
+    padding: calc(4 * var(--cu)) calc(8 * var(--cu));
+    border-radius: var(--radius-full);
+    background: var(--color-bg-inverse);
+    color: var(--color-text-on-inverse);
+  }
+
+  /* ---- Title block: the pasted cream label, centred in the space left ---- */
+  .t00__title {
+    flex: 1 0 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+  }
+  .t00__plate {
+    /* 2px border/inverse inside stroke + 4 padding */
+    padding: calc(6 * var(--cu));
+    background: var(--color-bg-page);
+    box-shadow: inset 0 0 0 calc(2 * var(--cu)) var(--color-border-inverse);
+  }
+  .t00__rule {
+    /* 1px border/default inside stroke + 8/16 padding */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: calc(9 * var(--cu)) calc(17 * var(--cu));
+    box-shadow: inset 0 0 0 calc(1 * var(--cu)) var(--color-border-default);
+    text-align: center;
+    font-weight: 600;
+  }
+  .t00__place-local {
+    font-size: calc(21 * var(--cu));
+    line-height: calc(30 * var(--cu));
+  }
+  .t00__place {
+    font-size: calc(32 * var(--cu));
+    line-height: calc(40 * var(--cu));
+    /* keep Figma's optical size at every cover width, so the word fits the label the same way */
+    font-variation-settings: 'opsz' 32;
+  }
+
+  /* ---- Bottom: dish line + publisher seal ---- */
+  .t00__bottom {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(12 * var(--cu));
+    width: 100%;
+  }
+  .t00__dish {
+    display: flex;
+    align-items: center;
+    gap: calc(8 * var(--cu));
+    font-size: calc(20 * var(--cu));
+    line-height: calc(28 * var(--cu));
+    font-weight: 400;
+    font-variation-settings: 'opsz' 20;
+  }
+  .t00__dish-en,
+  .t00__sep {
+    font-style: italic;
+  }
+  .t00__sep {
+    color: var(--color-text-secondary);
+  }
+  .t00__dish-local {
+    /* same 1px baseline difference as the mono labels (Chiron Sung HK in a 28px line) */
+    position: relative;
+    top: var(--cu);
+  }
+  .t00__seal {
+    flex-shrink: 0;
+    width: calc(24 * var(--cu));
+    height: calc(24 * var(--cu));
+    color: var(--color-text-heading);
+  }
+</style>

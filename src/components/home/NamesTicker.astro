@@ -1,0 +1,73 @@
+---
+/**
+ * Graphic/Names ticker (Figma 55:1120), static wrapped version: local names
+ * along the route. Every "·" is grouped with the name after it, so a
+ * separator never ends a line and each new line opens with one.
+ * Each name carries its language so the right script face applies.
+ */
+interface Name {
+  text: string;
+  lang?: string;
+}
+const names: Name[] = [
+  { text: '叉燒', lang: 'zh-HK' },
+  { text: 'char siu' },
+  { text: 'チャーシュー', lang: 'ja' },
+  { text: 'xá xíu', lang: 'vi' },
+  { text: 'manapua', lang: 'haw' },
+  { text: 'siopao asado', lang: 'fil' },
+  { text: 'char siew' },
+];
+---
+
+<ul class="ticker" aria-label="Local names along the route">
+  {
+    names.map((name, i) => (
+      <li class="ticker__item">
+        {i > 0 && (
+          <span class="ticker__sep" aria-hidden="true">
+            ·
+          </span>
+        )}
+        <span class="ticker__name" lang={name.lang}>
+          {name.text}
+        </span>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .ticker {
+    --ff-en: var(--font-serif);
+    --ff-yue: var(--font-yue-serif);
+    --ff-hans: var(--font-hans-serif);
+    --ff-ja: var(--font-ja-serif);
+    --ff-th: var(--font-thai-serif);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-8) var(--space-16);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-serif);
+    font-size: clamp(1.25rem, 1.15rem + 0.4vw, 1.375rem); /* EN/H3 22 */
+    line-height: 30px;
+    font-weight: 600;
+    color: var(--color-text-heading);
+  }
+  .ticker__item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-16);
+    white-space: nowrap;
+  }
+  .ticker__sep {
+    color: var(--color-text-secondary);
+  }
+  /* yue/H3: 21/30 */
+  .ticker__name:lang(zh-HK) {
+    font-size: 1.3125rem;
+  }
+</style>

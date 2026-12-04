@@ -1,0 +1,206 @@
+---
+/**
+ * Site footer (Figma: Nav/Footer 55:617, Peter's instance 62:1408).
+ * Dark olive band: Logo/B/Horizontal (cream on olive, 48px seal) over the
+ * tagline, Explore / About / Language columns on the 4-up grid, a rule,
+ * then the credit and data lines. Columns stack on phones. Explore has
+ * "Recipe Lab" after "Recipes" (src/lib/site.ts), which the Figma footer
+ * does not show yet.
+ * On the home page only, a tram depot band (DepotBand) tops the footer: the
+ * walk through the stops ends at the terminus.
+ *
+ * Props: none.
+ */
+import { footerColumns, withBase } from '../../lib/site';
+import DepotBand from '../tram/DepotBand.astro';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+let path = Astro.url.pathname.replace(/index\.html$/, '');
+if (!path.endsWith('/')) path += '/';
+const isHome = path === `${base}/`;
+
+const languages = [
+  { label: '简体中文', lang: 'zh-Hans' },
+  { label: '粵語', lang: 'zh-HK' },
+];
+---
+
+<footer class:list={['site-footer on-inverse', { 'site-footer--depot': isHome }]}>
+  {isHome && <DepotBand />}
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-col footer-lockup">
+        <a class="footer-logo" href={withBase('/')}>
+          <img
+            src={withBase('/art/logo/horizontal-cream.svg')}
+            width="245"
+            height="51"
+            alt="Char Siu Atlas 叉燒地圖, home"
+            loading="lazy"
+            decoding="async"
+          />
+        </a>
+        <p class="footer-tagline">A food-history atlas of char siu.</p>
+      </div>
+
+      {
+        footerColumns.map((col) => (
+          <nav class="footer-col" aria-label={col.heading}>
+            <h2 class="footer-heading">{col.heading}</h2>
+            <ul>
+              {col.links.map((link) => (
+                <li>
+                  <a href={withBase(link.href)}>{link.label}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))
+      }
+
+      <div class="footer-col">
+        <h2 class="footer-heading" id="footer-language">Language</h2>
+        <ul aria-labelledby="footer-language">
+          <li>
+            <span aria-current="true">English</span>
+          </li>
+          {
+            languages.map((l) => (
+              <li class="is-soon">
+                <span lang={l.lang}>{l.label}</span>
+                <span class="soon">Coming soon</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    <hr class="footer-rule" />
+
+    <div class="footer-bottom">
+      <p>Made by Peter Chen, Dongjun Ma and Oscar Chao · INFO 358, University of Washington · 2026</p>
+      <!-- Figma also lists "Audio: synthetic voices, labelled"; add it back when pronunciation audio ships -->
+      <p class="footer-data">Map data: Natural Earth</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: auto;
+    padding-block: var(--space-64) var(--space-48);
+    background: var(--color-bg-inverse);
+    color: var(--color-text-on-inverse);
+  }
+  .site-footer--depot {
+    padding-top: 0;
+  }
+  .footer-top {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-24);
+  }
+  .footer-col ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .footer-logo {
+    display: inline-block;
+    border-radius: var(--radius-sm);
+  }
+  .footer-logo img {
+    width: 245px;
+    height: auto;
+  }
+  .footer-tagline {
+    max-width: 280px;
+    margin: var(--space-16) 0 0;
+    font-size: var(--t-small-size);
+    line-height: var(--t-small-line);
+  }
+  .footer-heading {
+    --ff-en: var(--font-mono);
+    margin: 0 0 var(--space-12);
+    color: var(--color-text-on-inverse);
+    font-family: var(--font-mono);
+    font-size: var(--t-mono-label-size);
+    line-height: var(--t-mono-label-line);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .footer-col li {
+    font-size: var(--t-small-size);
+    line-height: var(--t-small-line);
+  }
+  .footer-col a {
+    color: var(--color-text-on-inverse);
+    text-decoration: none;
+  }
+  .footer-col a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .is-soon {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-8);
+  }
+  .soon {
+    font-family: var(--font-mono);
+    font-size: var(--t-mono-label-size);
+    line-height: var(--t-mono-label-line);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .footer-rule {
+    margin: var(--space-48) 0;
+    border: 0;
+    border-top: 1px solid color-mix(in srgb, var(--color-text-on-inverse) 25%, transparent);
+  }
+  .footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-24);
+    font-size: var(--t-caption-size);
+    line-height: var(--t-caption-line);
+  }
+  .footer-bottom p {
+    margin: 0;
+  }
+  .footer-data {
+    text-align: right;
+  }
+
+  @media (max-width: 960px) {
+    .footer-top {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: var(--space-48);
+    }
+    .footer-lockup {
+      grid-column: 1 / -1;
+    }
+    .footer-bottom {
+      flex-direction: column;
+      gap: var(--space-8);
+    }
+    .footer-data {
+      text-align: left;
+    }
+  }
+  @media (max-width: 480px) {
+    .footer-top {
+      grid-template-columns: 1fr;
+      row-gap: var(--space-32);
+    }
+    .footer-logo img {
+      width: 220px;
+    }
+  }
+</style>

@@ -1,0 +1,122 @@
+---
+/**
+ * Segmented EN / 简 / 粵 language switch (Figma: Nav/Language switcher 55:114).
+ * English is the only live language for now: 简 and 粵 render as disabled
+ * buttons (aria-disabled) with a "Coming soon" tooltip on hover and focus.
+ *
+ * Props
+ * - tone?: 'light' | 'inverse'  ground the switch sits on (default 'light')
+ * - class?: string
+ */
+interface Props {
+  tone?: 'light' | 'inverse';
+  class?: string;
+}
+const { tone = 'light', class: className } = Astro.props;
+const uid = `lang-soon-${Math.random().toString(36).slice(2, 8)}`;
+const upcoming = [
+  { label: '简', lang: 'zh-Hans', name: 'Simplified Chinese' },
+  { label: '粵', lang: 'zh-HK', name: 'Cantonese' },
+];
+---
+
+<div class:list={['lang-switch', `lang-switch--${tone}`, className]} role="group" aria-label="Language">
+  <span class="seg is-active" aria-current="true">
+    <span aria-hidden="true">EN</span><span class="sr-only">English</span>
+  </span>
+  {
+    upcoming.map((l) => (
+      <button type="button" class="seg" aria-disabled="true" aria-describedby={uid}>
+        <span aria-hidden="true" lang={l.lang}>
+          {l.label}
+        </span>
+        <span class="sr-only">{l.name}</span>
+        <span class="tip" aria-hidden="true">
+          Coming soon
+        </span>
+      </button>
+    ))
+  }
+  <span id={uid} class="sr-only">Coming soon</span>
+</div>
+
+<style>
+  .lang-switch {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-full);
+    flex-shrink: 0;
+  }
+  .seg {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: transparent;
+    color: var(--color-text-link);
+    font-size: var(--t-ui-size);
+    line-height: var(--t-ui-line);
+    font-weight: 500;
+  }
+  .seg.is-active {
+    background: var(--color-bg-inverse);
+    color: var(--color-text-on-inverse);
+    font-weight: 600;
+  }
+  .seg[aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+  .seg[aria-disabled='true']:hover {
+    background: var(--color-bg-selected);
+  }
+
+  /* inverse ground (footer, dark bands) */
+  .lang-switch--inverse {
+    border-color: var(--color-text-on-inverse);
+  }
+  .lang-switch--inverse .seg {
+    color: var(--color-text-on-inverse);
+  }
+  .lang-switch--inverse .seg.is-active {
+    background: var(--color-bg-surface);
+    color: var(--color-text-heading);
+  }
+  .lang-switch--inverse .seg[aria-disabled='true']:hover {
+    background: color-mix(in srgb, var(--color-text-on-inverse) 15%, transparent);
+  }
+
+  .tip {
+    position: absolute;
+    top: calc(100% + var(--space-8));
+    left: 50%;
+    z-index: 20;
+    translate: -50% -4px;
+    padding: var(--space-4) var(--space-8);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg-inverse);
+    color: var(--color-text-on-inverse);
+    box-shadow: var(--shadow-popover);
+    font-family: var(--font-sans);
+    font-size: var(--t-caption-size);
+    line-height: var(--t-caption-line);
+    font-weight: 400;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition:
+      opacity var(--dur-fast) var(--ease-out),
+      translate var(--dur-fast) var(--ease-out);
+  }
+  .seg:hover .tip,
+  .seg:focus-visible .tip {
+    opacity: 1;
+    translate: -50% 0;
+  }
+</style>

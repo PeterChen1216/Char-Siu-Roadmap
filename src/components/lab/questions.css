@@ -1,0 +1,837 @@
+/*
+ * Recipe Lab · questions group: QuestionStep (the kitchen's prep card), OptionCard, StepPills,
+ * WhyCard, WaiterLine. Kitchen spec C.2 (prep card, wide), C.3 (compact, the caption), C.4
+ * (option rows with art, time pills with the dial); design spec a.4 (waiter line), a.9 (Why?),
+ * a.10 (field error). Figma: Kitchen/Prep card 245:2885, Kitchen/Option tile 244:2175,
+ * Kitchen/Time pill 244:2195, Game/Waiter line 64:1215, frames K1–K5, K1m, P1, P4, P5.
+ *
+ * - Colours from tokens only (no red, no neon here). Spacing that has no token (20px) is
+ *   written out.
+ * - The prep card (.lab-q) is a flex column wrapped around the fieldset; the fieldset's
+ *   <legend> is the enamel band, floated to 100% width so it paints inside the card (a rendered
+ *   legend would sit on the fieldset's border); everything after it clears it. The card clips
+ *   its corners (overflow: clip, not a scroll container, so the footer can stick); the focus
+ *   rings of the rows and the Why? summary stay inside the card's padding.
+ * - The footer carries .lab-bar: lab.css turns it into the fixed bottom bar below 1024px; from
+ *   1024px it is styled here as the card's footer, stuck to the viewport bottom (C.2). No
+ *   transform on any ancestor of it (the card has no tilt).
+ * - Selected states never rest on colour alone: 2px border + tile border + tick in the ring
+ *   (rows), 2px border + fill + check badge (pills). Forced colours: Highlight for those.
+ * - Motion: colour transitions (--dur-fast), the tick and the Why? chevron only; global.css
+ *   makes them instant under prefers-reduced-motion. The card's crossfade is core's .lab-enter.
+ */
+
+/* ---------- Waiter line (design spec a.4; Figma 64:1215) ---------- */
+.lab-waiter {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 480px;
+  padding: var(--space-16) var(--space-24);
+  background: var(--lab-paper);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-paper);
+  transform-origin: 50% 50%;
+}
+.lab-waiter--you {
+  background: var(--color-bg-selected);
+}
+/* The kitchen's voice line over the workbench (C.2: at most 420 wide, tilt 1° from RecipeLab). */
+.lab-waiter--kitchen {
+  max-width: 420px;
+}
+.lab-waiter p {
+  margin: 0;
+}
+.lab-waiter__who {
+  color: var(--color-text-heading);
+}
+.lab-waiter__yue {
+  color: var(--color-text-primary);
+  /* Break only between words, at 、，。！ (no 南|乳, 焗|爐燒);
+     anywhere only as a last resort for a run with no punctuation. */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.lab-waiter__en {
+  color: var(--color-text-secondary);
+}
+.lab-waiter:focus {
+  outline: none;
+}
+.lab-waiter:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+@media (max-width: 1023.98px) {
+  .lab-waiter {
+    max-width: none;
+  }
+}
+
+/* The compact kitchen caption after the prep card (C.3; Figma P1): one paper strip, the kicker,
+   the English and the Cantonese in one wrapping run, no tilt, 48–88 px tall. */
+.lab-waiter--caption {
+  flex-direction: row;
+  align-items: center;
+  min-height: 48px;
+  padding: var(--space-8) var(--space-12);
+}
+.lab-waiter__run {
+  min-width: 0;
+  font-size: var(--t-small-size);
+  line-height: var(--t-small-line);
+}
+.lab-waiter--caption .lab-waiter__who,
+.lab-waiter--caption .lab-waiter__dot {
+  color: var(--color-text-heading);
+}
+.lab-waiter--caption .lab-waiter__en {
+  color: var(--color-text-primary);
+}
+.lab-waiter--caption .lab-waiter__yue {
+  font-weight: 500;
+  line-height: 1; /* inside the run's 24 px lines (Noto Sans HK would push a line to 26) */
+}
+
+/* ---------- Prep card (kitchen spec C.2, C.3; Figma Kitchen/Prep card 245:2885) ---------- */
+.lab-q {
+  --lab-q-pad: var(--space-16); /* options, error and Why? inline padding */
+  --lab-q-band-pad: 20px var(--space-24); /* the enamel band */
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-mounted);
+  overflow: clip;
+}
+.lab-q__set {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.lab-q__set > :not(legend) {
+  clear: both;
+}
+
+/* The enamel band = the legend (the step's focus target): olive 700 with a cream keyline 4px
+   inside its edge, like an enamel plate. */
+.lab-q__legend {
+  float: left;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  margin: 0;
+  padding: var(--lab-q-band-pad);
+  background: var(--color-bg-inverse);
+  box-shadow:
+    inset 0 0 0 4px var(--color-bg-inverse),
+    inset 0 0 0 5px color-mix(in srgb, var(--color-text-on-inverse) 50%, transparent);
+  color: var(--color-text-on-inverse);
+}
+.lab-q__legend:focus {
+  outline: none;
+}
+/* Programmatic focus after a write shows a ring only for keyboard users (:focus-visible);
+   it sits inside the keyline, in the band's text colour. */
+.lab-q__legend:focus-visible {
+  outline: 2px solid var(--color-text-on-inverse);
+  outline-offset: -9px;
+}
+.lab-q__kicker,
+.lab-q__question,
+.lab-q__yue {
+  display: block;
+}
+.lab-q__question {
+  text-wrap: balance;
+}
+
+/* Field error "Pick one first" (design spec a.10): no red, no icon; above the options, next to
+   the first option, which is where focus lands. */
+.lab-q__error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-4) var(--space-8);
+  margin: var(--space-8) var(--lab-q-pad) 0;
+  padding: var(--space-8) var(--space-12);
+  border-left: 2px solid var(--color-border-inverse);
+  background: color-mix(in srgb, var(--color-bg-selected) 60%, transparent);
+  color: var(--color-text-primary);
+}
+.lab-q__error-yue {
+  font-weight: 500;
+  color: var(--color-text-heading);
+}
+
+.lab-q__options {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--space-8) var(--lab-q-pad);
+}
+
+.lab-q__why {
+  margin: var(--space-8) var(--lab-q-pad);
+}
+
+.lab-q__arrow {
+  display: inline-block;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+@media (hover: hover) {
+  .lab-q__prev:hover .lab-q__arrow {
+    transform: translateX(-3px);
+  }
+}
+
+/* Wide (C.2): the card is at least the stage tall (741 at 1440 × 789, 561 at 1024 × 657);
+   its footer sits at the bottom and sticks to the viewport bottom while a long card (line 4
+   at 1280 × 689) scrolls, so "Write it down" is always on screen. */
+@media (min-width: 1024px) {
+  .lab-q {
+    min-height: calc(var(--k-stage-h) - var(--k-hero-top) - 2 * var(--k-pad));
+  }
+  .lab-q__footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap; /* large text (200 %): Write it down drops below instead of overflowing */
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-8) var(--space-16);
+    margin-top: auto;
+    padding: var(--space-12) var(--space-16) var(--space-16);
+    background: var(--color-bg-surface);
+    border-top: 1px solid var(--color-border-subtle);
+  }
+  /* "←Previous line 上一行" set tight, as in Figma, so both buttons share one row in the
+     368 px card at 1024–1279 (K1m). */
+  .lab-q__prev {
+    gap: 6px;
+  }
+  .lab-q__prev .lab-q__arrow {
+    margin-inline-end: -2px;
+  }
+  /* No Why? card (line 3): a little air between the last pills and a footer that follows them
+     (200 % text, when the card is taller than the stage). */
+  .lab-q:not(:has(.lab-q__why)) .lab-q__options {
+    padding-bottom: var(--space-16);
+  }
+}
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .lab-q {
+    --lab-q-pad: var(--space-12);
+    --lab-q-band-pad: var(--space-16) 20px;
+  }
+  .lab-q__footer {
+    column-gap: var(--space-8);
+  }
+  .lab-q__submit {
+    --lab-btn-pad-x: var(--space-16);
+  }
+}
+
+/* Compact (C.3): the card spans the capped column; band 16 / 16; options 8. */
+@media (max-width: 1023.98px) {
+  .lab-q {
+    --lab-q-pad: var(--space-8);
+    --lab-q-band-pad: var(--space-16);
+  }
+  .lab-q__why {
+    margin-inline: var(--space-12);
+  }
+  .lab-q:not(:has(.lab-q__why)) .lab-q__options {
+    padding-bottom: var(--space-12);
+  }
+  /* Bottom bar (Figma P1): "← Previous line" is the outlined button, "Write it down" the
+     primary; they share the bar in equal halves (lab.css: flex 1 1 0), each label on one line. */
+  .lab-q__footer > .lab-btn {
+    --lab-btn-pad-x: var(--space-12);
+  }
+  .lab-q__footer > .lab-q__prev {
+    --lab-btn-border: 1.5px;
+    background: var(--color-bg-surface);
+    border-color: var(--color-border-strong);
+  }
+  .lab-q__footer > .lab-q__prev .lab-btn__label,
+  .lab-q__footer > .lab-q__prev:hover .lab-btn__label {
+    margin-bottom: 0;
+    border-bottom: 0;
+    text-decoration: none;
+  }
+  @media (hover: hover) {
+    .lab-q__footer > .lab-q__prev:hover {
+      background: var(--color-bg-selected);
+      border-color: var(--color-border-inverse);
+    }
+  }
+  .lab-q__footer > .lab-btn {
+    white-space: nowrap;
+  }
+  /* Large text (200 %, H.4): when the two one-line labels no longer fit side by side (each
+     button's min-content width is its label), "Write it down" drops to a second row of the bar
+     instead of running off the screen. At normal sizes both still share one row in halves. */
+  .lab-q__footer {
+    flex-wrap: wrap;
+  }
+}
+/* 320–359 px: equal halves no longer fit "Write it down 寫低", so each button takes its content
+   width (the primary the rest), with tighter padding: the bar stays one row, 72 tall (B.2.1). */
+@media (max-width: 359.98px) {
+  .lab-q__footer {
+    gap: var(--space-8);
+  }
+  .lab-q__footer > .lab-btn {
+    --lab-btn-pad-x: var(--space-8);
+    gap: 6px;
+  }
+  .lab-q__footer > .lab-q__prev {
+    flex: 0 1 auto;
+  }
+  .lab-q__footer > .lab-q__submit {
+    flex: 1 1 auto;
+  }
+}
+/* Phones: the strip's current cell names the line, so the "LINE n OF 5" kicker goes (screen
+   readers still hear "Line n of 5" from the question's hidden prefix). */
+@media (max-width: 767.98px) {
+  .lab-q__kicker {
+    display: none;
+  }
+}
+/* Phones: the Cantonese small text of Previous line gives way so both labels fit on one
+   line (it is aria-hidden flavour; the English label is the name). 寫低 stays. */
+@media (max-width: 429.98px) {
+  .lab-q__footer > .lab-q__prev .lab-btn__yue {
+    display: none;
+  }
+}
+
+/* Scroll room for the rows and pills themselves (the labels are not focusable, so lab.css's
+   focusable rule does not reach them): a row scrolled into view clears the sticky strip and
+   band and the bar or sticky footer, with the same numbers as lab.css. WhyCard scrolls the
+   whole .lab-why into view (block 'nearest') when it opens, so these margins also keep an
+   opened Why? panel out from under the sticky footer (wide) or the fixed bar (compact). */
+@media (max-width: 1023.98px) {
+  .lab-play[data-phase='kitchen'] :is(.lab-option, .lab-pill, .lab-why, .lab-why__summary) {
+    scroll-margin-top: calc(var(--lab-strip-h) + var(--k-hero-h-sticky) + var(--space-16));
+    scroll-margin-bottom: calc(var(--lab-bar-h) + env(safe-area-inset-bottom, 0px) + var(--space-16));
+  }
+}
+@media (min-width: 1024px) {
+  .lab-play[data-phase='kitchen'] :is(.lab-option, .lab-pill, .lab-why, .lab-why__summary) {
+    scroll-margin-top: calc(var(--k-hero-top) + var(--space-16));
+    scroll-margin-bottom: calc(var(--lab-bar-h) + var(--space-16));
+  }
+}
+
+/* ---------- Option rows (C.4; Figma Kitchen/Option tile 244:2175) ---------- */
+.lab-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-height: 64px;
+  /* Padding 8 / 12 with the 2px border (transparent until selected) taking 2 of it, so
+     selecting never moves anything. */
+  padding: 6px 10px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+/* Dashed menu-line under each row, across the whole row, the last one included (Figma
+   Kitchen/Option tile); none under the selected row or the row just above it, whose border
+   draws the line. */
+.lab-option::after {
+  content: '';
+  position: absolute;
+  inset-inline: -2px;
+  bottom: -2px;
+  border-top: 1px dashed var(--color-border-subtle);
+  pointer-events: none;
+}
+.lab-option.is-checked::after,
+.lab-option:has(.lab-option__input:checked)::after,
+.lab-option:has(+ .lab-option .lab-option__input:checked)::after {
+  border-top-color: transparent;
+}
+
+/* The native radio covers the row (invisible), so a screen reader's focus box is the row. */
+.lab-option__input {
+  position: absolute;
+  inset: -2px;
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
+  margin: 0;
+  border-radius: var(--radius-sm);
+  opacity: 0;
+  appearance: none;
+  cursor: pointer;
+}
+
+/* The art tile (aria-hidden): 64 × 48, the art centred; its 1px border is drawn over the art. */
+.lab-option__art {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 48px;
+  overflow: hidden;
+  background: var(--color-bg-inset);
+  border-radius: var(--radius-sm);
+}
+.lab-option__art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: inherit;
+  pointer-events: none;
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+/* Art drawn for the 64 × 48 tile (method icons, red sources) shrinks with the tile below 1024;
+   the 56 × 32 PorkMini keeps its native size. */
+/* OptionArt's wrapper fills the tile; the drawing inside is centred and never larger than it
+   (both clamps resolve against the tile, so a 64 × 48 picture becomes 56 × 42, same ratio). */
+.lab-option__art > * {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+.lab-option__art :is(svg, img) {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.lab-option__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--font-sans);
+  font-size: var(--t-body-size);
+  line-height: 1.412; /* 24 / 17, scales with 200 % text */
+  font-weight: 400;
+  color: var(--color-text-primary);
+}
+/* The term moves to the next line as a whole (Figma: "No red, just soy sauce" / 唔要紅，淨豉油);
+   only a term wider than the whole line breaks, at its punctuation. */
+.lab-option__zh {
+  display: inline-block;
+  max-width: 100%;
+  font-weight: 500;
+  color: var(--color-text-heading);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* The choice ring at the row end; the handwritten tick lands in it when picked. */
+.lab-option__ring {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+}
+.lab-option__tick {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin: -10px 0 0 -9px;
+  color: var(--lab-pen);
+  opacity: 0;
+  transform: rotate(-4deg) scale(0.8);
+  transition:
+    opacity var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .lab-option:hover {
+    background: color-mix(in srgb, var(--color-bg-selected) 50%, transparent);
+  }
+}
+.lab-option:has(.lab-option__input:focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Selected: fill + 2px border-inverse all round + the tile's 2px border + the tick. */
+.lab-option.is-checked,
+.lab-option:has(.lab-option__input:checked) {
+  background: var(--color-bg-selected);
+  border-color: var(--color-border-inverse);
+}
+.lab-option.is-checked .lab-option__art::after,
+.lab-option:has(.lab-option__input:checked) .lab-option__art::after {
+  border: 2px solid var(--color-border-inverse);
+}
+.lab-option.is-checked .lab-option__tick,
+.lab-option:has(.lab-option__input:checked) .lab-option__tick {
+  opacity: 1;
+  transform: rotate(-4deg);
+}
+
+/* Compact (C.3, C.4): rows 56 tall, padding 6 / 10, tile 56 × 42. */
+@media (max-width: 1023.98px) {
+  .lab-option {
+    min-height: 56px;
+    padding: 4px 8px;
+  }
+  .lab-option__art {
+    width: 56px;
+    height: 42px;
+  }
+}
+
+/* ---------- Time pills, line 3 (C.4; Figma Kitchen/Time pill 244:2195) ---------- */
+/* 2 × 3 at every width (3 × 2 does not fit a 368–448 card). A long pill wraps its zh term
+   under the label instead of scrolling sideways. Never more than two columns (each track is at
+   least half the row); only when a pill would be narrower than 7.5em, which happens at large
+   text sizes (200 % text: "Overnight" no longer fits), the pills stack one per row, so no label
+   is clipped (H.4). At 100 % text it stays 2 × 3 at every width. */
+.lab-pills {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(max(calc(50% - var(--space-12) / 2), min(100%, 7.5em)), 1fr));
+  gap: var(--space-12);
+}
+.lab-pill {
+  --lab-pill-b: 1px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-width: 0;
+  min-height: 56px;
+  /* 8 / 14 around the 24px dial; the border takes its share, so selecting moves nothing. */
+  padding: calc(8px - var(--lab-pill-b)) calc(14px - var(--lab-pill-b));
+  border: var(--lab-pill-b) solid var(--color-border-default);
+  border-radius: var(--radius-full);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+.lab-pill__input {
+  position: absolute;
+  inset: calc(-1 * var(--lab-pill-b));
+  width: calc(100% + 2 * var(--lab-pill-b));
+  height: calc(100% + 2 * var(--lab-pill-b));
+  margin: 0;
+  /* Square on purpose: the whole pill box, corners included, takes the tap (it is invisible;
+     the focus ring is drawn on the pill). */
+  border-radius: 0;
+  opacity: 0;
+  appearance: none;
+  cursor: pointer;
+}
+/* The dial (MarinateDial, currentColor) in the circle's place; without one, a plain ring. */
+.lab-pill__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+}
+.lab-pill__icon > * {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+}
+.lab-pill__icon--ring::before {
+  content: '';
+  width: 20px;
+  height: 20px;
+  box-sizing: border-box;
+  border: 1.5px solid currentColor;
+  border-radius: var(--radius-full);
+}
+.lab-pill__text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 6px;
+  min-width: 0;
+}
+.lab-pill__label {
+  font-family: var(--font-sans);
+  font-size: var(--t-ui-size);
+  line-height: var(--t-ui-line);
+  font-weight: 600;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+}
+.lab-pill__zh {
+  font-size: var(--t-small-size);
+  line-height: 1.333; /* 20 / 15 */
+  word-break: keep-all;
+}
+/* The check badge (16 px) at the pill end: shown only on the picked pill. */
+.lab-pill__badge {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-full);
+  background: var(--color-bg-accent);
+  color: var(--color-text-on-accent);
+  visibility: hidden;
+}
+@media (hover: hover) {
+  .lab-pill:hover {
+    background: var(--color-bg-selected);
+  }
+}
+.lab-pill:has(.lab-pill__input:focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.lab-pill.is-checked,
+.lab-pill:has(.lab-pill__input:checked) {
+  --lab-pill-b: 2px;
+  background: var(--color-bg-inverse);
+  border-color: var(--color-border-inverse);
+  color: var(--color-text-on-inverse);
+}
+.lab-pill.is-checked .lab-pill__label,
+.lab-pill:has(.lab-pill__input:checked) .lab-pill__label {
+  color: var(--color-text-on-inverse);
+}
+.lab-pill.is-checked .lab-pill__badge,
+.lab-pill:has(.lab-pill__input:checked) .lab-pill__badge {
+  visibility: visible;
+}
+@media (max-width: 1023.98px) {
+  .lab-pills {
+    gap: var(--space-8);
+  }
+  .lab-pill {
+    padding-inline: calc(12px - var(--lab-pill-b));
+  }
+}
+/* Narrow phones (pills under about 153 px): "Overnight" needs every pixel, so the check badge
+   sits on the dial's lower right corner instead of at the pill end, ringed in the pill's fill. */
+@media (max-width: 374.98px) {
+  .lab-pill__badge {
+    position: absolute;
+    top: 50%;
+    left: 22px;
+    box-shadow: 0 0 0 2px var(--color-bg-inverse);
+  }
+}
+
+/* ---------- Why? card (design spec a.9) ---------- */
+.lab-why {
+  min-width: 0;
+}
+.lab-why__summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  width: fit-content;
+  max-width: 100%;
+  min-height: 44px;
+  margin: 0;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-link);
+  list-style: none;
+  cursor: pointer;
+}
+/* Phones: every control is at least 48 px tall (doc 手机流程). */
+@media (max-width: 1023.98px) {
+  .lab-why__summary {
+    min-height: 48px;
+  }
+}
+.lab-why__summary::-webkit-details-marker {
+  display: none;
+}
+.lab-why__chev {
+  flex: none;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.lab-why[open] > .lab-why__summary .lab-why__chev {
+  transform: rotate(90deg);
+}
+.lab-why__label {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+@media (hover: hover) {
+  .lab-why__summary:hover .lab-why__label {
+    text-decoration-thickness: 2px;
+  }
+}
+.lab-why__yue {
+  color: var(--color-text-secondary);
+}
+
+/* Locked until an answer is picked: plain text, greyed, with the hint. */
+.lab-why.is-locked .lab-why__summary {
+  flex-wrap: wrap;
+  column-gap: var(--space-8);
+  color: var(--color-text-secondary);
+  cursor: default;
+}
+.lab-why.is-locked .lab-why__label {
+  text-decoration: none;
+}
+.lab-why__hint {
+  color: var(--color-text-secondary);
+  font-weight: 400;
+}
+
+.lab-why__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  margin: var(--space-4) 0 0;
+  padding: var(--space-16) 20px;
+  list-style: none;
+  background: var(--color-bg-inset);
+  border-radius: var(--radius-md);
+}
+.lab-why__fact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.lab-why__fact + .lab-why__fact {
+  padding-top: var(--space-12);
+  border-top: 1px solid var(--color-border-subtle);
+}
+.lab-why__text {
+  margin: 0;
+  color: var(--color-text-primary);
+}
+/* Keep short Cantonese terms whole inside English sentences (半肥瘦, not 半肥 / 瘦). */
+.lab-why [lang|='zh'] {
+  word-break: keep-all;
+}
+.lab-why__source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-8);
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+.lab-why__link {
+  color: var(--color-text-link);
+  overflow-wrap: anywhere;
+}
+.lab-why__caveat {
+  font-style: italic;
+}
+
+/* On a dark band (.on-inverse) the summary turns cream; the panel stays a light inset. */
+.on-inverse .lab-why__summary,
+.on-inverse .lab-why.is-locked .lab-why__summary {
+  color: var(--color-text-on-inverse);
+}
+.on-inverse .lab-why__yue,
+.on-inverse .lab-why__hint {
+  color: var(--color-text-on-inverse);
+}
+
+/* ---------- Line change (kitchen spec H.1 M2: crossfade 200 ms; reduced: 150 ms fade) ---------- */
+/* From the seat, read-back or the bill the whole card fades in with the scene (core's
+   .lab-enter). Line to line (QuestionStep adds .lab-q--continue) the card itself stays: the
+   enamel band, the paper and the footer or the phone's fixed bottom bar never blink; only the
+   text of the band and the body fade in, with core's lab-enter keyframes (opacity only). */
+.lab-enter > .lab-q--continue {
+  animation: none;
+}
+.lab-enter > .lab-q--continue > .lab-q__set > .lab-q__legend > *,
+.lab-enter > .lab-q--continue > .lab-q__set > :is(.lab-q__error, .lab-q__options, .lab-q__why) {
+  animation: lab-enter var(--dur-base) var(--ease-out) backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  /* global.css cuts animations to 0.01ms; keep the doc's 150 ms fade, as core does. */
+  .lab .lab-enter > .lab-q--continue > .lab-q__set > .lab-q__legend > *,
+  .lab .lab-enter > .lab-q--continue > .lab-q__set > :is(.lab-q__error, .lab-q__options, .lab-q__why) {
+    animation-duration: var(--dur-crossfade) !important;
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+/* Every transition above is a colour change, the tick, the arrow or the chevron: global.css
+   makes them instant, as the doc's table asks ("—" / instant). Nothing here loops. */
+
+/* ---------- Forced colours (kitchen spec H.4) ---------- */
+@media (forced-colors: active) {
+  .lab-q,
+  .lab-waiter {
+    border: 1px solid CanvasText;
+  }
+  .lab-q__legend {
+    border-bottom: 1px solid CanvasText;
+  }
+  .lab-q__footer {
+    border-top-color: CanvasText;
+  }
+  .lab-q__error {
+    border-left-color: CanvasText;
+  }
+  .lab-option {
+    border-color: Canvas;
+  }
+  .lab-option.is-checked,
+  .lab-option:has(.lab-option__input:checked) {
+    border-color: Highlight;
+  }
+  .lab-option__ring,
+  .lab-option__art::after {
+    border-color: CanvasText;
+  }
+  .lab-option.is-checked .lab-option__art::after,
+  .lab-option:has(.lab-option__input:checked) .lab-option__art::after {
+    border-color: Highlight;
+  }
+  /* The tick is an inline SVG whose explicit colour survives forced colours (2.5 : 1 on a
+     dark Canvas): give it the selection colour. */
+  .lab-option__tick {
+    color: Highlight;
+  }
+  .lab-pill {
+    border-color: CanvasText;
+  }
+  .lab-pill.is-checked,
+  .lab-pill:has(.lab-pill__input:checked) {
+    border-color: Highlight;
+  }
+  .lab-pill__icon {
+    color: CanvasText;
+  }
+  .lab-pill.is-checked .lab-pill__badge,
+  .lab-pill:has(.lab-pill__input:checked) .lab-pill__badge {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+  .lab-option:has(.lab-option__input:focus-visible),
+  .lab-pill:has(.lab-pill__input:focus-visible) {
+    outline-color: CanvasText;
+  }
+}

@@ -1,0 +1,36 @@
+---
+/**
+ * 404 (Vercel serves dist/404.html for unknown URLs).
+ */
+import Base from '../layouts/Base.astro';
+import SectionHeader from '../components/ui/SectionHeader.astro';
+import Button from '../components/ui/Button.astro';
+import Ornament from '../components/ui/Ornament.astro';
+import { withBase } from '../lib/site';
+---
+
+<Base title="Page not found" description="This page is not on the char siu route." noindex>
+  <meta slot="head" name="robots" content="noindex" />
+  <div class="not-found">
+    <Ornament name="window-flower" size={120} />
+    <SectionHeader as="h1" kicker="404 · Off the route" title="This stop is not on the map" align="center">
+      <p>
+        The page may have moved, or the link has a typo. Pick up the route from the map or the list of stops.
+      </p>
+      <Fragment slot="actions">
+        <Button href={withBase('/map/')} arrow>Open the map</Button>
+        <Button href={withBase('/stops/')} variant="secondary">All stops</Button>
+      </Fragment>
+    </SectionHeader>
+  </div>
+</Base>
+
+<style>
+  .not-found {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-32);
+    padding-block: var(--space-48);
+  }
+</style>
