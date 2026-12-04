@@ -1,7 +1,7 @@
 # Char Siu Atlas 叉燒地圖
 
 How a single Cantonese dish became a family of dishes around the world: an interactive
-roadmap, short videos, and a recipe gallery.
+roadmap, embedded videos by other creators, and a recipe gallery.
 INFO 358 Final Food Media Project, by Peter Chen, Dongjun Ma, and Oscar Chao.
 
 - Proposal: [docs/proposal.md](docs/proposal.md)
@@ -67,12 +67,14 @@ src/
   components/recipe/gallery/  # the /recipes/ wall of hanging cookbook covers
   components/ui/           # shared design-system components (Button, Card, Badge, ...)
   components/{home,stop,recipe,site}/  # page sections, nav and footer
-  lib/                     # site.ts: nav and footer links, withBase()
+  lib/                     # site.ts: nav and footer links, withBase(); chrome-glyphs.ts: nav and footer font subsets
   styles/tokens.css        # design tokens from the Figma variables (the only file with hex colours)
   pages/                   # see the Pages table above
 public/art/                # logo, ornaments, gallery covers and Recipe Lab art (SVG)
 public/media/<stop-id>/    # images we have the right to use
-tests/                     # npm test (node --test): Recipe Lab, globe pin plates, recipe links
+public/og-image.png        # share image for link previews (set in Base.astro)
+public/licenses.txt        # licence texts of the code and data that ship with the site
+tests/                     # npm test (node --test): Recipe Lab, globe pin plates, recipe links, nav font subsets
 docs/                      # proposal, planning doc and design-system.md
 ```
 
@@ -87,6 +89,7 @@ docs/                      # proposal, planning doc and design-system.md
 Rules:
 - Every timeline entry cites at least one `sources` id.
 - Don't invent dates. Use free-text `era` / `period` ("Late 1800s") when we only know roughly.
+- Link a source to the exact page you opened (a page-level URL for scans), and say in its `note` when it is a transcription rather than a scan.
 - Images: only ones we took, or that are openly licensed. Always fill `credit`.
 - Research PDFs, scans, and other people's photos go in `/_private/` (git-ignored, because the repo is public).
 
@@ -95,7 +98,7 @@ Rules:
 | Stop | File | Status |
 |---|---|---|
 | Guangdong (origin) | `guangdong.yaml` | todo |
-| North America (Vancouver/Richmond, Seattle CID, Panda Express) | `north-america.yaml` | draft |
+| North America (Vancouver/Richmond, Seattle CID) | `north-america.yaml` | draft |
 | Malaysia | `malaysia.yaml` | draft |
 | Vietnam | `vietnam.yaml` | draft |
 | Hawaiʻi | `hawaii.yaml` | draft |

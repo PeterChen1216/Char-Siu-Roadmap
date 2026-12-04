@@ -1,5 +1,5 @@
 stop: hong-kong
-name: Hong Kong Roast-Shop Char Siu (Pork Collar, Maltose Glaze)
+name: Hong Kong Char Siu (Pork Collar, Maltose Glaze)
 localName: 梅頭叉燒 (mui4 tau4 caa1 siu1)
 serves: "4–6"
 interactiveGame: "/lab/"
@@ -9,8 +9,9 @@ ingredients:
     changed: false
     note: >-
       The cut almost every Hong Kong roast shop uses, with fat running through the lean. One
-      Hong Kong home recipe suggests roughly 2 parts fat to 8 parts lean. The 1959 recipe also
-      allows front shoulder, so the cut itself is not new; Hong Kong just settled on it.
+      Hong Kong home recipe suggests roughly 2 parts fat to 8 parts lean. The 1959 recipe uses
+      front shoulder as well as hind leg, so the cut itself is not new; Hong Kong just settled
+      on it.
   - item: Garlic, finely minced
     amount: 130 g
     changed: true
@@ -36,10 +37,11 @@ ingredients:
     changed: true
   - item: Chinese rose wine (玫瑰露酒)
     amount: 2 tsp
-    changed: false
+    changed: true
     note: >-
-      Rose wine is one of the 1959 recipe's options. The chef's own version uses 5 g Huadiao
-      (花雕) Shaoxing wine instead; either works.
+      The 1959 recipe uses a 40% white spirit, with 露酒 (it does not say which kind) or sorghum
+      spirit as alternatives. The chef's own version uses 5 g Huadiao (花雕) Shaoxing wine
+      instead; either works.
   - item: Ground bean paste (磨豉醬)
     amount: 35 g
     changed: false

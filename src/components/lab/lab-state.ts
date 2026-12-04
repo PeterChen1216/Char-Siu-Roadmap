@@ -31,7 +31,8 @@
  * Load rules: empty ▶ door · partial ▶ first missing line · invalid ▶ fresh order at the seat
  * with one polite notice · complete + this session ▶ readback / bill (by `view`) ·
  * complete + not this session ▶ shareTable. "This session" = the entry's own snapshot when
- * there is one, else the sessionStorage marker (ownFor).
+ * there is one; without one, the sessionStorage marker counts only when the URL carries a
+ * session `view` (ownFor), so a share link (no `view`) always opens the share table.
  *
  * Pure apart from the sessionStorage helpers (wrapped in try/catch) and the React
  * createElement helpers at the end. No JSX, no Astro imports, erasable TypeScript only: safe
@@ -49,7 +50,7 @@ import {
   type LabField,
   type LabValue,
 } from './lab-data.ts';
-import { serialize, type ParsedLab } from './lab-url.ts';
+import { serialize, type LabView, type ParsedLab } from './lab-url.ts';
 import { EVIDENCE_LABELS, YUE, type Control, type Evidence, type Rich } from './lab-copy.ts';
 
 // ---------------------------------------------------------------------------
@@ -384,11 +385,13 @@ export function readSnapshot(value: unknown): HistorySnapshot | null {
 
 /**
  * Is the order on screen this session's own? The entry's own record wins when there is one
- * (a share-table entry says own: false even after the player wrote a line in this tab); only an
- * entry the game did not write falls back to the session flag.
+ * (a share-table entry says own: false even after the player wrote a line in this tab). An
+ * entry the game did not write is this session's only when the tab's marker is set AND the URL
+ * carries a session `view`: the game's own URLs for a complete order always have one, and a
+ * share link never does, so a friend's link opened in a tab that has played is still theirs.
  */
-export function ownFor(snapshot: HistorySnapshot | null, flag: boolean): boolean {
-  return snapshot ? snapshot.own : flag;
+export function ownFor(snapshot: HistorySnapshot | null, flag: boolean, view: LabView | null): boolean {
+  return snapshot ? snapshot.own : flag && view !== null;
 }
 
 /** What the island had on screen when a popstate arrives (restoreFromHistory's memory). */

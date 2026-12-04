@@ -181,13 +181,15 @@ open edit → the read-back / bill it came from; during the pass → line 5 (the
 **Load** (once, on hydration; `initialFromUrl(parsed, own, order)`): empty → door · invalid → seat
 + the bad-link notice once (toast + status region) and the URL cleaned to `/lab/` · partial → the
 first missing line (in the kitchen) · complete and own → readback / bill by `view` · complete and
-not own → shareTable. `own = ownFor(snapshot, flag)`: the entry's own snapshot wins when there is
-one (a share-table entry stays the friend's after you wrote a line in this tab);
-only an entry the game did not write falls back to the sessionStorage marker
-`char-siu-atlas:lab:table-13` = "1" (written on the first written line). A reload during the pass
-or serve opens the read-back; a reload while a line is open from read-back / bill opens that
-read-back / bill. Unrelated query keys are dropped by the replaceState cleanup. RecipeLab sets
-`history.scrollRestoration = 'manual'`: it places the page itself (§3, scroll alignment).
+not own → shareTable. `own = ownFor(snapshot, flag, view)`: the entry's own snapshot wins when
+there is one (a share-table entry stays the friend's after you wrote a line in this tab);
+an entry the game did not write is the player's own only when the sessionStorage marker
+`char-siu-atlas:lab:table-13` = "1" (written on the first written line) is set and the URL carries
+`view`; a complete link without `view` (a share link) opens the share table even in a tab that has
+played. A reload during the pass or serve opens the read-back; a reload while a line is open from
+read-back / bill opens that read-back / bill. Unrelated query keys are dropped by the replaceState
+cleanup. RecipeLab sets `history.scrollRestoration = 'manual'`: it places the page itself (§3,
+scroll alignment).
 
 **popstate** (`restoreFromHistory(snapshot, parsed, own, { draft, order })`): the snapshot gives
 the step, the URL the answers; `pass` and `serve` reopen as `readback`; the current draft is
@@ -816,8 +818,8 @@ rules and `ownFor`, `readSnapshot` defaults, `restoreFromHistory` (pass / serve 
 order id), `queryFor`, every `historyModeFor` case above, `blockMsFor` / `skipWindowFor`,
 `RichText`'s spoken runs, and replays whole games through a small history simulator (Back from the
 bill, the pass, an open edit, a recomputed bill; Previous line then reload; a fresh slip after
-Back / Forward; reloading the share table; Back → Previous line → Forward → Previous line; a slip
-fix, Previous line, Back; a link with a missing middle line) and `settleBack` on its own. Keep `lab-state.ts` erasable TypeScript so Node can
+Back / Forward; reloading the share table; a share link in a tab that has played; Back → Previous
+line → Forward → Previous line; a slip fix, Previous line, Back; a link with a missing middle line) and `settleBack` on its own. Keep `lab-state.ts` erasable TypeScript so Node can
 import it.
 
 The end-to-end browser checks are listed under 'Tests and QA' in `docs/design-system.md`.

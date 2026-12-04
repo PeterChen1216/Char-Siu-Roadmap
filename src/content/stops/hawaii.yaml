@@ -43,10 +43,10 @@ comparison:
   local: Hawaiʻi’s Manapua
   rows:
     - { feature: Food tradition, reference: Cantonese dim sum and bakery culture, local: Hawaiʻi’s local food culture }
-    - { feature: Size, reference: Typically smaller, local: Often larger }
-    - { feature: Bun texture, reference: Varies between steamed and baked versions, local: "Often described as lighter, fluffier, and sweeter" }
+    - { feature: Size and texture, reference: Typically smaller, local: "Bigger; described as lighter, fluffier and sweeter" }
+    - { feature: Seal, reference: Sealed on top, local: Sealed on the bottom }
     - { feature: Filling, reference: Sweet and savoury barbecue pork, local: "Char siu remains popular, alongside other fillings" }
-    - { feature: Preparation, reference: Steamed or baked, local: Steamed or baked }
+    - { feature: Preparation, reference: Originally steamed, local: Steamed or baked }
     - { feature: Main transformation, reference: The reference dish, local: A larger bun with a distinct local name and identity }
   note: These are general characteristics; individual shops and recipes vary.
 sources:

@@ -46,12 +46,10 @@ timeline:
       favour and pork collar became the dominant cut for char siu. Pork belly char siu is
       now rare.
     sources: [michelin-iconic, michelin-2020]
-swaps:
-  - { from: Fatty pork / pork belly, to: Pork collar, why: health-conscious diners from the 1990s }
 sources:
   - id: localiiz-siumei
-    title: "Hidden Hong Kong: A history of Cantonese barbecue (siu mei) — Localiiz"
-    url: https://localiiz.com/post/food-drink-history-cantonese-barbecue-siu-mei
+    title: "Hidden Hong Kong: A history of Cantonese barbecue (siu mei) — Gabrielle Caselis, Localiiz (2021), archived copy"
+    url: https://web.archive.org/web/20251119074026/https://www.localiiz.com/post/food-drink-history-cantonese-barbecue-siu-mei
     type: article
   - id: wiki-hk-cuisine
     title: Hong Kong cuisine — Wikipedia

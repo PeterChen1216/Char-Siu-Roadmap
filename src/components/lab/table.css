@@ -286,31 +286,13 @@
   list-style: none;
 }
 
-/* Lunch item: a 64 px photo placeholder beside the name and the English line. */
+/* Menu item, text only: the name row (name, dotted leader, circled set letter) over the
+   English line. */
 .lab-sheet__item {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-12);
   min-width: 0;
-}
-.lab-sheet__photo {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 64px;
-  height: 64px;
-  background: var(--color-bg-inset);
-  border: 1px solid var(--color-border-subtle);
-  border-radius: var(--radius-md);
-}
-.lab-sheet__photo img {
-  display: block;
-  width: 24px;
-  height: 24px;
 }
 .lab-sheet__text {
   display: flex;
-  flex: 1 1 auto;
   flex-direction: column;
   min-width: 0;
 }
@@ -344,17 +326,9 @@
   color: var(--color-text-secondary);
 }
 
-/* Tea-set item: a 212 × 120 placeholder over the name row. */
-.lab-sheet--tea .lab-sheet__item {
-  flex-direction: column;
-  gap: var(--space-8);
-}
-.lab-sheet--tea .lab-sheet__photo {
-  width: 100%;
-  height: 80px;
-}
+/* Tea-set item: the same text-only item, with 4 px between the name row (its circled set
+   letter) and the English line. */
 .lab-sheet--tea .lab-sheet__text {
-  width: 100%;
   gap: var(--space-4);
 }
 /* The spare cell holds the sage window flower (decorative; a pseudo-element, so the list
@@ -421,18 +395,6 @@
 }
 .lab-menu--dialog .lab-sheet__body {
   padding-block: var(--space-16);
-}
-/* In the dialog the tea sets use the Lunch row layout, so the phone menu stays short. */
-.lab-menu--dialog .lab-sheet--tea .lab-sheet__item {
-  flex-direction: row;
-  gap: var(--space-12);
-}
-.lab-menu--dialog .lab-sheet--tea .lab-sheet__photo {
-  width: 64px;
-  height: 64px;
-}
-.lab-menu--dialog .lab-sheet--tea .lab-sheet__text {
-  width: auto;
 }
 .lab-menu--dialog .lab-sheet--tea .lab-sheet__items::after {
   min-height: 112px;
@@ -924,12 +886,18 @@ html:has(.lab-menu-dialog[open]) {
   margin-bottom: var(--space-12);
 }
 /* Tea set item B (叉燒餐包 + 鴛鴦, the sheet's 2nd item) lies almost wholly under the seat card,
-   but the Tea set sheet (520 px) is wider than the centre column (480 px), so its circled "B",
-   a few letters and its photo's edge showed in the slim gap between the card and the slip, level
-   with "Start the order", where they read as part of the button. While seated that item fades out
-   (opacity only: it stays in the under-glass section's text, and no piece's ancestor changes, so
-   the stacking contract holds); every other table phase keeps the whole sheet. */
+   but the Tea set sheet (520 px) is wider than the centre column (480 px), so its circled "B"
+   and the end of its English line showed in the slim gap between the card and the slip, level
+   with the waiter's line, where they read as part of the card. Items A and C lie wholly under the
+   card. While seated item B fades out (opacity only: it stays in the under-glass section's text,
+   and no piece's ancestor changes, so the stacking contract holds); every other table phase
+   keeps the whole sheet. */
 .lab[data-phase='seat'] .lab-menu--table .lab-sheet--tea .lab-sheet__item:nth-child(2) {
+  opacity: 0;
+}
+/* The window flower in the spare cell now lies mostly under the seat card, with a few petals
+   showing below its edge; while seated it fades out with item B. */
+.lab[data-phase='seat'] .lab-menu--table .lab-sheet--tea .lab-sheet__items::after {
   opacity: 0;
 }
 @media (max-width: 1023.98px) {
@@ -1081,8 +1049,7 @@ html:has(.lab-menu-dialog[open]) {
   .lab-menu-dialog {
     border: 1px solid CanvasText;
   }
-  .lab-sheet__circle,
-  .lab-sheet__photo {
+  .lab-sheet__circle {
     border-color: CanvasText;
   }
   /* The seat card draws the one border; its waiter head drops questions.css's strip border. */

@@ -1,17 +1,16 @@
 ---
 /**
- * Home · Media layer (Figma 149:406): Route A. Three Card/Media (55:1069)
- * items with thumbnail placeholders, a type badge and year, title and a
- * platform line, plus the dashed note pointing at the film title card in
- * the hero.
+ * Home · Media layer (Figma 149:406). Two Card/Media (55:1069) items: a type
+ * badge and year, the video's own title linked to it, and a platform line,
+ * plus the dashed note pointing at the film title card in the hero.
  */
 import SectionHeader from '../ui/SectionHeader.astro';
 import Card from '../ui/Card.astro';
 import Badge from '../ui/Badge.astro';
-import ImagePlaceholder from './ImagePlaceholder.astro';
+import HanText from './HanText.astro';
 
 interface MediaItem {
-  thumb: string;
+  href: string;
   type: string;
   year: string;
   title: string;
@@ -19,24 +18,17 @@ interface MediaItem {
 }
 const items: MediaItem[] = [
   {
-    thumb: 'SCAN · Gray 1878, Internet Archive',
-    type: 'Book',
-    year: '1878',
-    title: 'John Henry Gray, China: A History of the Laws, Manners and Customs of the People',
-    meta: 'Book · travel writing',
-  },
-  {
-    thumb: 'VIDEO · Made With Lau, char siu at home',
+    href: 'https://www.youtube.com/watch?v=zkCoAKTbHpQ',
     type: 'Video',
     year: '2021',
-    title: 'Made With Lau: char siu',
+    title: 'Made With Lau, “Char Siu (叉燒) - My dad\'s recipe for Chinese BBQ Pork!”',
     meta: 'YouTube · 5.39 M views as of 29 Nov 2026',
   },
   {
-    thumb: 'VIDEO · Hong Kong roast-meat shop',
+    href: 'https://www.youtube.com/watch?v=kJDehF9Ovig',
     type: 'Video',
     year: '2024',
-    title: 'Mark Wiens: Hong Kong roast meat',
+    title: 'Mark Wiens, “Extreme BBQ in Hong Kong!! Juiciest Char Siu + Michelin Star Roast Goose!”',
     meta: 'YouTube · 1.35 M views as of 29 Nov 2026',
   },
 ];
@@ -45,9 +37,9 @@ const items: MediaItem[] = [
 <section id="media-layer" class="media wrap" aria-labelledby="media-layer-title">
   <SectionHeader
     id="media-layer-title"
-    kicker="Route A · Media layer"
+    kicker="Media layer"
     title="The taste also travelled without the cook"
-    intro="Books, films and feeds carried char siu too. On the map they will be a layer of their own, not stops."
+    intro="Films and feeds carried char siu too."
   />
 
   <div class="media__row">
@@ -55,13 +47,14 @@ const items: MediaItem[] = [
       {
         items.map((item) => (
           <Card as="li" class="media-card">
-            <ImagePlaceholder label={item.thumb} height={140} />
             <p class="media-card__type">
               <Badge tone="outline">{item.type}</Badge>
               <span class="media-card__year t-mono-caption">{item.year}</span>
             </p>
             <div class="media-card__text">
-              <h3 class="media-card__title t-body-strong">{item.title}</h3>
+              <h3 class="media-card__title t-body-strong">
+                <a href={item.href} rel="noopener"><HanText text={item.title} /></a>
+              </h3>
               <p class="media-card__meta t-caption">{item.meta}</p>
             </div>
           </Card>
@@ -81,7 +74,7 @@ const items: MediaItem[] = [
     gap: var(--space-48);
     padding-block: var(--section-gap);
   }
-  /* Figma: three 282 cards + the 282 film note, 24 apart */
+  /* two cards + the 282 film note, 24 apart */
   .media__row {
     display: grid;
     grid-template-columns: minmax(0, 894fr) minmax(0, 282fr);
@@ -90,14 +83,11 @@ const items: MediaItem[] = [
   }
   .media__cards {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-24);
     margin: 0;
     padding: 0;
     list-style: none;
-  }
-  .media-card > :global(.placeholder) {
-    align-self: stretch;
   }
   .media-card__type {
     display: flex;
@@ -119,6 +109,10 @@ const items: MediaItem[] = [
     color: var(--color-text-primary);
     text-wrap: wrap;
   }
+  /* an in-text link (underline, focus ring) that keeps the title's ink colour */
+  .media-card__title a {
+    color: inherit;
+  }
   .media-card__meta {
     margin: 0;
     color: var(--color-text-secondary);
@@ -135,9 +129,6 @@ const items: MediaItem[] = [
   @media (max-width: 1099.98px) {
     .media__row {
       grid-template-columns: minmax(0, 1fr);
-    }
-    .media__cards {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
   @media (max-width: 600px) {

@@ -381,7 +381,8 @@ export default function RecipeLab({ stops, recipeCount, hrefs, menu }: RecipeLab
       // Not allowed here: the browser keeps restoring; the alignment still runs first.
     }
     const snapshot = currentSnapshot();
-    const next = initialFromUrl(parse(window.location.search), ownFor(snapshot, readOwnFlag()), snapshot?.order ?? 0);
+    const parsed = parse(window.location.search);
+    const next = initialFromUrl(parsed, ownFor(snapshot, readOwnFlag(), parsed.view), snapshot?.order ?? 0);
     commit(next, 'replace', null, 'load');
     if (next.notice === 'badLink') announce(STATUS.badLink.en);
     setLoaded(true);
@@ -400,7 +401,8 @@ export default function RecipeLab({ stops, recipeCount, hrefs, menu }: RecipeLab
       // A fragment-only navigation (the skip link) is not a game step.
       if (!entry && window.location.search === lastSearch.current) return;
       const prev = stateRef.current;
-      let restored = restoreFromHistory(entry, parse(window.location.search), ownFor(entry, readOwnFlag()), {
+      const parsed = parse(window.location.search);
+      let restored = restoreFromHistory(entry, parsed, ownFor(entry, readOwnFlag(), parsed.view), {
         draft: prev.draft,
         order: prev.order,
       });

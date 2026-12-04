@@ -12,7 +12,10 @@
  *   only on the side facing you; crowded badges are pushed apart.
  * - Drag to turn it (with a little inertia; on touch only sideways drags
  *   turn it, vertical drags scroll the page). Idle sway until the first
- *   interaction, none under prefers-reduced-motion.
+ *   interaction or for two periods (52 s), whichever comes first; none
+ *   under prefers-reduced-motion.
+ * - A Pause motion button (top left of the stage) stops the sway and holds
+ *   the CSS loops; it is not shown under prefers-reduced-motion.
  * - Picking a stop (list row, chip, pin or keyboard) turns the globe so the
  *   stop sits in the middle of the visible part, and opens its card.
  *
@@ -52,6 +55,7 @@ import {
   placePins,
   tagWidth,
   rotationDistance,
+  swayOffset,
   wrap180,
   type Bounds,
   type PinOptions,
@@ -72,8 +76,6 @@ interface Props {
 
 const ROUTE_LABEL = { origin: 'Origin', migration: 'Migration', media: 'Media' } as const;
 type RoutePart = 'near' | 'far' | 'all' | 'ground';
-const SWAY_DEG = 26; // idle sway amplitude
-const SWAY_MS = 26000; // idle sway period
 const MOBILE = '(max-width: 899.98px)';
 const SETTLE_FRAMES = 120; // after the globe stops, plates may keep easing into place for up to ~2 s
 const REST_MS = 220; // the tidy waits until the plates' last ease (--dur-base, 200 ms) has finished
@@ -281,6 +283,8 @@ export default function GlobeMap({ stops, variant, idPrefix, children }: Props) 
   const [hover, setHover] = useState<string | null>(null);
   const [engaged, setEngaged] = useState(false);
   const [grabbing, setGrabbing] = useState(false);
+  const [reduced, setReduced] = useState(false);
+  const [paused, setPaused] = useState(false);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -472,9 +476,15 @@ export default function GlobeMap({ stops, variant, idPrefix, children }: Props) 
         else again = true;
       } else if (m.sway && m.inView && !m.dragging) {
         m.swayT += dt;
+        const off = swayOffset(m.swayT);
         const [l, p] = home.current;
-        rot.current = [l - SWAY_DEG * Math.sin((2 * Math.PI * m.swayT) / SWAY_MS), p];
-        again = true;
+        if (off === null) {
+          m.sway = false; // two periods done: rest at home (the settle and tidy below take over)
+          rot.current = [l, p];
+        } else {
+          rot.current = [l - off, p];
+          again = true;
+        }
       }
       let moved = draw();
       const d = drawn.current;
@@ -568,6 +578,22 @@ export default function GlobeMap({ stops, variant, idPrefix, children }: Props) 
     motion.current.touched = true;
     setEngaged(true);
   }, []);
+
+  /**
+   * Pause motion: stops the idle sway and holds the CSS loops in the stage (travelling lights,
+   * ripples, the hint's nudge). Play lets the loops run again; the sway stays off. Turning the
+   * globe and flying to a stop still work while paused, since the reader starts those.
+   */
+  const togglePause = () => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    if (paused) delete stage.dataset.paused;
+    else {
+      motion.current.sway = false;
+      stage.dataset.paused = '';
+    }
+    setPaused(!paused);
+  };
 
   const tweenTo = useCallback(
     (to: Rotation, dur?: number) => {
@@ -664,9 +690,11 @@ export default function GlobeMap({ stops, variant, idPrefix, children }: Props) 
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
     m.reduced = reduce.matches;
     m.sway = !m.reduced;
+    setReduced(m.reduced);
     const onReduce = () => {
       m.reduced = reduce.matches;
       if (m.reduced) m.sway = false;
+      setReduced(m.reduced);
     };
     reduce.addEventListener('change', onReduce);
     setHydrated(true);
@@ -1222,6 +1250,14 @@ export default function GlobeMap({ stops, variant, idPrefix, children }: Props) 
         <span>Drag to spin</span>
         <span className="globe__hint-more">· pick a stop to fly there</span>
       </p>
+      {hydrated && !reduced && (
+        <button type="button" className="globe__pause" onClick={togglePause}>
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            {paused ? <path d="M4.5 2.8v10.4L13 8z" /> : <path d="M4 3h2.6v10H4zM9.4 3H12v10H9.4z" />}
+          </svg>
+          {paused ? 'Play motion' : 'Pause motion'}
+        </button>
+      )}
       {hydrated && (
         <button
           type="button"

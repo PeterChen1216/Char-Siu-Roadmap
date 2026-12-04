@@ -1,10 +1,10 @@
 ---
 /**
  * /about/: the footer's About column lands here.
- * - #team         Creator Team
+ * - #team         Creator team
  * - #sources      Sources & credits: every stop's sources (from the stop YAML),
  *                 the recipe sources, and credits for art, map data, type and video
- * - #corrections  Corrections Submission: points to the project's GitHub issues
+ * - #corrections  Corrections: points to the project's GitHub issues
  *                 (no form, so the site collects no personal data)
  */
 import { getCollection } from 'astro:content';
@@ -25,7 +25,37 @@ const stops = await getOrderedStops();
 const stopSources = stops
   .map((stop, i) => ({ stop, no: catalogueNo(i) }))
   .filter(({ stop }) => stop.data.sources.length > 0);
-const sourceCount = stopSources.reduce((sum, { stop }) => sum + stop.data.sources.length, 0);
+// Sources cited on the home page (the wave cards, the media cards and the myth note); the four
+// books of Stop 00 are sources of the Guangdong stop and are listed there.
+const homeSources = [
+  {
+    title: 'Hong Kongers finding refuge in Canada — Reuters, in the Taipei Times (12 Feb 2021)',
+    url: 'https://www.taipeitimes.com/News/world/archives/2021/02/12/2003752184',
+    type: 'article',
+  },
+  {
+    title:
+      'How many people come to the UK via safe and legal (humanitarian) routes? — UK Home Office, Immigration system statistics, year ending September 2026',
+    url: 'https://www.gov.uk/government/statistics/immigration-system-statistics-year-ending-september-2026/how-many-people-come-to-the-uk-via-safe-and-legal-humanitarian-routes',
+    type: 'statistics',
+  },
+  {
+    title: "Char Siu (叉燒) - My dad's recipe for Chinese BBQ Pork! — Made With Lau, YouTube (2021)",
+    url: 'https://www.youtube.com/watch?v=zkCoAKTbHpQ',
+    type: 'video',
+  },
+  {
+    title: 'Extreme BBQ in Hong Kong!! Juiciest Char Siu + Michelin Star Roast Goose! — Mark Wiens, YouTube (2024)',
+    url: 'https://www.youtube.com/watch?v=kJDehF9Ovig',
+    type: 'video',
+  },
+  {
+    title: 'The Evolution of Char Siu: A Timeless Delicacy Across Generations — MICHELIN Guide (2024)',
+    url: 'https://guide.michelin.com/en/article/features/iconic-dish-char-siu-history-recommendation',
+    type: 'article',
+  },
+];
+const sourceCount = stopSources.reduce((sum, { stop }) => sum + stop.data.sources.length, 0) + homeSources.length;
 const imageCredits = stops.flatMap((stop) =>
   stop.data.media.image ? [{ region: stop.data.region, credit: stop.data.media.image.credit }] : [],
 );
@@ -128,6 +158,25 @@ const stamps = [
           </section>
         ))
       }
+      <section class="source-group" aria-labelledby="sg-home">
+        <h3 class="source-group__title t-h3" id="sg-home">
+          <a href={withBase('/')}>Home page</a>
+        </h3>
+        <ol class="source-group__list">
+          {
+            homeSources.map((source) => (
+              <li class="t-small">
+                <a href={source.url} rel="noopener">
+                  <MixedText text={source.title} />
+                </a>
+                <span class="source-group__type">
+                  <Badge tone="outline">{source.type}</Badge>
+                </span>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
     </div>
 
     <div class="credits">
@@ -169,13 +218,18 @@ const stamps = [
             2.0), served by Google Fonts.
           </li>
           <li>
+            Code and data that ship with the site: Astro, React, d3-geo, d3-array, topojson-client and world-atlas.
+            Their licence texts are in <a href={withBase('/licenses.txt')}>licenses.txt</a>.
+          </li>
+          <li>
             Videos are embedded from YouTube (privacy-enhanced mode). The player loads only after you press play; the
             preview image comes from YouTube's image server.
           </li>
           {
             videoCredits.length > 0 && (
               <li>
-                Videos by their creators: <MixedText text={videoCredits.join(', ')} />.
+                The videos on the stop pages were made by other creators and chosen by the team:{' '}
+                <MixedText text={videoCredits.join(', ')} />.
               </li>
             )
           }
@@ -197,7 +251,7 @@ const stamps = [
         as="h2"
         size="h2"
         id="corrections-title"
-        kicker="Corrections submission"
+        kicker="Corrections"
         title="Spotted a mistake?"
         intro="Open an issue on the project's GitHub page. Name the page, say what is wrong, and add a source if you have one. The team checks each report against a source before changing a page."
       >

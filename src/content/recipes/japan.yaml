@@ -31,7 +31,7 @@ ingredients:
   - item: Sake
     amount: 110 ml (a scant ½ cup)
     changed: true
-    note: Japanese rice wine takes the place of the Cantonese white spirit or rose wine.
+    note: Japanese rice wine takes the place of the Cantonese white spirit.
   - item: Hon-mirin (本みりん, true mirin)
     amount: 110 ml (a scant ½ cup)
     changed: true

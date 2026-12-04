@@ -6,6 +6,8 @@
  * - title: string            page name; "Char Siu Atlas" alone for the home page
  * - description?: string     meta + Open Graph description
  * - ogImage?: string         root-relative path or absolute URL of a 1200x630 PNG/JPG
+ *                            (default: the site share image, /og-image.png)
+ * - ogImageAlt?: string      alt text for a page's own ogImage
  * - wrap?: boolean           wrap the page content in .wrap (default true). Pass
  *                            wrap={false} for pages built from full-bleed bands and
  *                            put .wrap on each band yourself.
@@ -26,11 +28,13 @@ import Nav from '../components/site/Nav.astro';
 import Footer from '../components/site/Footer.astro';
 import { withBase } from '../lib/site';
 import { allRegionZh } from '../components/stop/stops';
+import { CHROME_SUBSETS } from '../lib/chrome-glyphs';
 
 interface Props {
   title: string;
   description?: string;
   ogImage?: string;
+  ogImageAlt?: string;
   wrap?: boolean;
   flushTop?: boolean;
   handGlyphs?: string;
@@ -38,10 +42,14 @@ interface Props {
 }
 
 const SITE_NAME = 'Char Siu Atlas';
+const OG_DEFAULT = '/og-image.png';
+const OG_DEFAULT_ALT =
+  'Char Siu Atlas 叉燒地圖: the title “One fork. Many homes.” in raised green lettering on cream paper, above a drawing of a tram stopped near a siu mei shop.';
 const {
   title,
   description = 'How one Cantonese roast pork became a family of dishes around the world: a food-history atlas of char siu.',
-  ogImage,
+  ogImage = OG_DEFAULT,
+  ogImageAlt,
   wrap = true,
   flushTop = false,
   handGlyphs,
@@ -57,6 +65,8 @@ const ogImageUrl = ogImage
       ? new URL(withBase(ogImage), Astro.site).href
       : withBase(ogImage)
   : undefined;
+const isDefaultOg = ogImage === OG_DEFAULT;
+const ogAlt = ogImageAlt ?? (isDefaultOg ? OG_DEFAULT_ALT : undefined);
 
 /*
  * Google Fonts, split in two so the 1 MB+ of CJK @font-face rules never block
@@ -74,6 +84,14 @@ const ogImageUrl = ogImage
  *   700, as a `text=` subset of the page's own handwritten strings, loaded like the cjk
  *   request (non-blocking). The cjk request then leaves that family out, so the page
  *   never downloads its ~115 unicode-range slices. A missing glyph falls back to Noto Sans HK.
+ * - chrome: the Chinese glyphs the nav and footer show on every page (叉燒地圖 in Chiron Sung
+ *   HK, 粵 / 粵語 in Noto Sans HK, 简 / 简体中文 in Noto Sans SC; listed in
+ *   src/lib/chrome-glyphs.ts). Each of these families is requested once more with `text=` set
+ *   to its glyphs, after the cjk request and with the same axes. That returns one small WOFF2
+ *   face with a unicode-range of exactly those glyphs, so it takes over those characters and the
+ *   page no longer downloads a ~100 KB slice of the full family for each of them. Everything
+ *   else still comes from the full family, so a glyph missing from the list is only a missed
+ *   saving, never a missing character.
  */
 // Every Chinese string set in the wall face (RaisedTitle / .t-wall-subtitle lines and street signs).
 // Add new wall lettering here.
@@ -81,6 +99,12 @@ const ogImageUrl = ogImage
 const WALL_ZH = ['一支叉，好多個屋企', '先有詞，後有菜', '叮叮', '燒臘', '總站', ...allRegionZh()].join('');
 const wallGlyphs = [...new Set(WALL_ZH.replace(/\s/g, ''))].sort().join('');
 const FONTS = 'https://fonts.googleapis.com/css2?';
+// The cjk request's entry for a family that also has a chrome subset, built from the same `family`
+// and `axes` strings so the two requests cannot drift apart.
+const cjkFamily = (family: (typeof CHROME_SUBSETS)[number]['family']) => {
+  const subset = CHROME_SUBSETS.find((s) => s.family === family)!;
+  return `family=${subset.family}:${subset.axes}`;
+};
 const coreFonts =
   FONTS +
   [
@@ -97,12 +121,12 @@ const coreFonts =
 const cjkFonts =
   FONTS +
   [
-    // 400: 叉燒 / 叉烧 in the dish line of the recipe gallery covers 00, 01 and 02
-    'family=Chiron+Sung+HK:wght@400..700',
-    'family=Noto+Sans+HK:wght@400..500',
+    // Chiron Sung HK 400: 叉燒 / 叉烧 in the dish line of the recipe gallery covers 00, 01 and 02
+    cjkFamily('Chiron+Sung+HK'),
+    cjkFamily('Noto+Sans+HK'),
     'family=Noto+Serif+HK:wght@900',
     'family=Noto+Serif+SC:wght@400..700',
-    'family=Noto+Sans+SC:wght@400..500',
+    cjkFamily('Noto+Sans+SC'),
     // 600: 日本 on the recipe gallery cover 05 Japan
     'family=Noto+Serif+JP:wght@600..700',
     'family=Noto+Sans+JP:wght@400',
@@ -118,6 +142,11 @@ const handFonts = handGlyphs
 // `text=` applies to every family in a request, so the wall face has its own stylesheet.
 // One static weight (700): a weight range makes Google serve uncompressed TrueType.
 const wallFonts = `${FONTS}family=Chiron+Hei+HK:wght@700&text=${encodeURIComponent(wallGlyphs)}&display=swap`;
+// One stylesheet per chrome family as well. They must follow the cjk link in the document: for the
+// characters in its unicode-range, a later @font-face rule is tried first.
+const chromeFonts = CHROME_SUBSETS.map(
+  (s) => `${FONTS}family=${s.family}:${s.axes}&text=${encodeURIComponent(s.glyphs)}&display=swap`,
+);
 ---
 
 <!doctype html>
@@ -139,15 +168,28 @@ const wallFonts = `${FONTS}family=Chiron+Hei+HK:wght@700&text=${encodeURICompone
     <meta property="og:description" content={description} />
     {canonical && <meta property="og:url" content={canonical} />}
     {ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
+    {
+      ogImageUrl && isDefaultOg && (
+        <>
+          <meta property="og:image:type" content="image/png" />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+        </>
+      )
+    }
+    {ogImageUrl && ogAlt && <meta property="og:image:alt" content={ogAlt} />}
     <meta name="twitter:card" content={ogImageUrl ? 'summary_large_image' : 'summary'} />
+    {ogImageUrl && <meta name="twitter:image" content={ogImageUrl} />}
+    {ogImageUrl && ogAlt && <meta name="twitter:image:alt" content={ogAlt} />}
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href={coreFonts} />
     <link rel="stylesheet" href={cjkFonts} media="print" onload={"this.media='all'"} />
+    {chromeFonts.map((href) => <link rel="stylesheet" href={href} media="print" onload={"this.media='all'"} />)}
     <link rel="stylesheet" href={wallFonts} media="print" onload={"this.media='all'"} />
     {handFonts && <link rel="stylesheet" href={handFonts} media="print" onload={"this.media='all'"} />}
-    <noscript><link rel="stylesheet" href={cjkFonts} /><link rel="stylesheet" href={wallFonts} />{handFonts && <link rel="stylesheet" href={handFonts} />}</noscript>
+    <noscript><link rel="stylesheet" href={cjkFonts} />{chromeFonts.map((href) => <link rel="stylesheet" href={href} />)}<link rel="stylesheet" href={wallFonts} />{handFonts && <link rel="stylesheet" href={handFonts} />}</noscript>
 
     <script is:inline>
       document.documentElement.classList.add('js');

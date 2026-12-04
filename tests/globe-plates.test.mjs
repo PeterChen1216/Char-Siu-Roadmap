@@ -13,8 +13,9 @@
  * The hard rule: two plates that can be seen never overlap, fixing included, at the size each is
  * drawn (the selected plate 1.28x, the others 0.8 + 0.2 x depth; a hovered plate is checked at its
  * own size, since hovering moves nothing). Then: a still view is a fixed point, a hover only turns
- * the hovered name, bad `prev` input is survived, the idle sway never jumps, the loop comes to rest,
- * the tidy call is quick, and a few reader problems (counted over the still views) do not grow.
+ * the hovered name, bad `prev` input is survived, the idle sway never jumps and fades out to rest at
+ * home after two periods, the loop comes to rest, the tidy call is quick, and a few reader problems
+ * (counted over the still views) do not grow.
  *
  * Node strips the TypeScript types, so globe-geo.ts is imported directly. It imports the
  * world-atlas JSON without an import attribute (Vite allows that, Node does not), so a small
@@ -45,9 +46,20 @@ registerHooks({
   },
 });
 
-const { placePins, focusRotation, clamp, PLATE, ORIGIN_PLATE, SELECTED_SCALE, PITCH_LIMIT, HOME_FOCUS } = await import(
-  '../src/components/map/globe-geo.ts'
-);
+const {
+  placePins,
+  focusRotation,
+  clamp,
+  PLATE,
+  ORIGIN_PLATE,
+  SELECTED_SCALE,
+  PITCH_LIMIT,
+  HOME_FOCUS,
+  swayOffset,
+  SWAY_MS,
+  SWAY_PERIODS,
+  SWAY_DEG,
+} = await import('../src/components/map/globe-geo.ts');
 
 /* ---------- the stops, as the site builds them ---------- */
 
@@ -380,13 +392,13 @@ test('a bad prev is survived: no exception, valid plates, and an unusable prev c
 
 test('idle sway: no plate jumps more than 12 px in a frame', () => {
   const bad = [];
-  const period = Math.round(26000 / DT); // GlobeMap.tsx SWAY_MS at 60 fps
   for (const cfg of sizes) {
     const home = homeOf(cfg);
     const site = new Site(cfg);
     let last;
-    for (let f = 0; f <= period; f++) {
-      site.move([home[0] - 26 * Math.sin((2 * Math.PI * f) / period), home[1]], -1);
+    // the whole sway at 60 fps: both periods, the fade-out included
+    for (let f = 0; swayOffset(f * DT) !== null; f++) {
+      site.move([home[0] - swayOffset(f * DT), home[1]], -1);
       const pins = site.prev;
       for (const c of clashes(cfg, pins, -1)) bad.push(`${cfg.name} sway frame ${f}: ${c}`);
       if (last) {
@@ -400,6 +412,22 @@ test('idle sway: no plate jumps more than 12 px in a frame', () => {
     }
   }
   assert.deepEqual(bad, []);
+});
+
+test('idle sway: fades out and ends at home after two periods', () => {
+  const offs = [];
+  for (let f = 0; swayOffset(f * DT) !== null; f++) offs.push(swayOffset(f * DT));
+  assert.equal(swayOffset(0), 0, 'it starts at home');
+  assert.equal(swayOffset(SWAY_MS * SWAY_PERIODS), null, 'it is over after two periods');
+  const wide = offs.flatMap((o, f) => (Math.abs(o) <= SWAY_DEG ? [] : [`frame ${f}: ${o.toFixed(2)}°`]));
+  assert.deepEqual(wide, [], 'never further than the amplitude');
+  assert.ok(Math.abs(offs.at(-1)) <= 0.05, `the last frame is ${offs.at(-1).toFixed(3)}° from home`);
+  // the fade never turns the globe faster than the first period does
+  const period = Math.round(SWAY_MS / DT);
+  const steps = offs.slice(1).map((o, f) => Math.abs(o - offs[f])); // steps[f]: frame f to f + 1
+  const largest = Math.max(...steps.slice(0, period));
+  const fast = steps.flatMap((s, f) => (s <= largest ? [] : [`frame ${f + 1}: ${s.toFixed(4)}° (largest ${largest.toFixed(4)}°)`]));
+  assert.deepEqual(fast, []);
 });
 
 test('after the globe stops, the plates come to rest: settle, tidy, settle', (t) => {

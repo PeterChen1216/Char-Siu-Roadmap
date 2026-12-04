@@ -36,7 +36,6 @@ timeline:
       uses ketchup instead of packaged food colouring.
     sources: [vnexpress-oven, vickypham, wanderingchopsticks]
 swaps:
-  - { from: Rice or noodles, to: Bánh mì baguette, why: one of the sandwich's fillings }
   - from: Packaged red colouring
     to: Ketchup (one home version)
     why: 'still red, "just not unnaturally red" (Wandering Chopsticks)'

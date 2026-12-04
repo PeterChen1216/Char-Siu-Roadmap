@@ -2,7 +2,7 @@
 /**
  * Home · Three waves (Figma 149:405): section header, three minibus placards,
  * the wave timeline and three Card/Wave (55:479) summaries.
- * The nav's "Immigrants Story" link points here (#three-waves).
+ * The nav's "Immigrant stories" link points here (#three-waves).
  */
 import SectionHeader from '../ui/SectionHeader.astro';
 import Card from '../ui/Card.astro';
@@ -17,13 +17,13 @@ const stops = await getOrderedStops();
 /** "Seeded stops 01 · 02 · 04", numbered like the map and the stop pages (from the stops collection). */
 function seededLine(ids: string[]): string {
   const nos = catalogueNos(stops, ids);
-  if (nos.length === 0) return 'No stop on the map yet';
+  if (nos.length === 0) return 'No stop in this atlas';
   return `${nos.length === 1 ? 'Seeded stop' : 'Seeded stops'} ${nos.join(' · ')}`;
 }
 
 const placards = [
-  { destination: '往 檀香山', english: 'Honolulu', years: '1852–' },
-  { destination: '往 溫哥華', english: 'Vancouver', years: '1984–97' },
+  { destination: '往 檀香山', english: 'Honolulu', years: '1850s–' },
+  { destination: '往 溫哥華', english: 'Vancouver', years: '1984–1997' },
   { destination: '往 倫敦', english: 'London', years: '2021–' },
 ];
 
@@ -32,30 +32,39 @@ interface WaveCard {
   years: string;
   text: string;
   seeded: string;
-  evidence: 'documented' | 'reported' | 'story';
+  evidence?: 'documented' | 'reported' | 'story';
+  source?: { label: string; href: string };
 }
 const waves: WaveCard[] = [
   {
     badge: 'Wave 1',
-    years: '1850s–',
+    years: '1850s–1920s',
     text: 'Pearl River Delta labourers to Hawaiʻi, California and Malaya.',
     seeded: seededLine(['north-america', 'malaysia', 'hawaii']),
-    evidence: 'documented',
+    // no stamp until a source for these decades is cited here
   },
   {
     badge: 'Wave 2',
     years: '1984–1997',
-    text: 'About 335,000 Hongkongers moved to Canada (reported, per SCMP).',
+    text: '335,646 Hongkongers moved to Canada between 1984 and 1997, according to the Canadian International Council (reported by Reuters).',
     seeded: seededLine(['north-america']),
     evidence: 'reported',
+    source: {
+      label: 'Reuters, in the Taipei Times, 12 Feb 2021',
+      href: 'https://www.taipeitimes.com/News/world/archives/2021/02/12/2003752184',
+    },
   },
   {
     badge: 'Wave 3',
     years: '2021–',
-    text: '189,347 BN(O) visas granted to Hongkongers by Sept 2026.',
-    // no UK stop in src/content/stops yet
+    text: '189,347 BN(O) visas granted from outside the UK between the opening of the route in January 2021 and September 2026.',
+    // this atlas has no UK stop
     seeded: seededLine(['united-kingdom', 'uk', 'london']),
     evidence: 'documented',
+    source: {
+      label: 'UK Home Office, immigration statistics, year ending September 2026',
+      href: 'https://www.gov.uk/government/statistics/immigration-system-statistics-year-ending-september-2026/how-many-people-come-to-the-uk-via-safe-and-legal-humanitarian-routes',
+    },
   },
 ];
 ---
@@ -65,7 +74,7 @@ const waves: WaveCard[] = [
     id="three-waves-title"
     kicker="Three waves"
     title="Three waves carried it out"
-    intro="Most people who took char siu abroad were Cantonese. Each wave seeded new stops."
+    intro="Most people who took char siu abroad were Cantonese. Three waves stand out here; the other stops on the map were reached by other routes."
   />
 
   <ul class="waves__placards" aria-label="Destinations">
@@ -85,7 +94,12 @@ const waves: WaveCard[] = [
           </h3>
           <p class="wave-card__text t-body">{wave.text}</p>
           <p class="wave-card__seeded t-mono-caption">{wave.seeded}</p>
-          <EvidenceStamp type={wave.evidence} />
+          {wave.source && (
+            <p class="wave-card__source t-caption">
+              Source: <a href={wave.source.href} rel="noopener">{wave.source.label}</a>
+            </p>
+          )}
+          {wave.evidence && <EvidenceStamp type={wave.evidence} />}
         </Card>
       ))
     }
@@ -126,6 +140,10 @@ const waves: WaveCard[] = [
     margin: 0;
     color: var(--color-text-secondary);
     text-transform: uppercase;
+  }
+  .wave-card__source {
+    margin: 0;
+    color: var(--color-text-secondary);
   }
 
   @media (max-width: 1023.98px) {

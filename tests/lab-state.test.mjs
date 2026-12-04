@@ -252,11 +252,14 @@ describe('load rules (initialFromUrl, ownFor)', () => {
     assert.equal(initialFromUrl(parse(''), true).order, 0);
   });
 
-  test("ownFor: the entry's own record wins over the session flag", () => {
-    assert.equal(ownFor(snap('shareTable', { own: false }), true), false);
-    assert.equal(ownFor(snap('bill'), false), true);
-    assert.equal(ownFor(null, true), true);
-    assert.equal(ownFor(null, false), false);
+  test("ownFor: the entry's own record wins; without one the session flag needs a view", () => {
+    assert.equal(ownFor(snap('shareTable', { own: false }), true, 'bill'), false);
+    assert.equal(ownFor(snap('bill'), false, null), true);
+    assert.equal(ownFor(null, true, 'bill'), true);
+    assert.equal(ownFor(null, true, 'readback'), true);
+    // A share link (no view) in a tab that has played.
+    assert.equal(ownFor(null, true, null), false);
+    assert.equal(ownFor(null, false, 'bill'), false);
   });
 });
 
@@ -513,7 +516,8 @@ function session(search = '', flag = false) {
   };
   const pop = () => {
     const { snapshot, search: s } = entries[index];
-    const restored = restoreFromHistory(snapshot, parse(s), ownFor(snapshot, own), { draft: state.draft, order: state.order });
+    const parsed = parse(s);
+    const restored = restoreFromHistory(snapshot, parsed, ownFor(snapshot, own, parsed.view), { draft: state.draft, order: state.order });
     const meant = intent;
     intent = null;
     if (!meant) {
@@ -546,7 +550,8 @@ function session(search = '', flag = false) {
     },
     load() {
       const snapshot = current();
-      state = initialFromUrl(parse(entries[index].search), ownFor(snapshot, own), snapshot?.order ?? 0);
+      const parsed = parse(entries[index].search);
+      state = initialFromUrl(parsed, ownFor(snapshot, own, parsed.view), snapshot?.order ?? 0);
       write('replace', state);
       return api;
     },
@@ -732,6 +737,14 @@ describe('a whole game through history (kitchen spec A.5)', () => {
     assert.equal(s.state.step, 'shareTable');
     assert.equal(s.reload().state.step, 'shareTable');
     assert.deepEqual(s.state.friend, ORDER);
+  });
+
+  test('a share link in a tab that has played opens the share table', () => {
+    const share = session(`?${serialize(ORDER)}`, true).load();
+    assert.equal(share.state.step, 'shareTable');
+    assert.deepEqual(share.state.friend, ORDER);
+    assert.equal(share.entry.own, false);
+    assert.equal(session(`?${serialize(ORDER, 'bill')}`, true).load().state.step, 'bill');
   });
 
   test('your own read-back and bill reload as yours, also with storage blocked', () => {

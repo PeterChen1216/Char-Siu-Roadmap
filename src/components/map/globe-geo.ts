@@ -317,3 +317,19 @@ export function focusRotation(lng: number, lat: number, offset = { x: 0, y: 0 })
 export function rotationDistance(a: Rotation, b: Rotation) {
   return geoDistance([-a[0], -a[1]], [-b[0], -b[1]]) / RAD;
 }
+
+/* ---------- Idle sway ---------- */
+
+/** Idle sway of the globe before the first interaction: amplitude, period, and how many periods it runs. */
+export const SWAY_DEG = 26;
+export const SWAY_MS = 26000;
+export const SWAY_PERIODS = 2;
+/**
+ * Degrees the idle sway is away from home after `t` ms of swaying, or null once it is over.
+ * The last period fades out linearly, so the globe eases back to home and stops there with no jump.
+ */
+export function swayOffset(t: number): number | null {
+  if (t >= SWAY_MS * SWAY_PERIODS) return null;
+  const fade = t <= SWAY_MS * (SWAY_PERIODS - 1) ? 1 : SWAY_PERIODS - t / SWAY_MS;
+  return SWAY_DEG * fade * Math.sin((2 * Math.PI * t) / SWAY_MS);
+}

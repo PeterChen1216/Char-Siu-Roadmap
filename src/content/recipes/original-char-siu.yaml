@@ -4,41 +4,42 @@ localName: 叉燒 (caa1 siu1)
 serves: "2–3"
 interactiveGame: "/lab/"
 ingredients:
-  - item: Skinless pork hind leg or front shoulder
+  - item: Skinless pork hind leg and front shoulder
     amount: 500 g (1 jin)
     changed: false
     note: Half lean and half fatty, cut into long strips.
   - item: White sugar
-    amount: 50 g
+    amount: 31 g (1 liang)
     changed: false
   - item: Fine salt
-    amount: 15 g
+    amount: 9 g (3 qian)
     changed: false
-  - item: Light soy sauce
-    amount: 10 g
+  - item: Soy sauce
+    amount: 6 g (2 qian)
     changed: false
+    note: The book lists 酱油 (soy sauce) and 深色酱油 (dark soy sauce); we use a light soy sauce for the first.
   - item: Dark soy sauce
-    amount: 10 g
+    amount: 6 g (2 qian)
     changed: false
   - item: Ground fermented bean paste
-    amount: 10 g
+    amount: 6 g (2 qian)
     changed: false
-    note: Or use 10 g hoisin sauce.
+    note: Or use 6 g hoisin sauce.
   - item: Star anise powder
-    amount: 1.5 g
+    amount: About 1 g (3 fen)
     changed: false
-    note: Or use 10 g sesame paste or 1.5 g five-spice powder.
+    note: Or use 6 g (2 qian) sesame paste or about 1 g (3 fen) five-spice powder.
   - item: 40% white spirit
-    amount: 20 g
+    amount: 12.5 g (4 qian)
     changed: false
-    note: Or use 12.5 g rose wine or 15 g sorghum spirit.
-  - item: Maltose syrup, for glazing after roasting
+    note: Or use 8 g (2.5 qian) of 露酒 (lu jiu; the book does not say which kind) or 9 g (3 qian) sorghum spirit.
+  - item: Maltose syrup, for dipping after roasting
     amount: As needed
     changed: false
 steps:
-  - text: Cut the skinned pork into strips about 40 cm long, 5 cm wide, and less than 2 cm thick. Mix the sugar, salt, light and dark soy sauces, bean paste, spice, and spirit into the meat; cover and marinate for 1 hour.
+  - text: Cut the skinned pork into strips about 40 cm long, 5 cm wide, and less than 2 cm thick. Mix the sugar, salt, both soy sauces, bean paste, spice, and spirit in a bowl, add the strips, turn them by hand twice, and marinate for 1 hour.
     changed: false
-  - text: Prepare a covered charcoal grill for gentle indirect roasting at about 150°C. Thread the strips onto long metal skewers or roasting forks, keeping lean and fatty strips separate and securing both parts of fatty strips.
+  - text: Prepare a covered charcoal grill for gentle indirect roasting at about 150°C. Thread the strips onto long metal skewers or roasting forks, keeping the all-lean strips and the half-fat strips on separate skewers and running the skewer through both the fat and the lean of each half-fat strip.
     changed: false
   - text: Roast covered for 25–30 minutes, with the lean side toward the heat and the fatty side away from it. Turn the skewers near the end and cook until the thickest piece reaches 63°C (145°F), then rest for at least 3 minutes.
     changed: false
@@ -47,13 +48,13 @@ steps:
   - text: Rest briefly, slice across the grain, and serve.
     changed: false
 origin:
-  title: "Famous Chinese Dishes, vol. 5: Guangdong (1959), pp. 80–84"
-  url: https://www.chinesefoodatlas.com/zh/foods/char-siu/
-  note: A Guangzhou Northern District roast-meat workshop recipe, converted from the per-jin formula as summarised by Chinese Food Atlas; the covered-grill setup is a practical approximation of its coal-fired oil-drum oven. The 63°C (145°F) check, the rest, the slicing and the serving count are ours, not the book's. The source gives the amounts only in traditional units (1 liang, 3 qian, 2 qian, 3 fen and 4 qian per jin); the grams here assume 1 liang = 50 g. The 1792 Suiyuan Shidan records fork-roasting methods, but this is the earliest specific char siu recipe used here, not a claim that it was the first ever.
+  title: "《中国名菜谱》第五辑 (Famous Chinese Dishes, vol. 5), 轻工业出版社, 1959, pp. 80–84: 明炉叉烧"
+  url: https://archive.org/details/20250109_20250109_2336
+  note: A recipe from a Guangzhou Northern District roast-meat workshop (广州市北区饮食业烧卤加工场), printed in August 1959 in a volume compiled by the Ministry of Commerce's catering bureau with the help of Guangzhou chefs. The book titles it 明炉叉烧 and notes that the north calls it 烤肉 (roast meat). We read the book's pages as scans on the Internet Archive (the link above; open volume 5, 第五辑). Chinese Food Atlas summarises the recipe (https://www.chinesefoodatlas.com/zh/foods/char-siu/), and its details match the book. The book gives the seasonings for one jin of skinned meat in traditional units and says it measures at 16 liang to the jin. The grams here take 1 jin as 500 g, which is our assumption, so 1 liang is 31.25 g, 1 qian about 3.1 g and 1 fen about 0.3 g, rounded. The strip size is converted from the book's 1 chi 2 cun long, 1.5 cun wide and half a cun thick. The book prints the oven heat as “150度” with no scale; we read it as Celsius. The covered-grill setup is a practical approximation of its lidded, coal-fired oil-drum oven. The 63°C (145°F) check, the rest, the slicing and the serving count are ours, not the book's. The 1792 Suiyuan Shidan records roasting on a fork as a technique, but this is the earliest specific char siu recipe used here, not a claim that it was the first ever.
 # Recipe Lab (/lab/): the answers this recipe's own text supports. Schema: src/content.config.ts.
 lab:
-  cut: { accepts: [shoulder], why: "Skinless pork hind leg or front shoulder" }
-  red: { accepts: [soy], why: "Light and dark soy sauce, and no red ingredient in the list" }
-  marinate: { accepts: [1h], why: "Cover and marinate for 1 hour" }
+  cut: { accepts: [shoulder], why: "Skinless pork hind leg and front shoulder" }
+  red: { accepts: [soy], why: "Soy sauce and dark soy sauce, and no red ingredient in the list" }
+  marinate: { accepts: [1h], why: "Marinate for 1 hour" }
   method: { accepts: [oven-roast], why: "Roasted covered over charcoal, a stand-in for the recipe's coal-fired drum oven" }
   glaze: { accepts: [light], why: "Taken out when golden, then dipped in maltose syrup after roasting" }

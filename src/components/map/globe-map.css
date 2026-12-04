@@ -285,11 +285,14 @@
 .globe.is-live .globe-route__trail {
   animation-name: globe-trail;
 }
-/* off screen (GlobeMap sets data-offscreen): hold every loop instead of ticking
-   unseen. !important: the loops are set with the `animation` shorthand on more
-   specific selectors, which would reset the play state to running. */
+/* off screen (GlobeMap sets data-offscreen) or paused with the Pause motion
+   button (data-paused): hold every loop instead of ticking. !important: the
+   loops are set with the `animation` shorthand on more specific selectors,
+   which would reset the play state to running. */
 .globe__stage[data-offscreen] *,
-.globe__stage[data-offscreen] *::after {
+.globe__stage[data-offscreen] *::after,
+.globe__stage[data-paused] *,
+.globe__stage[data-paused] *::after {
   animation-play-state: paused !important;
 }
 @keyframes globe-spark {
@@ -753,11 +756,10 @@ html:not(.js) .globe__hint {
   display: none;
 }
 
-/* ---------- Back-to-origin control (replaces the hint once the globe has been turned) ---------- */
-.globe__home {
+/* ---------- Stage controls: back to the origin, pause motion ---------- */
+.globe__home,
+.globe__pause {
   position: absolute;
-  left: 50%;
-  bottom: var(--space-24);
   z-index: 2;
   display: inline-flex;
   align-items: center;
@@ -774,6 +776,22 @@ html:not(.js) .globe__hint {
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.globe__home:hover,
+.globe__pause:hover {
+  background: var(--color-bg-white);
+}
+.globe__home:focus-visible,
+.globe__pause:focus-visible {
+  outline: 2px solid var(--color-bg-white);
+  outline-offset: 3px;
+}
+
+/* Back to the origin: replaces the hint once the globe has been turned */
+.globe__home {
+  left: 50%;
+  bottom: var(--space-24);
   opacity: 0;
   visibility: hidden;
   translate: -50% 8px;
@@ -789,13 +807,6 @@ html:not(.js) .globe__hint {
   translate: -50% 0;
   transition-delay: 0s;
 }
-.globe__home:hover {
-  background: var(--color-bg-white);
-}
-.globe__home:focus-visible {
-  outline: 2px solid var(--color-bg-white);
-  outline-offset: 3px;
-}
 .globe__home svg {
   fill: none;
   stroke: currentColor;
@@ -803,16 +814,39 @@ html:not(.js) .globe__hint {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+/* Pause motion (WCAG 2.2.2), top left: the hint and the Back button sit at the bottom, and no
+   plate stands up there at the home view or while the globe sways. On a /map/ phone it lines
+   up with the page text above. Not shown under reduced motion, which has no loops to pause. */
+.globe__pause {
+  top: var(--space-16);
+  left: var(--space-16);
+}
+.globe--full .globe__pause {
+  left: var(--gutter);
+}
+.globe__pause svg {
+  fill: currentColor;
+}
+
 @media (min-width: 900px) {
   .globe--full .globe__home {
     left: min(60cqw, 50%);
     bottom: var(--space-48);
+  }
+  /* below the stage's faded top edge */
+  .globe--full .globe__pause {
+    top: var(--space-48);
   }
 }
 @media (min-width: 760px) {
   .globe--compact .globe__home {
     left: min(58cqw, 50%);
     bottom: 64px;
+  }
+  .globe--compact .globe__pause {
+    top: var(--space-24);
+    left: var(--space-24);
   }
 }
 
@@ -1239,17 +1273,6 @@ html:not(.js) .globe__hint {
       0 -1px 0 rgb(var(--shadow-ink) / 0.1);
     animation-name: globe-sheet-in;
   }
-  .globe--full .globe-card::before {
-    content: '';
-    position: absolute;
-    left: 50%;
-    top: 8px;
-    width: 36px;
-    height: 4px;
-    border-radius: var(--radius-full);
-    background: var(--color-border-default);
-    translate: -50% 0;
-  }
   .globe--full .globe-card__close {
     top: var(--space-16);
     right: calc(var(--gutter) - 8px);
@@ -1432,5 +1455,8 @@ html:not(.js) .globe__hint {
   }
   .globe-pin {
     transition: none;
+  }
+  .globe__pause {
+    display: none;
   }
 }

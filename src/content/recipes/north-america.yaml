@@ -37,7 +37,7 @@ ingredients:
   - item: Red wine
     amount: 2 tbsp
     changed: true
-    note: The 1959 recipe used a 40% white spirit, or rose wine, instead.
+    note: The 1959 recipe used a 40% white spirit instead.
   - item: Shaoxing rice wine, or dry sherry
     amount: 1 tbsp
     changed: true
@@ -86,7 +86,7 @@ steps:
       Slice the pork lengthwise into 2.5 cm (1 in) strips, keeping them evenly thick so none
       finish early, and leave the fat on. Stab both sides of every strip many times with a
       fork.
-    changed: false
+    changed: true
   - text: >-
       In a bowl, stir together the garlic salt, brown sugar, oyster sauce, soy sauce, hoisin,
       both wines, the mashed red bean curd, the five-spice and the food colouring, if using.

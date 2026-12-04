@@ -1,7 +1,7 @@
 order: 10
 status: draft
 region: North America
-title: Vancouver & Richmond · Seattle · Panda Express
+title: From Chinatown to the Suburbs
 coords: { lat: 49.1666, lng: -123.1336 } # Richmond, BC
 route: migration
 localName:
@@ -9,7 +9,7 @@ localName:
   latin: char siu
   language: English / Cantonese
   nameLink: Shops use both the Cantonese name and the English “BBQ pork”.
-carriers: Cantonese and Hong Kong immigrants; later, Chinese-American restaurant chains
+carriers: Cantonese and Hong Kong immigrants
 migrationWave: Late-1980s–1990s Hong Kong emigration before the 1997 handover
 summary: >-
   On the North American west coast, char siu travelled with Cantonese and Hong Kong
@@ -25,9 +25,10 @@ timeline:
   - period: 1973–1983
     heading: From Panda Inn to Panda Express
     body: >-
-      The Cherng family opened the sit-down Panda Inn in Pasadena in 1973; its early menu
-      included barbecue pork. In 1983 they opened Panda Express in the Glendale Galleria as
-      a fast-casual version of Panda Inn.
+      The Cherng family opened the full-service Panda Inn in Pasadena in 1973. Restaurant
+      Dive lists mu shu, barbeque, Szechuan and sweet-and-sour pork among the dishes it
+      offered over the next decade. In 1983 they created Panda Express, a quick-service
+      restaurant in the Glendale Galleria. Neither article names char siu.
     sources: [pbssocal-panda, restaurantdive-panda]
   - period: "1974"
     heading: Kau Kau BBQ opens in Seattle
@@ -61,11 +62,11 @@ sources:
     type: article
     note: The local, human side of our roadmap — and our own community in Seattle.
   - id: pbssocal-panda
-    title: "The SoCal roots of Panda Express — PBS SoCal"
+    title: "The SoCal Roots Of Panda Express — PBS SoCal (2013)"
     url: https://pbssocal.org/food-discovery/food/the-socal-roots-of-panda-express
     type: article
   - id: restaurantdive-panda
-    title: "Q&A: Panda Express carries the Chinese-American torch 35 years later — Restaurant Dive"
+    title: "Q&A: Panda Express carries the Chinese-American torch, 35 years later — Restaurant Dive (2018)"
     url: https://www.restaurantdive.com/news/qa-panda-express-carries-the-chinese-american-torch-35-years-later/542847/
     type: article
   - id: canenc-chinatown

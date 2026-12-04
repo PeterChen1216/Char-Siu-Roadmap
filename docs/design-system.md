@@ -21,9 +21,11 @@ is. These components only control how that content looks.
 1. **No raw hex in components.** Use the `--color-*` tokens. `src/styles/tokens.css` is the
    only file that holds hex values. If a colour you need is missing, add it in Figma first.
 2. **Text colours:** body text uses `--color-text-primary`, headings use `--color-text-heading`
-   and links use `--color-text-link` (underlined). Use `--color-text-accent-large` (olive 500)
-   only for text 24px or larger, or 19px bold. Body, secondary, heading and link text all meet
-   WCAG AAA (7:1) on the page and on cards (see Palette below).
+   and links use `--color-text-link` (underlined). Title links keep the title's colour: underlined
+   on the home exhibit and media cards and the About source groups, underlined on hover only as a
+   `card__link` (see `Card`). Use `--color-text-accent-large` (olive 500) only for text 24px or
+   larger, or 19px bold. Body, secondary, heading and link text all meet WCAG AAA (7:1) on the
+   page and on cards (see Palette below).
 3. **Sage is only for decoration** (`--color-bg-decor`, sage window flowers). Never put text on it.
 4. **Red is for char siu.** `--color-food-*` is for char siu illustrations and `--color-neon-*`
    is for neon signs. The one red outside them is `--color-accent-lacquer`: the map routes and
@@ -80,7 +82,7 @@ Every name matches the Figma variable's web code syntax. For example, `color/bg/
 | Family | Tokens |
 |---|---|
 | Primitives | `--cream-50/100/200`, `--sage-100/200/400`, `--olive-500/700/900`, `--ink-600/900`, `--white`, `--neon-yellow/pink/core`, `--food-char/lacquer/glaze/shine/fat`, `--food-raw` (#e3a196, raw lean pork), `--food-raw-edge` (#b5685b, raw pork outline and keylines), `--food-soy` (#6a4a2e, soy-only meat) |
-| Background | `--color-bg-page` (cream 100), `-surface` (cards), `-inset` (placeholders), `-selected` (sage 100), `-accent` (olive 500, primary button), `-inverse` (olive 700, footer and dark bands), `-decor` (sage, decoration only), `-night` (olive 900), `-white` |
+| Background | `--color-bg-page` (cream 100), `-surface` (cards), `-inset` (insets, alt rows), `-selected` (sage 100), `-accent` (olive 500, primary button), `-inverse` (olive 700, footer and dark bands), `-decor` (sage, decoration only), `-night` (olive 900), `-white` |
 | Text | `--color-text-primary`, `-secondary`, `-heading`, `-link`, `-accent-large`, `-on-accent`, `-on-inverse` |
 | Border | `--color-border-subtle` (hairlines), `-default` (card outlines), `-strong` (inputs, outline buttons), `-inverse` (emphasis, focus), `-ink` (dashed stamp) |
 | Map | `--color-map-water`, `-land`, `-coast`, `-route` (char siu red), `-route-hi` (hovered or selected route), `-route-casing` (solid cream under the route), `-pin` |
@@ -125,7 +127,8 @@ font family on an element that has no `.t-*` class, add a role class too: `.ff-s
 
 ### Fonts
 
-Base.astro loads Google Fonts in three `<link>`s, all with `display=swap`:
+Base.astro loads Google Fonts in six `<link>`s (seven on a page that passes `handGlyphs`), all
+with `display=swap`, in this order: core, cjk, the three chrome subsets, wall, hand.
 
 - **core** (render-blocking, about 15 KB of CSS): Source Serif 4 (with the `opsz` axis, so
   headings get the display optical size as in Figma), Inter, IBM Plex Mono 400/500/600 (600 is the
@@ -147,7 +150,23 @@ Base.astro loads Google Fonts in three `<link>`s, all with `display=swap`:
   `WALL_ZH` in Base.astro (wall subtitles and the street-sign region names). Google's normal CSS
   for this family ends in a catch-all CJK face that cost 1 to 3 MB per page. If you add Chinese
   wall lettering, add the string to `WALL_ZH`; missing glyphs fall back to Noto Sans HK. Ask
-  for one weight only: a weight range makes Google serve TrueType instead of WOFF2.
+  for one weight only (700). A weight range was found to make Google serve TrueType instead of
+  WOFF2; on 2026-12-04 the `text=` requests with a weight range (the chrome subsets below, and
+  this family) all came back as WOFF2, so that may no longer hold.
+- **chrome** (non-blocking, three tiny requests): the Chinese glyphs the nav and footer show on
+  every page (叉燒地圖 in Chiron Sung HK, 粵語 in Noto Sans HK, 简体中文 in Noto Sans SC; the table
+  is `CHROME_SUBSETS` in `src/lib/chrome-glyphs.ts`). Each is the same family and axis range as
+  in the cjk link plus `text=`, placed after the cjk link, so its one small WOFF2 face takes over
+  just those characters and the page does not fetch a ~100 KB slice per glyph. Other characters
+  still come from the full family, so nothing can go missing; `tests/chrome-glyphs.test.mjs`
+  keeps the table in step with Nav, LanguageSwitcher and Footer. Measured on a production build
+  on 2026-12-04, each load in a fresh Chrome profile (full-family slices of Chiron Sung HK /
+  Noto Sans HK / Noto Sans SC, before → after): `/` 5 / 11 / 4 → 0–1 / 10–11 / 1, `/about/`
+  5 / 25 / 7 → 0–1 / 25 / 5, `/stops/hawaii/` 7 / 4–6 / 4 → 3–4 / 1–2 / 0–1. Font bytes: `/`
+  2481 → 1743 KB, `/about/` 2760 → 2183–2309 KB, `/stops/hawaii/` 1423–1573 → 638–753 KB; each
+  subset file is 2–3.6 KB. The saving needs the small sheets to be applied no later than the
+  ~282 KB cjk sheet. When the cjk sheet is applied first (6 of 20 loads with network logging on),
+  the page fetches the slices as before, plus the three subset files (about 8 KB).
 
 Loading them in one stylesheet would mean more than 1 MB of `@font-face` rules blocking every page.
 `--font-neon` (Tilt Neon) is defined in tokens.css but not loaded: no page uses Latin neon lettering
@@ -167,7 +186,10 @@ Not loaded yet:
 - `src/layouts/Base.astro` takes these props:
   - `title`
   - `description?`
-  - `ogImage?`
+  - `ogImage?` (default `/og-image.png`, the site share image) and `ogImageAlt?`: every page gets
+    og:image with its type, width, height and alt, twitter:card `summary_large_image` and
+    twitter:image; a page that passes its own `ogImage` should pass `ogImageAlt` too (the type,
+    width and height tags are written for the default image only).
   - `noindex?`: omit the canonical and og:url; used by the 404 page.
   - `wrap?` (default `true`): set `wrap={false}` for pages built from full-bleed bands, then put
     `.wrap` on each band yourself.
@@ -177,11 +199,14 @@ Not loaded yet:
 
   Use `<Fragment slot="head">` to add tags to `<head>`.
 - `src/components/site/Nav.astro` is Nav/Global. It has seven links: Map, Names, Recipes,
-  Recipe Lab (`/lab/`), How to make your Char Siu, Immigrants Story, About (`/about/`). Changes made
+  Recipe Lab (`/lab/`), How to make your Char Siu, Immigrant stories, About (`/about/`). Changes made
   in code at Peter's request on 2026-12-02: Recipe Lab was added as an ordinary link; Stops left
   the top nav (the map and the name board are the two ways in; `/stops/` and the stop pages stay,
   and the footer keeps the link); About was added last so the team page is easy to find. His Figma
-  nav (62:1215) does not show these changes yet. The nav marks the current page with
+  nav (62:1215) does not show these changes yet. On 2026-12-04 three labels were corrected in
+  code: the nav's "Immigrant stories" (was "Immigrants Story") and the footer's "Creator team" and
+  "Corrections" (were "Creator Team" and "Corrections Submission"); the Figma nav and footer still
+  show the old wording. The nav marks the current page with
   `aria-current="page"` (Recipe Lab on `/lab/`, query strings included; never Recipes there;
   About on `/about/`). The link gap is 32px from 1366px up and eases to 16px
   at 1180px (the outer gaps drop to 24px in that range), so the row fits on one line from 1180px;
@@ -191,8 +216,9 @@ Not loaded yet:
   than pushing the language switch past the screen edge; at the default size nothing moves.
 - `src/components/site/Footer.astro` is Nav/Footer (Peter's instance 62:1408). Explore lists Map,
   Stops, Name board, Recipes, Recipe Lab, How to make your Char Siu (Recipe Lab is not in the
-  Figma footer yet). The About links point to `/about/#team`, `/about/#sources` and
-  `/about/#corrections` (`src/pages/about/index.astro`). On the home page only, the tram depot
+  Figma footer yet). The About column reads Creator team, Sources & credits, Corrections; its
+  links point to `/about/#team`, `/about/#sources` and `/about/#corrections`
+  (`src/pages/about/index.astro`). On the home page only, the tram depot
   band (`DepotBand`) sits at the top of the footer.
 - `src/components/tram/` holds the Ding Ding tram pieces. All are decorative (`aria-hidden`)
   except the roll sign, which is real text.
@@ -222,7 +248,12 @@ Not loaded yet:
     `tests/globe-plates.test.mjs` runs the real code through a mirror of that loop, at four
     measured phone to desktop sizes: plates never cover each other at their drawn size (still
     views, drags, picks, settling, the tidy), a still view stays put, hover moves nothing, bad
-    input is survived, the idle sway never jumps, and the loop comes to rest.
+    input is survived, the idle sway never jumps, and the loop comes to rest. Before the first
+    interaction the globe sways for two periods (52 s), fading out over the second, and then
+    rests at home (`swayOffset` in `globe-geo.ts`, tested). A "Pause motion" button on the stage
+    (`.globe__pause`, top left, not shown under reduced motion) stops the sway and holds the
+    travelling lights and ripples through `data-paused` on the stage; it then reads "Play
+    motion", which lets the loops run again (the sway stays off). It is not in the Figma file yet.
 - `src/components/site/LanguageSwitcher.astro` is the EN / 简 / 粵 switch. Its prop is
   `tone?: 'light' | 'inverse'`.
 - `src/lib/site.ts` exports `navLinks`, `footerColumns`, `ISSUES_URL` (GitHub issues, used for
@@ -242,7 +273,7 @@ Not loaded yet:
 | `Kicker` | mono kicker | `as?: 'p' \| 'span' \| 'div'`, `tone?: 'heading' \| 'secondary' \| 'on-inverse'`, `class?` |
 | `RaisedTitle` | Exhibit/Raised title 53:60 | `title` (use `\n` for line breaks), `chinese?`, `chineseLang?` (default `zh-HK`), `wall?: 'cream' \| 'olive'`, `as?: 'h1' \| 'h2' \| 'p'`, `id?`, `class?` |
 | `Ornament` | Ornament/* | `name: 'divider' \| 'border-cloud' \| 'border-scallop' \| 'border-keyfret' \| 'window-flower' \| 'corner'`, `tone?: 'olive' \| 'sage' \| 'cream'`, `size?` (px), `lifted?` (paper shadow), `flip?: 'x' \| 'y' \| 'xy'` (for corners), `class?`. Always decorative. |
-| `Card` | mounted panel (base for Card/*) | `as?: 'div' \| 'article' \| 'li' \| 'section' \| 'aside'`, `padding?: 'none' \| 'sm' \| 'md' \| 'lg'`, `perforated?` (Card/Exhibit holes), `interactive?` (hover lift), `class?`. To make the whole card clickable, put `<a class="card__link">` on the title. |
+| `Card` | mounted panel (base for Card/*) | `as?: 'div' \| 'article' \| 'li' \| 'section' \| 'aside'`, `padding?: 'none' \| 'sm' \| 'md' \| 'lg'`, `perforated?` (Card/Exhibit holes), `interactive?` (hover lift), `class?`. To make the whole card clickable, put `<a class="card__link">` on the title. On the home page, Card/Exhibit and Card/Media are text only, each title linked to the book page or video (`ImagePlaceholder` was removed; the Figma frames still show image placeholders), and Card/Wave has an optional "Source:" line and an optional evidence stamp (Wave 1 has neither). |
 | `LiteYouTube` | Media/Video embed 55:582 | `url?` or `id?`, `title`, `source?` (credit line under the video; stop pages pass `media.video.source`, the channel's name), `short?` (9:16, detected automatically for `/shorts/`), `start?`, `poster?: string \| false`, `posterLabel?`, `showCaption?`, `class?` |
 | `FilmTitleCard` | Print/Film title card 60:1646 | `chineseTitle`, `englishTitle`, `credit?`, `chineseLang?`, `class?` |
 
@@ -259,9 +290,9 @@ import EvidenceStamp from '../components/ui/EvidenceStamp.astro';
   <SectionHeader kicker="Three waves" title="Three waves carried it out"
     intro="Most people who took char siu abroad were Cantonese." />
   <Card as="article" interactive>
-    <h3 class="t-h2"><a class="card__link" href="/stops/hawaii/">1850s–</a></h3>
-    <p class="t-small">Pearl River Delta labourers to Hawaiʻi.</p>
-    <EvidenceStamp type="documented" />
+    <h3 class="t-h2"><a class="card__link" href="/stops/north-america/">1984–1997</a></h3>
+    <p class="t-small">335,646 Hongkongers moved to Canada.</p>
+    <EvidenceStamp type="reported" />
   </Card>
   <Button href="/map/" arrow>Open the map</Button>
 </section>
@@ -343,7 +374,7 @@ in `src/components/lab/contracts.md`; keep it up to date when a prop changes.
 | `lab-data.ts` · `lab-match.ts` · `lab-url.ts` | Enums and option labels · the matcher · URL parse / serialize. Pure TS (also used by the node tests). |
 | `lab-stops.ts` | `getLabStops()`: joins the stops and recipes collections and returns the stops trimmed for the island (`toClientStop`). Server only (it imports `astro:content`). Server code and tests that need the `why` strings or recipe names use `buildLabStops()` from `lab-data.ts`. |
 | `lab-copy.ts` | Every user-facing string (the kitchen's in `KITCHEN`), the Why? facts with evidence level and source, the menu, and the banned-string rules. |
-| `GlassTable.astro`, `UnderGlassMenu.astro`, `MenuSheet.astro`, `table.css` | The wooden-rim glass table, the menus under the glass (real HTML, no prices), and the glass and streak layers (`aria-hidden`, `pointer-events: none`). In the kitchen they step aside (see below). |
+| `GlassTable.astro`, `UnderGlassMenu.astro`, `MenuSheet.astro`, `table.css` | The wooden-rim glass table, the text-only menu sheets under the glass (real HTML, no photos, no prices; the Figma sheets still show photo tiles), and the glass and streak layers (`aria-hidden`, `pointer-events: none`). In the kitchen they step aside (see below). |
 | `DoorScene.tsx` · `SeatScene.tsx` · `ShareTableScene.tsx` · `MenuDialog.tsx` | The door (neon 叉燒 lights once, 是日午餐 board, skip link) · the seat · 搭枱 for shared links · the seat's menu `<dialog>` ("See the menu", below 1440 px; from 1440 px the whole Lunch sheet is readable under the glass). |
 | `KitchenBackdrop.tsx` · `KitchenScene.tsx` · `KitchenPork.tsx` · `KitchenTools.tsx` · `KitchenRail.tsx` · `KitchenPass.tsx` · `kitchen.css` | The back kitchen: the tiled wall, mosaic dado, terrazzo counter and (≥ 1280) the pass hatch · the workbench (sign plate 後廚 BACK KITCHEN, the kitchen's voice line, the 窗花, the station behind the board) · the one piece of pork on the board, inline SVG that follows the answers · the line props (red source, marinade bowl and the static marinating clock, maltose pot), the option tile art and the pass cleaver · the ticket rail the slip clips onto (≥ 1280) · the pass card. All art is `aria-hidden`. |
 | `QuestionStep.tsx` · `OptionCard.tsx` · `StepPills.tsx` · `WhyCard.tsx` · `WaiterLine.tsx` | The prep card (one line as a `<fieldset>`, its footer sticky on wide screens) · radio rows with an art tile · the marinate pills with a dial · the Why? (點解？) card · speech strips (waiter, kitchen; no drawn people). |
@@ -435,9 +466,10 @@ shareTable (a complete link from someone else) ─orderMine─▶ line1 (fresh s
   notice (toast + status region) and the URL cleaned; some valid lines → the first missing line,
   straight into the kitchen (no focus moved); five valid lines and this tab's own game → read-back
   or bill by `view` (a reload during the pass or serve opens the read-back); five valid lines from
-  someone else → 搭枱. "Own" is the history entry's own snapshot when there is one, else the
-  sessionStorage marker `char-siu-atlas:lab:table-13` = `"1"` (no answers are stored, so the
-  intro's "kept only in the link" stays true).
+  someone else → 搭枱. "Own" is the history entry's own snapshot when there is one; without one,
+  the sessionStorage marker `char-siu-atlas:lab:table-13` = `"1"` counts only when the URL carries
+  `view`, so a share link (which never has `view`) opens 搭枱 even in a tab that has already
+  played (no answers are stored, so the intro's "kept only in the link" stays true).
 - **Focus:** each step renders one `[data-lab-focus]` element (legend, waiter line or heading; none
   in the pass); RecipeLab focuses it after every step change. A written legend starts with "Line 1
   written: Pork belly." so no extra live announcement is needed. The status region (`role="status"`)
@@ -599,9 +631,10 @@ The Lunch header under the glass is `color-mix(accent 75 %, inverse)` so its whi
 | `public/art/logo/app-icon.svg` | Logo/B/App icon, 512 |
 | `public/favicon.ico` | 32 px favicon, from the app icon |
 | `public/apple-touch-icon.png` | 180 px home-screen icon, from the app icon on a square ground |
+| `public/og-image.png` | Share image for link previews, 1200×630, under 300 KB (about 89 KB): logo, the hero kicker, the hero title "One fork. Many homes." with its Cantonese line, and the tram street (tram parked). Rendered from the built home page markup, not a Figma export; `Base.astro` sets it as the default `ogImage` |
 | `public/art/roast-shop-window.svg` | Exhibit/Roast-shop window, 1440×640, about 90 KB (food colours are allowed here) |
 | `public/art/ornament/*.svg` | Colour exports: `divider`, `border-{cloud,scallop,keyfret}`, `window-flower-{olive,sage,cream}` (with paper shadow), `corner` |
-| `public/art/lab/*.svg` | Recipe Lab table art from the N section (12 files): `door-window` (cut from the roast-shop window, its old lettering removed), `glass-streaks`, `wood-grain`, `milk-tea-top` and `chopsticks` (serve and the bill), `wire-clip`, `barcode-bill`, `barcode-stub`, `torn-edge`, `icon-photo`, `icon-clip`, `neon-bracket`. The step pill's check and the handwritten tick are drawn inline in `currentColor` (StepPills `Check()`, OptionCard `HandTick()`, OrderSlip `Tick()`), so forced colours can recolour them. No outlined text; food colours only in the food pieces |
+| `public/art/lab/*.svg` | Recipe Lab table art from the N section (11 files): `door-window` (cut from the roast-shop window, its old lettering removed), `glass-streaks`, `wood-grain`, `milk-tea-top` and `chopsticks` (serve and the bill), `wire-clip`, `barcode-bill`, `barcode-stub`, `torn-edge`, `icon-clip`, `neon-bracket`. The step pill's check and the handwritten tick are drawn inline in `currentColor` (StepPills `Check()`, OptionCard `HandTick()`, OrderSlip `Tick()`), so forced colours can recolour them. No outlined text; food colours only in the food pieces |
 | `public/art/lab/kitchen/*.svg` | Recipe Lab back-kitchen art from the N2 section (28 files): `dado-mosaic`, `counter-terrazzo`, `pass-view`, `ticket-clip`, `wall-shelf-{left,right}`, `station-*` and `method-*` (one per method slug), `red-*` (one per red slug), `marinade-bowl`, `maltose-pot` (the saucepan and its brush, the one line-5 prop; the Figma brush component is not exported on its own), `cleaver-side`. The pork, the board, the clock, the dials and the plates are inline SVG in the components (their colours follow the answers). Food colours only in the food pieces |
 | `public/art/gallery/cover-NN-<stop id>-art.svg` | Recipe gallery cookbook covers 00–08, the "Art" frame of each Gallery/Cover (300×400, 4–22 KB; the type is live HTML in `src/components/recipe/gallery/covers/`). Food colours are allowed here |
 | `src/assets/logo/mark-{small,regular}.svg` | `currentColor` versions to inline (`import Mark from '…svg'`) |

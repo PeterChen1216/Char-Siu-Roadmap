@@ -4,7 +4,9 @@
  * "Recipe Lab" (/lab/) right after "Recipes" in both, added in code on 2026-12-02 at Peter's
  * request. Also from 2026-12-02: the top nav drops "Stops" (the map and the name board are the two
  * ways in; the stop pages and the footer link stay) and ends with "About". The Figma nav and footer
- * do not show these changes yet (Peter updates them himself).
+ * do not show these changes yet (Peter updates them himself). Three labels were put into sentence
+ * case and corrected in code on 2026-12-04 ("Immigrant stories", "Creator team", "Corrections");
+ * the Figma instances still show the old wording.
  */
 
 /** Prefix a root-relative path with Astro's base URL (works if `base` is ever set). */
@@ -28,7 +30,7 @@ export const navLinks: NavLink[] = [
   { label: 'Recipes', href: '/recipes/' },
   { label: 'Recipe Lab', href: '/lab/' },
   { label: 'How to make your Char Siu', href: '/recipes/original-char-siu/' },
-  { label: 'Immigrants Story', href: '/#three-waves' },
+  { label: 'Immigrant stories', href: '/#three-waves' },
   { label: 'About', href: '/about/' },
 ];
 
@@ -48,9 +50,9 @@ export const footerColumns: { heading: string; links: NavLink[] }[] = [
   {
     heading: 'About',
     links: [
-      { label: 'Creator Team', href: '/about/#team' },
+      { label: 'Creator team', href: '/about/#team' },
       { label: 'Sources & credits', href: '/about/#sources' },
-      { label: 'Corrections Submission', href: '/about/#corrections' },
+      { label: 'Corrections', href: '/about/#corrections' },
     ],
   },
 ];

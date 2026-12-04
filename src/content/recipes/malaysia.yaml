@@ -10,7 +10,7 @@ ingredients:
     note: >-
       Cut into long strips about 3 cm thick. Huang Kitchen (Petaling Jaya) picks belly for the
       juiciest, fattiest result; Malaysian Chinese Kitchen and Taste of Asian Food use pork
-      shoulder, which also works. The 1959 Guangzhou recipe used leg or shoulder.
+      shoulder, which also works. The 1959 Guangzhou recipe used hind leg and front shoulder.
   - item: Oyster sauce
     amount: 2 Tbsp
     changed: true
@@ -47,7 +47,7 @@ ingredients:
   - item: Chinese cooking wine (Shaoxing)
     amount: 1 Tbsp (15 ml)
     changed: true
-    note: Replaces the 1959 recipe's 40% white spirit or rose wine.
+    note: Replaces the 1959 recipe's 40% white spirit.
   - item: Sesame oil
     amount: 1 tsp
     changed: true
@@ -60,7 +60,8 @@ ingredients:
       against swapping in plain sugar.
   - item: Water
     amount: 25 ml for the maltose, plus a little for the roasting tray
-    changed: false
+    changed: true
+    note: Not in the 1959 recipe.
 steps:
   - text: >-
       Put the maltose and 25 ml water in a small pan over low heat and stir until the maltose
@@ -69,7 +70,7 @@ steps:
   - text: >-
       Rinse and dry the pork, cut it into long strips about 3 cm thick, and stab each strip
       all over with a fork.
-    changed: false
+    changed: true
   - text: >-
       In a bowl, combine the cooled syrup with the oyster sauce, both soy sauces, sugar, garlic
       and shallot, taucheo, hoisin, the mashed bean curd and its liquid, the wine and the sesame
