@@ -8,12 +8,11 @@ localName:
   script: Xá xíu
   language: Vietnamese
   nameLink: A Vietnamese transliteration of the Cantonese name.
-carriers: Hoa (ethnic Chinese) communities — Cantonese, Teochew and Hokkien
+carriers: Hoa (ethnic Chinese) communities
 migrationWave: Southern Chinese settlement in trade hubs such as Hội An and Chợ Lớn
 summary: >-
-  Chinese migrants carried char siu into Vietnam, where the name became xá xíu. It
-  stayed close to the Cantonese dish but found new homes — in egg noodles, buns, and
-  as one of the fillings of bánh mì.
+  Chinese migrants carried char siu into Vietnam, where the name became xá xíu. It found
+  new homes — in hủ tiếu noodles, bánh bao buns, and as one of the fillings of bánh mì.
 timeline:
   - period: Before the 20th century
     heading: Hoa communities settle
@@ -22,40 +21,50 @@ timeline:
       trade hubs like Hội An and Chợ Lớn, in today's Ho Chi Minh City.
     sources: [seasia-banhmi]
   - period: 1950s
-    heading: Into the bánh mì
+    heading: The Saigon sandwich
     body: >-
-      Bánh mì as street food spread in Saigon and other southern cities in the 1950s.
-      Xá xíu became one of its standard fillings, sometimes sold as bánh mì xá xíu.
+      In the 1950s a distinctly Vietnamese style of sandwich developed in Saigon and became
+      a popular street food. Xá xíu is one of its popular fillings today, sold as bánh mì
+      xá xíu.
     sources: [wiki-banhmi]
   - period: Today
     heading: A Cantonese dish at home in Vietnam
     body: >-
-      Vietnamese cooks describe xá xíu as Cantonese rather than Vietnamese, yet a long-time
-      favourite, eaten with egg noodles or in buns. Some home versions are less sweet and
-      skip the red colouring.
-    sources: [vickypham, wanderingchopsticks]
+      VnExpress describes xá xíu as a dish from Guangdong that is common in southern
+      Vietnam, in hủ tiếu, bánh mì and bánh bao. Vietnamese home cooks writing in English
+      call it Chinese/Vietnamese barbecued pork; one makes a version that is less sweet and
+      uses ketchup instead of packaged food colouring.
+    sources: [vnexpress-oven, vickypham, wanderingchopsticks]
 swaps:
   - { from: Rice or noodles, to: Bánh mì baguette, why: one of the sandwich's fillings }
-  - { from: Red colouring, to: None (some home versions), why: preference of some home cooks }
+  - from: Packaged red colouring
+    to: Ketchup (one home version)
+    why: 'still red, "just not unnaturally red" (Wandering Chopsticks)'
 sources:
   - id: seasia-banhmi
-    title: "The story of banh mi — SEAsia (2025)"
+    title: "The Story of Bánh Mì – From France to Vietnam — Putri Cahyanti, Seasia.co (2025)"
     url: https://seasia.co/2025/04/11/the-story-of-banh-mi
     type: article
   - id: wiki-banhmi
     title: Bánh mì — Wikipedia
     url: https://en.wikipedia.org/wiki/B%C3%A1nh_m%C3%AC
     type: encyclopedia
-    note: Use as a lead only.
+    note: General background on bánh mì; used for the 1950s Saigon date and the list of varieties.
+  - id: vnexpress-oven
+    title: "Hướng dẫn làm thịt xá xíu bằng lò nướng — Bùi Thủy, VnExpress (2021)"
+    url: https://vnexpress.net/cach-lam-thit-xa-xiu-bang-lo-nuong-4298427.html
+    type: recipe
   - id: vickypham
     title: "Vietnamese/Chinese BBQ Pork (Thịt Xá Xíu/Char Siu) — Vicky Pham"
     url: https://www.vickypham.com/blog/vietnamese-barbecue-pork-thit-xa-xiu
     type: recipe
   - id: wanderingchopsticks
-    title: "Char siu / xá xíu — Wandering Chopsticks (2008)"
+    title: "Char Siu/Xa Xiu (Chinese/Vietnamese Barbecued Pork) — Wandering Chopsticks (2008)"
     url: https://wanderingchopsticks.blogspot.com/2008/02/char-siu-xa-xiu-chinese-barbecued-pork.html
     type: recipe
 todo:
   - Map pin moved from Hanoi to Chợ Lớn (Hoa community) — confirm with the team
   - When and where did xá xíu first go into bánh mì? (no source found yet)
   - Does the Nam Định fried pork noodle link in our planning doc connect to char siu?
+  - "待查: which Hoa dialect groups (Cantonese, Teochew, Hokkien?) carried the dish; no source yet, kept off the page"
+  - Replace the Wikipedia bánh mì source with the original source it cites

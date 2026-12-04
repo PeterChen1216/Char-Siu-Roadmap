@@ -1,4 +1,4 @@
-# Char Siu Atlas 叉燒
+# Char Siu Atlas 叉燒地圖
 
 How a single Cantonese dish became a family of dishes around the world: an interactive
 roadmap, short videos, and a recipe gallery.
@@ -9,14 +9,15 @@ INFO 358 Final Food Media Project, by Peter Chen, Dongjun Ma, and Oscar Chao.
 
 ## Stack
 
-[Astro 7](https://astro.build) static site + a React island for the interactive map, content in YAML,
-deployed on Vercel. The map is an SVG drawn at build time with d3-geo from Natural Earth coastlines
-(world-atlas); no map tiles, no trackers, and it works as plain links without JavaScript.
+[Astro 7](https://astro.build) static site with two React islands (the globe map and the Recipe Lab),
+content in YAML, deployed on Vercel. The map is a draggable globe drawn with d3-geo from Natural Earth
+coastlines (world-atlas). Its first frame is rendered at build time, so the pins and the stop list work
+as plain links without JavaScript. No map tiles, no trackers.
 
 ## Design
 
 The UI follows the team's [Figma file](https://www.figma.com/design/7nrJBfjlZZ5uHWBWk5pT9T)
-("cream paper + olive": museum-exhibit cards, paper-cut 窗花 ornaments, Hong Kong old-school signs).
+("cream paper + tram green", red kept for char siu: museum-exhibit cards, paper-cut 窗花 ornaments, Hong Kong old-school signs).
 
 - [docs/design-system.md](docs/design-system.md): tokens, type, fonts, components and the rules
   (colours only through `src/styles/tokens.css`, `lang` attributes on every non-English run).
@@ -27,24 +28,31 @@ The UI follows the team's [Figma file](https://www.figma.com/design/7nrJBfjlZZ5u
 | URL | What it is | Built from |
 |---|---|---|
 | `/` | Home: hero, the exhibit wall, Stop 00, three waves, media layer, map hand-off | `src/components/home/`, stops |
-| `/map/` | Interactive map: pins, routes, stop cards and a synced stop list | stops |
+| `/map/` | Interactive map: a draggable globe with pins, routes, stop cards and a synced stop list | stops |
 | `/stops/` | Every stop as a catalogue card | stops |
 | `/stops/<id>/` | One stop: name, story timeline, comparison, kitchen swaps, recipes, sources | one stop YAML |
 | `/names/` | Name board: the local names of char siu | stops (`localName`) |
 | `/recipes/` | Recipe gallery | recipes |
 | `/recipes/<id>/` | One recipe (the nav's "How to make your Char Siu" is `/recipes/original-char-siu/`) | one recipe YAML |
+| `/lab/` | Recipe Lab · Table 13: order char siu at a cha chaan teng; the bill names the stop whose char siu you made | `src/components/lab/`, recipes, stops |
 | `/about/` | Creator team, sources & credits, corrections | stops, recipes |
 | `/404` | Not-found page (Vercel serves `404.html`) | |
 
 ## Run it locally
 
-Needs Node.js 22.12 or newer (`.nvmrc` pins 24).
+Needs Node.js 22.23.4 or newer on the 22 line, or 23.6 and up (`package.json` engines: `^22.23.4 || >=23.6.0`, Astro 7's floor; `npm test` relies on Node stripping TypeScript types by default). `.nvmrc` pins 24.
 
 ```bash
 npm install
 npm run dev      # http://localhost:4321 — also shows each stop's research to-do list
 npm run build    # type-checks the content, then builds into dist/
+npm run check    # type-check only (astro check)
+npm test         # node --test, tests/*.test.mjs
+npm run preview  # serve the built dist/ locally
 ```
+
+One test reads the built `dist/lab/index.html` and is skipped when there is no build, so run
+`npm run build` before `npm test`.
 
 ## Where things live
 
@@ -53,12 +61,18 @@ src/
   content.config.ts        # schema for stops and recipes (what fields exist, which are required)
   content/stops/*.yaml     # one file per roadmap stop  ← most of our work goes here
   content/recipes/*.yaml   # recipe gallery entries, each linked to a stop
-  components/map/          # interactive map (AtlasMap.astro + MapCards.tsx React island)
+  components/map/          # interactive globe (AtlasGlobe.astro + GlobeMap.tsx React island; globe-geo.ts, globe-place.ts)
+  components/lab/          # Recipe Lab (RecipeLab.tsx React island; notes in contracts.md)
+  components/tram/         # Ding Ding tram art: the home street, roll sign and depot band
+  components/recipe/gallery/  # the /recipes/ wall of hanging cookbook covers
   components/ui/           # shared design-system components (Button, Card, Badge, ...)
   components/{home,stop,recipe,site}/  # page sections, nav and footer
+  lib/                     # site.ts: nav and footer links, withBase()
   styles/tokens.css        # design tokens from the Figma variables (the only file with hex colours)
   pages/                   # see the Pages table above
+public/art/                # logo, ornaments, gallery covers and Recipe Lab art (SVG)
 public/media/<stop-id>/    # images we have the right to use
+tests/                     # npm test (node --test): Recipe Lab, globe pin plates, recipe links
 docs/                      # proposal, planning doc and design-system.md
 ```
 

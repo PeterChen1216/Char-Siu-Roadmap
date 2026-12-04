@@ -21,7 +21,7 @@ const SIMPLIFIED_ONLY = /[烧腊广东门见们这说时国过来对发会经还
 export function cjkLang(run: string, language = ''): string {
   if (KANA.test(run) || /japanese/i.test(language)) return 'ja';
   if (SIMPLIFIED_ONLY.test(run)) return 'zh-Hans';
-  if (/mandarin/i.test(language)) return 'zh-TW';
+  if (/mandarin/i.test(language)) return 'zh-Hant';
   return 'zh-HK';
 }
 

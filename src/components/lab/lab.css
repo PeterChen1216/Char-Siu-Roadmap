@@ -1,0 +1,825 @@
+/*
+ * Recipe Lab · Table 13 (/lab/) — layout shell and shared lab atoms. Imported once by
+ * src/pages/lab/index.astro (before table.css, questions.css, slip.css, glaze.css, kitchen.css
+ * and bill.css).
+ *
+ * Contents
+ *   1. Lab custom properties (design spec a.0 and (d); kitchen spec C.2, C.3) on .lab
+ *   2. Stage layout: .lab-play and its regions (backdrop / strip / hero / panel / slip / bill),
+ *      per data-phase
+ *      - table phases, wide ≥ 1024px: a grid of three columns  left | centre | right
+ *                (≥ 1280: 1fr | 480 | 376; 1024–1279: 1fr | 480 | 352, left-column pieces hidden)
+ *      - kitchen phases (kitchen, pass), wide: prep card | workbench | ticket rail (≥ 1280),
+ *                the rail replaced by the sticky strip at 1024–1279; full-bleed stage
+ *                max(640px, 100svh) tall, hero and rail sticky
+ *      - compact < 1024px: one column, DOM order = visual order, sticky slip strip on top
+ *                (kitchen: plus the sticky hero band under it), fixed bottom bar (.lab-bar)
+ *   3. Stacking: pieces sit ON the glass (--lab-z-on) unless they opt to go under it; the
+ *      documented region exceptions
+ *   4. Utilities: .lab-compact-only, .lab-wide-only, .lab-reduced-only, .lab-needs-js, no-JS notice
+ *   5. Motion: .lab-enter (step crossfade), reduced-motion overrides
+ *   6. .lab-btn (copy of Button.astro) and .lab-stamp (copy of EvidenceStamp.astro) for React
+ *   7. Role classes .hand / .neon-zh, the broken-link toast, forced colours
+ *
+ * Colours come from tokens only. Never put translate / rotate / scale properties in a rule
+ * that also sets transform (Lightning CSS drops them in the build). Never put container-type,
+ * transform, filter, opacity < 1 or contain: paint on .lab-play, a region or .lab-scene (it
+ * would capture the fixed .lab-bar or break the stacking contract, contracts.md §4).
+ */
+
+/* ---------- 1. Custom properties ---------- */
+.lab {
+  /* colour roles (design spec a.0) */
+  --lab-rim: var(--color-bg-inverse);
+  --lab-tabletop: var(--color-bg-inset);
+  --lab-glass-tint: color-mix(in srgb, var(--color-bg-white) 8%, transparent);
+  --lab-glass-hi: color-mix(in srgb, var(--color-bg-white) 40%, transparent);
+  --lab-glass-edge: color-mix(in srgb, var(--color-bg-decor) 60%, transparent);
+  --lab-paper: var(--color-bg-surface);
+  --lab-receipt: var(--color-bg-white);
+  --lab-ink: var(--color-border-ink);
+  --lab-board: var(--color-text-primary);
+  --lab-pen: var(--color-text-link);
+  --lab-pencil: var(--color-text-secondary);
+  --lab-radius-table: 24px;
+  --lab-radius-board: 14px;
+  --lab-shadow-pressed: 0 1px 1px rgb(var(--shadow-ink) / 0.16);
+
+  /* motion (design spec (d); kitchen spec H.1; the JS twins are LAB_MOTION in lab-state.ts) */
+  --lab-dur-neon: 600ms;
+  --lab-dur-write: 350ms;
+  --lab-dur-brush: 250ms;
+  --lab-dur-press: 400ms;
+  --lab-dur-drop: 350ms;
+  --lab-dur-clip: 350ms; /* the rail slip clipping in (seat → kitchen) */
+  --lab-drop: 24px;
+  --lab-shake: 2px;
+
+  /* layout: the table */
+  --lab-rim-w: 24px; /* rim width; also the stage's side padding on wide screens */
+  --lab-stage-max: 1440px; /* the Figma Glass-table frame */
+  /* the frame's side margin on screens wider than 1440 (0 up to 1440): GlassTable and the form
+     stay full width and inset the frame by this (100% = the width of the box where it is used) */
+  --lab-frame-side: max(0px, calc((100% - var(--lab-stage-max)) / 2));
+  --lab-stage-min-h: 900px; /* wide screens; grows with content */
+  --lab-stage-pad-block: 48px;
+  --lab-col-centre: 480px; /* waiter lines, read-back, action card */
+  --lab-col-right: 376px; /* slip, clipboard, marks panel */
+  --lab-gutter: 16px; /* compact side gutter */
+  --lab-compact-max: 560px; /* compact column cap (tablets) */
+  --lab-strip-h: 64px; /* sticky slip strip (compact, and 1024–1279 in the kitchen) */
+  --lab-bar-h: 72px; /* compact fixed bottom bar */
+  --lab-gap: var(--space-24);
+
+  /* layout: the back kitchen (kitchen spec C.2; these are the ≥ 1440 values, the narrower
+     breakpoints are below). Column widths are fixed px, so the backdrop room can place the
+     pass hatch with the same numbers as the grid. */
+  --k-pad: 24px; /* stage padding */
+  --k-gap: 24px; /* column gap */
+  --k-panel-w: 448px; /* prep card */
+  --k-rail-w: 344px; /* ticket rail (≥ 1280 only) */
+  --k-hero-top: 0px; /* sticky top of the hero and the prep card row */
+  --k-stage-min-h: 640px;
+  --k-stage-h: max(var(--k-stage-min-h), 100svh);
+  /* the bench line, from the stage top, and from it to the bottom of the hero's content box */
+  --k-bench-y: calc(var(--k-pad) + 0.69 * (var(--k-stage-h) - 2 * var(--k-pad)));
+  --k-below: calc(0.31 * (var(--k-stage-h) - 2 * var(--k-pad)));
+  /* side padding: the 1440 frame centred on wider screens (100% = the stage's width where used) */
+  --k-inline-pad: max(var(--k-pad), calc((100% - var(--lab-stage-max)) / 2 + var(--k-pad)));
+  /* compact hero band (C.3), and how much of it is stuck over the page (0 when not sticky) */
+  --k-hero-h: clamp(128px, 20svh, 200px);
+  --k-hero-h-sticky: 0px;
+  /* the kitchen wall: cream tiles 48 px with sage grout (D.2); the compact band paints it too */
+  --k-wall:
+    linear-gradient(var(--color-border-subtle) 0 2px, transparent 2px) 0 0 / 48px 48px,
+    linear-gradient(90deg, var(--color-border-subtle) 0 2px, transparent 2px) 0 0 / 48px 48px,
+    var(--color-bg-surface);
+
+  /* stacking inside .lab-table (GlassTable creates the context with isolation: isolate) */
+  --lab-z-tabletop: 0; /* also the kitchen backdrop */
+  --lab-z-under: 1; /* menus under the glass */
+  --lab-z-pressed: 2; /* the slip after 啱晒: under the glass, over the menus */
+  --lab-z-glass: 3;
+  --lab-z-on: 4; /* everything on the glass (default for pieces) */
+  --lab-z-lift: 5; /* lifted clipboard, open popovers */
+  --lab-z-toast: 10;
+  --lab-z-chrome: 20; /* compact bottom bar's piece */
+  --lab-z-strip: 21; /* sticky slip strip */
+  --lab-z-hero: 21; /* compact sticky hero band (it never overlaps the strip) */
+
+  position: relative;
+}
+
+@media (min-width: 1280px) and (max-width: 1439.98px) {
+  .lab {
+    --k-panel-w: 400px;
+    --k-rail-w: 320px;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .lab {
+    --lab-col-right: 352px;
+    --k-pad: 16px;
+    --k-gap: 16px;
+    --k-panel-w: 368px;
+    --k-rail-w: 0px; /* no rail: the strip records the answers (decision 0.17) */
+    --k-hero-top: var(--lab-strip-h);
+  }
+}
+@media (max-width: 1023.98px) {
+  .lab {
+    --k-hero-h-sticky: var(--k-hero-h);
+  }
+}
+/* Landscape phones and 200 % zoom on a laptop: the band scrolls with the page (B.2.7). */
+@media (max-width: 1023.98px) and (max-height: 599.98px) {
+  .lab {
+    --k-hero-h-sticky: 0px;
+  }
+}
+
+/* ---------- 2. Stage layout ---------- */
+
+/* The Lab is full bleed: its door and table run straight into the footer, with no cream band. */
+.site-main:has(> .lab) {
+  padding-bottom: 0;
+}
+
+/* The island's <form>. Positioned but with no z-index, so it never makes a stacking
+   context: its pieces stack against GlassTable's glass layer. */
+.lab-play {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lab-gap);
+  width: 100%;
+  max-width: calc(var(--lab-compact-max) + 2 * var(--lab-gutter));
+  margin-inline: auto;
+  padding: var(--space-24) var(--lab-gutter) var(--space-48);
+}
+
+.lab-region {
+  min-width: 0;
+}
+.lab-scene {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lab-gap);
+  min-width: 0;
+}
+
+/* The door band is full-bleed at every size. */
+.lab-play[data-phase='door'] {
+  max-width: none;
+  padding: 0;
+}
+
+/* The back kitchen fills the width and at least the viewport at every size (C.1). */
+.lab-play:is([data-phase='kitchen'], [data-phase='pass']) {
+  max-width: none;
+  min-height: var(--k-stage-h);
+}
+/* The kitchen wall, counter and pass hatch: the whole stage (the form's padding box), behind
+   everything, never hit. A documented stacking exception (contracts.md §4): it holds only art. */
+.lab-play .lab-region--backdrop {
+  position: absolute;
+  inset: 0;
+  grid-area: auto;
+  z-index: var(--lab-z-tabletop);
+  pointer-events: none;
+}
+/* The backdrop and the hero have a definite height; their scene passes it on (C.2). */
+.lab-region--backdrop > .lab-scene,
+.lab-region--hero > .lab-scene {
+  height: 100%;
+}
+
+/* Compact: sticky strip (and hero band), fixed bottom bar, hidden duplicates. */
+@media (max-width: 1023.98px) {
+  .lab-region--strip {
+    position: sticky;
+    top: 0;
+    z-index: var(--lab-z-strip);
+    margin-top: calc(-1 * var(--space-24));
+    margin-inline: calc(-1 * var(--lab-gutter));
+  }
+  /* The strip replaces the rail slip in the kitchen; the pressed slip and the friend's
+     "your seat" slip are decoration only. */
+  .lab-play:is([data-phase='kitchen'], [data-phase='pass']) .lab-region--slip,
+  .lab-play[data-phase='shareTable'] .lab-region--slip,
+  .lab-play[data-phase='bill'] .lab-region--slip,
+  .lab-play .lab-piece--pressed {
+    display: none;
+  }
+  /* Every step after the door is at least a viewport tall: the footer stays below the fold
+     when the island hydrates (CLS) and the page can always scroll .lab to
+     the top (kitchen spec 0.7). */
+  .lab-play:not([data-phase='door']) {
+    min-height: var(--k-stage-h);
+  }
+  /* One form box in every phase after the door: the kitchen is full width, so the table phases
+     are too, and cap and centre their regions (and the toast) instead. Otherwise the timer-driven
+     pass → read-back moved the whole form at 593–1023 px, an unexpected layout shift (CLS). */
+  .lab-play:not([data-phase='door']) {
+    max-width: none;
+  }
+  .lab-play:not([data-phase='door'], [data-phase='kitchen'], [data-phase='pass']) > :is(.lab-region, .lab-toast) {
+    width: 100%;
+    max-width: var(--lab-compact-max);
+    margin-inline: auto;
+  }
+
+  /* The kitchen (C.3): one column, 8 px gaps; the prep card capped and centred; the strip and
+     the hero band full-bleed. */
+  .lab-play:is([data-phase='kitchen'], [data-phase='pass']) {
+    gap: var(--space-8);
+  }
+  .lab-play:is([data-phase='kitchen'], [data-phase='pass']) .lab-region--panel {
+    width: 100%;
+    max-width: var(--lab-compact-max);
+    margin-inline: auto;
+  }
+  .lab-play:is([data-phase='kitchen'], [data-phase='pass']) .lab-region--panel .lab-scene {
+    gap: var(--space-8);
+  }
+  /* The hero band: flush under the strip (the strip's −24 px cancels the stage's top padding,
+     the band's −8 px cancels the gap), painted with the wall so the page can scroll under it. */
+  .lab-play:is([data-phase='kitchen'], [data-phase='pass']) .lab-region--hero {
+    height: var(--k-hero-h);
+    margin-inline: calc(-1 * var(--lab-gutter));
+    margin-top: calc(-1 * var(--space-8));
+    overflow: clip;
+    background: var(--k-wall);
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+  /* The pass has no strip and no bar: the band starts at the top of the stage and scrolls. */
+  .lab-play[data-phase='pass'] {
+    --k-hero-h-sticky: 0px;
+  }
+  .lab-play[data-phase='pass'] .lab-region--hero {
+    margin-top: calc(-1 * var(--space-24));
+  }
+
+  /* Room for the fixed bottom bar. */
+  .lab-play:is([data-phase='kitchen'], [data-phase='readback']) {
+    padding-bottom: calc(var(--lab-bar-h) + var(--space-24) + env(safe-area-inset-bottom, 0px));
+  }
+  /* The piece that holds the fixed bar paints above later pieces scrolling under it (only that
+     piece: the kitchen caption after the prep card must scroll under the bar, not over it). */
+  .lab-play:is([data-phase='kitchen'], [data-phase='readback']) .lab-region--panel .lab-scene > :is(.lab-bar, :has(.lab-bar)) {
+    z-index: var(--lab-z-chrome);
+  }
+  .lab-bar {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: var(--lab-z-chrome);
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+    min-height: var(--lab-bar-h);
+    margin: 0;
+    padding: var(--space-12) var(--lab-gutter) calc(var(--space-12) + env(safe-area-inset-bottom, 0px));
+    background: var(--color-bg-surface);
+    border-top: 1px solid var(--color-border-subtle);
+    box-shadow: var(--shadow-popover);
+  }
+  .lab-bar > * {
+    flex: 1 1 0;
+    min-height: 48px;
+  }
+
+  /* Scroll room: whatever takes focus scrolls clear of the sticky strip
+     and hero band above and the fixed bar below; the footer makes room for the bar. */
+  .lab-play[data-phase='kitchen'] :is(a[href], button, input, summary, [tabindex]):not(.lab-strip *) {
+    scroll-margin-top: calc(var(--lab-strip-h) + var(--k-hero-h-sticky) + var(--space-16));
+    scroll-margin-bottom: calc(var(--lab-bar-h) + env(safe-area-inset-bottom, 0px) + var(--space-16));
+  }
+  .lab-play[data-phase='readback'] :is(a[href], button, input, summary, [tabindex]) {
+    scroll-margin-top: var(--space-16);
+    scroll-margin-bottom: calc(var(--lab-bar-h) + env(safe-area-inset-bottom, 0px) + var(--space-16));
+  }
+  /* (Outside .lab the --lab-* properties are not defined: 104 = bar 72 + 2 × 16, 88 = bar 72 + 16.) */
+  html:has(.lab-play:is([data-phase='kitchen'], [data-phase='readback'])) {
+    scroll-padding-bottom: 104px;
+  }
+  body:has(.lab-play:is([data-phase='kitchen'], [data-phase='readback'])) .site-footer {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  }
+}
+/* Very short screens (400 % zoom: 320 × 256; landscape phones: 568 × 320; all below the 720 × 450
+   that B.2 names): the page's scroll padding and each control's scroll margins would reserve the
+   room twice, and a control plus that room is taller than the screen, so Shift+Tab would line its
+   bottom up with the padding's edge, under the sticky strip (WCAG 2.4.11). Here
+   only the controls' own margins keep them clear; the footer's links take the bar's room
+   themselves. */
+@media (max-width: 1023.98px) and (max-height: 449.98px) {
+  html:has(.lab-play:is([data-phase='kitchen'], [data-phase='readback'])) {
+    scroll-padding: 0;
+  }
+  /* 6 px instead of 16 beside the strip and the bar, so the tallest control (the glaze slider,
+     106 px at 320 × 256) fits between them with its focus ring (106 + 70 + 78 ≤ 256). */
+  .lab-play[data-phase='kitchen'] :is(a[href], button, input, summary, [tabindex]):not(.lab-strip *) {
+    scroll-margin-top: calc(var(--lab-strip-h) + var(--k-hero-h-sticky) + 6px);
+    scroll-margin-bottom: calc(var(--lab-bar-h) + env(safe-area-inset-bottom, 0px) + 6px);
+  }
+  body:has(.lab-play:is([data-phase='kitchen'], [data-phase='readback'])) .site-footer :is(a[href], button) {
+    scroll-margin-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  }
+}
+/* The band sticks under the strip only where there is height for it (B.2.7), never in the pass. */
+@media (max-width: 1023.98px) and (min-height: 600px) {
+  .lab-play[data-phase='kitchen'] .lab-region--hero {
+    position: sticky;
+    top: var(--lab-strip-h);
+    z-index: var(--lab-z-hero);
+  }
+}
+
+/* Wide: three columns on the 1440 table frame. */
+@media (min-width: 1024px) {
+  .lab-play {
+    display: grid;
+    grid-template-columns:
+      [left-start] minmax(0, 1fr)
+      [left-end centre-start] var(--lab-col-centre)
+      [centre-end right-start] var(--lab-col-right)
+      [right-end];
+    align-items: start;
+    column-gap: 0;
+    row-gap: var(--lab-gap);
+    /* full width, the 1440 frame centred by padding: the form keeps one box in every phase
+       (the kitchen is full-bleed), so the timer-driven pass → read-back moves nothing (CLS) */
+    max-width: none;
+    min-height: var(--lab-stage-min-h);
+    padding: var(--lab-stage-pad-block) calc(var(--lab-frame-side) + var(--lab-rim-w));
+  }
+  .lab-region {
+    grid-row: 1;
+  }
+  .lab-region--strip {
+    display: none;
+  }
+  .lab-region--panel {
+    grid-column: centre;
+  }
+  .lab-region--slip,
+  .lab-region--bill {
+    grid-column: right;
+    padding-inline-start: var(--space-32);
+  }
+  .lab-play[data-phase='door'] .lab-region--panel {
+    grid-column: left-start / right-end;
+  }
+  .lab-play[data-phase='door'] {
+    min-height: 0;
+    max-width: none;
+  }
+  /* Share table, serve and bill: the slip lies on the left (under the glass at serve / bill). */
+  .lab-play[data-phase='shareTable'] .lab-region--slip,
+  .lab-play[data-phase='serve'] .lab-region--slip,
+  .lab-play[data-phase='bill'] .lab-region--slip {
+    grid-column: left;
+    padding-inline: var(--space-48) var(--space-32);
+  }
+  /* Serve and bill: the left column starts at y 208, below the Lunch sheet's header band, so
+     no menu line is cut in half (Figma 64:2343 / 64:2288). */
+  .lab-play:is([data-phase='serve'], [data-phase='bill']) .lab-region--slip {
+    padding-block-start: 160px;
+  }
+  .lab-play[data-phase='serve'] .lab-region--panel {
+    grid-column: centre-start / right-end;
+  }
+  .lab-play[data-phase='bill'] .lab-region--bill,
+  .lab-play[data-phase='shareTable'] .lab-region--bill {
+    padding-inline-start: 0;
+  }
+
+  /* The back kitchen (C.2): prep card | workbench | ticket rail, full-bleed, no stage padding
+     above or below (the regions pad themselves); the hero and the rail stay on screen while a
+     long prep card scrolls with the page. */
+  .lab-play:is([data-phase='kitchen'], [data-phase='pass']) {
+    grid-template-columns:
+      [panel-start] var(--k-panel-w)
+      [panel-end hero-start] minmax(0, 1fr)
+      [hero-end rail-start] var(--k-rail-w)
+      [rail-end];
+    grid-template-rows: auto;
+    column-gap: var(--k-gap);
+    row-gap: 0;
+    padding: 0 var(--k-inline-pad);
+  }
+  .lab-play:is([data-phase='kitchen'], [data-phase='pass']) .lab-region--panel {
+    grid-column: panel;
+    grid-row: 1;
+    padding-block: var(--k-pad);
+  }
+  .lab-play:is([data-phase='kitchen'], [data-phase='pass']) .lab-region--hero {
+    grid-column: hero;
+    grid-row: 1;
+    position: sticky;
+    top: var(--k-hero-top);
+    height: calc(var(--k-stage-h) - var(--k-hero-top));
+    padding-block: var(--k-pad);
+  }
+  /* The rail scrolls its own slip when the slip is taller than the stage (200 % text, H.4):
+     every row stays reachable while the stage is stuck, and the slip never hangs over the site
+     footer. The 24 px of padding (cancelled by the margin) keep the slip's shadow and the
+     clip-in's −2° corners inside the scroll box, so nothing is clipped at normal sizes. */
+  .lab-play:is([data-phase='kitchen'], [data-phase='pass']) .lab-region--slip {
+    grid-column: rail;
+    grid-row: 1;
+    position: sticky;
+    top: 0;
+    height: var(--k-stage-h);
+    margin-inline: calc(-1 * var(--space-24));
+    padding: var(--k-pad) var(--space-24);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  /* The pass has no focusables (B.2.6): its rail is aria-hidden and the slip leaves, so the
+     region keeps its scroll offset but never becomes a keyboard-focusable scroller there. In the
+     kitchen RecipeLab names it (role group, "Order slip"): Chrome makes an overflowing scroller
+     with nothing focusable in it (line 1 at 200 % text) a tab stop, which needs a name. */
+  .lab-play[data-phase='pass'] .lab-region--slip {
+    overflow-y: hidden;
+  }
+  /* Focusables in the prep card scroll clear of its sticky footer (and of the strip at 1024–1279).
+     The sticky strip's own cells are always on screen and take no scroll room. */
+  .lab-play[data-phase='kitchen'] :is(a[href], button, input, summary, [tabindex]):not(.lab-strip *) {
+    scroll-margin-top: calc(var(--k-hero-top) + var(--space-16));
+    scroll-margin-bottom: calc(var(--lab-bar-h) + var(--space-16));
+  }
+}
+
+/* 1024–1279: the right column narrows and the left column is only a peek of the menu; in the
+   kitchen the ticket rail gives way to the sticky strip across the prep card and the bench. */
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .lab-play[data-phase='shareTable'] .lab-region--slip,
+  .lab-play[data-phase='serve'] .lab-region--slip,
+  .lab-play[data-phase='bill'] .lab-region--slip {
+    display: none;
+  }
+  .lab-play:is([data-phase='kitchen'], [data-phase='pass']) {
+    grid-template-columns:
+      [panel-start] var(--k-panel-w)
+      [panel-end hero-start] minmax(0, 1fr)
+      [hero-end];
+    grid-template-rows:
+      [strip-start] var(--lab-strip-h)
+      [strip-end main-start] auto
+      [main-end];
+  }
+  .lab-play:is([data-phase='kitchen'], [data-phase='pass']) .lab-region--strip {
+    display: block;
+    grid-column: panel-start / hero-end;
+    grid-row: strip;
+    position: sticky;
+    top: 0;
+    z-index: var(--lab-z-strip);
+  }
+  .lab-play:is([data-phase='kitchen'], [data-phase='pass']) .lab-region--panel,
+  .lab-play:is([data-phase='kitchen'], [data-phase='pass']) .lab-region--hero {
+    grid-row: main;
+  }
+  .lab-play:is([data-phase='kitchen'], [data-phase='pass']) .lab-region--slip {
+    display: none;
+  }
+}
+
+/* ---------- 3. Stacking ---------- */
+/* Every piece of a scene sits on the glass. A piece that lies UNDER the glass sets
+   z-index: var(--lab-z-pressed) itself (RecipeLab wraps the pressed slip in .lab-piece--pressed).
+   Regions that make their own stacking context, on purpose (contracts.md §4): the sticky strip
+   (--lab-z-strip), the compact sticky hero band (--lab-z-hero), the wide sticky hero and rail
+   (sticky, z-index auto) and the kitchen backdrop (--lab-z-tabletop). None of them holds a
+   .lab-bar; their pieces stack inside them. */
+:where(.lab-scene) > * {
+  position: relative;
+  z-index: var(--lab-z-on);
+}
+.lab-piece--pressed {
+  z-index: var(--lab-z-pressed);
+}
+
+/* While a link with answers is read, the door would flash: hide it (the page's inline
+   script adds .lab-boot; RecipeLab removes it; it shows anyway after 2.5 s). */
+.lab-boot .lab[data-phase='door'] .lab-play {
+  visibility: hidden;
+  animation: lab-boot-reveal 0s 2.5s forwards;
+}
+@keyframes lab-boot-reveal {
+  to {
+    visibility: visible;
+  }
+}
+
+/* ---------- 4. Utilities ---------- */
+@media (min-width: 1024px) {
+  .lab-compact-only {
+    display: none !important;
+  }
+}
+@media (max-width: 1023.98px) {
+  .lab-wide-only {
+    display: none !important;
+  }
+}
+.lab-reduced-only {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lab-reduced-only {
+    display: revert;
+  }
+}
+
+/* No JavaScript: the game cannot take an order; show the notice and hide JS-only controls. */
+.lab-nojs {
+  display: none;
+}
+html:not(.js) .lab-nojs {
+  display: block;
+}
+html:not(.js) .lab-needs-js {
+  display: none !important;
+}
+.lab-nojs__inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  margin-block: var(--space-24);
+  padding: var(--space-16) var(--space-24);
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-sm);
+}
+.lab-nojs__inner p {
+  margin: 0;
+}
+.lab-nojs__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-24);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---------- 5. Motion ---------- */
+/* Step change: every piece of the new scene fades in (crossfade 200 ms). Opacity only and
+   fill "backwards", so nothing keeps a stacking context or traps the fixed bottom bar.
+   Kitchen scenes are keyed by place (RecipeLab), so line → line and line → pass do not replay it. */
+@keyframes lab-enter {
+  from {
+    opacity: 0;
+  }
+}
+.lab-enter > * {
+  animation: lab-enter var(--dur-base) var(--ease-out) backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  /* global.css cuts every animation to 0.01ms; the doc keeps a 150 ms fade here. */
+  .lab .lab-enter > * {
+    animation-duration: var(--dur-crossfade) !important;
+  }
+}
+
+/* ---------- 6. Buttons and stamps for React (copies of Button.astro / EvidenceStamp.astro) ---------- */
+.lab-btn {
+  --lab-btn-pad-y: var(--space-12);
+  --lab-btn-pad-x: 20px;
+  --lab-btn-border: 1.5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  min-height: 44px;
+  margin: 0;
+  /* Figma strokes sit inside the box, so padding gives way to the border */
+  padding: calc(var(--lab-btn-pad-y) - var(--lab-btn-border)) calc(var(--lab-btn-pad-x) - var(--lab-btn-border));
+  border: var(--lab-btn-border) solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text-link);
+  font-family: var(--font-sans);
+  font-size: var(--t-ui-size);
+  line-height: var(--t-ui-line);
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+.lab-btn--sm {
+  --lab-btn-pad-y: var(--space-8);
+  --lab-btn-pad-x: 14px;
+  min-height: 36px;
+}
+.lab-btn--lg {
+  --lab-btn-pad-y: var(--space-16);
+  --lab-btn-pad-x: var(--space-24);
+  min-height: 56px;
+}
+.lab-btn--block {
+  width: 100%;
+}
+.lab-btn--primary {
+  background: var(--color-bg-accent);
+  border-color: var(--color-bg-accent);
+  color: var(--color-text-on-accent);
+}
+.lab-btn--secondary {
+  background: var(--color-bg-surface);
+  border-color: var(--color-border-strong);
+  color: var(--color-text-link);
+}
+.lab-btn--text {
+  --lab-btn-pad-x: 0px;
+  --lab-btn-border: 0px;
+  background: none;
+  color: var(--color-text-link);
+}
+/* A real text underline, so a label that wraps is underlined on every line. */
+.lab-btn--text .lab-btn__label {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+/* Hover only where there is a hover: a tapped button on a touch screen must not keep the
+   hover look (it would read as held). */
+@media (hover: hover) {
+  .lab-btn--primary:hover {
+    background: var(--color-bg-inverse);
+    border-color: var(--color-bg-inverse);
+  }
+  .lab-btn--secondary:hover {
+    background: var(--color-bg-selected);
+    border-color: var(--color-border-inverse);
+  }
+  .lab-btn--text:hover .lab-btn__label {
+    text-decoration-thickness: 2px;
+  }
+  .lab-btn:hover .lab-btn__arrow {
+    transform: translateX(3px);
+  }
+}
+.lab-btn__yue {
+  font-size: var(--t-caption-size);
+  line-height: 1;
+  font-weight: 500;
+}
+.lab-btn__arrow {
+  display: inline-block;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.lab-btn[disabled],
+.lab-btn[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+/* On night / olive grounds (the door band, accent header bands). */
+.on-inverse .lab-btn--secondary,
+.lab-btn--on-inverse.lab-btn--secondary {
+  background: transparent;
+  border-color: var(--color-text-on-inverse);
+  color: var(--color-text-on-inverse);
+}
+.on-inverse .lab-btn--text,
+.lab-btn--on-inverse.lab-btn--text {
+  color: var(--color-text-on-inverse);
+}
+.lab-btn--on-inverse {
+  --focus-ring: var(--color-text-on-inverse);
+}
+@media (max-width: 1023.98px) {
+  .lab .lab-btn {
+    min-height: 48px;
+    white-space: normal;
+  }
+}
+
+.lab-stamp {
+  width: fit-content;
+  --ff-en: var(--font-mono);
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border: 1.5px solid;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: var(--t-mono-label-size);
+  line-height: var(--t-mono-label-line);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.lab-stamp__inner {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: calc(var(--space-4) - 1px) calc(var(--space-8) - 1px);
+  border: 1px solid transparent;
+  border-radius: 2px;
+}
+.lab-stamp__dot {
+  flex-shrink: 0;
+}
+.lab-stamp--documented {
+  background: var(--color-bg-inverse);
+  border-color: var(--color-border-inverse);
+  color: var(--color-text-on-inverse);
+}
+.lab-stamp--documented .lab-stamp__inner {
+  border-color: color-mix(in srgb, var(--color-text-on-inverse) 60%, transparent);
+}
+.lab-stamp--reported {
+  border-color: var(--color-border-strong);
+  color: var(--color-text-heading);
+}
+.lab-stamp--reported .lab-stamp__inner {
+  border-color: var(--color-border-strong);
+}
+.lab-stamp--story {
+  border-style: dashed;
+  border-color: var(--color-border-ink);
+  color: var(--color-text-primary);
+}
+.lab-stamp--story .lab-stamp__inner {
+  padding-inline: var(--space-8);
+  border: 0;
+  padding-block: var(--space-4);
+}
+
+/* ---------- 7. Role classes, toast, forced colours ---------- */
+/* Handwriting and neon go through the role variables, because tokens.css re-applies
+   font-family: var(--ff-yue) to every [lang] element (design spec rule 0.7). */
+.lab .hand {
+  --ff-en: var(--font-marker-zh);
+  --ff-yue: var(--font-marker-zh);
+  font-family: var(--font-marker-zh);
+  font-weight: 700;
+}
+.lab .neon-zh {
+  --ff-yue: var(--font-neon-zh);
+  font-family: var(--font-neon-zh);
+  font-weight: 300;
+}
+
+/* Broken-link notice (design spec a.10), once. Its text also goes to the status region. */
+.lab-toast {
+  position: absolute;
+  top: var(--space-8);
+  left: 50%;
+  z-index: var(--lab-z-toast);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-16);
+  width: min(440px, calc(100% - 2 * var(--lab-gutter)));
+  padding: var(--space-12) var(--space-16);
+  background: var(--lab-paper);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-popover);
+  transform: translateX(-50%);
+}
+.lab-toast p {
+  margin: 0;
+}
+.lab-toast__yue {
+  display: block;
+  color: var(--color-text-secondary);
+}
+@media (max-width: 1023.98px) {
+  .lab-toast {
+    position: relative;
+    top: 0;
+    left: 0;
+    width: auto;
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .lab-btn {
+    border-color: ButtonText;
+  }
+  .lab-stamp,
+  .lab-toast {
+    border-color: CanvasText;
+  }
+  .lab-bar {
+    border-top-color: CanvasText;
+  }
+  /* The kitchen wall is decoration: forced colours drop it (D.2). */
+  .lab-region--backdrop {
+    display: none;
+  }
+}

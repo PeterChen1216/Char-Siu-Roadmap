@@ -1,8 +1,8 @@
 ---
 /**
- * Graphic/Names ticker (Figma 55:1120), static wrapped version: the local names
- * for char siu along the route. Every "·" is grouped with the name after it,
- * so a separator never ends a line and each new line opens with one.
+ * Graphic/Names ticker (Figma 55:1120), static wrapped version: local names
+ * along the route. Every "·" is grouped with the name after it, so a
+ * separator never ends a line and each new line opens with one.
  * Each name carries its language so the right script face applies.
  */
 interface Name {
@@ -14,15 +14,13 @@ const names: Name[] = [
   { text: 'char siu' },
   { text: 'チャーシュー', lang: 'ja' },
   { text: 'xá xíu', lang: 'vi' },
-  { text: 'หมูแดง', lang: 'th' },
   { text: 'manapua', lang: 'haw' },
-  { text: 'siopao asado', lang: 'tl' },
+  { text: 'siopao asado', lang: 'fil' },
   { text: 'char siew' },
-  { text: 'babi pangang' },
 ];
 ---
 
-<ul class="ticker" aria-label="Names for char siu along the route">
+<ul class="ticker" aria-label="Local names along the route">
   {
     names.map((name, i) => (
       <li class="ticker__item">

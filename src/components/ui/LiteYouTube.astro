@@ -196,6 +196,13 @@ const embedSrc = id ? `https://www.youtube-nocookie.com/embed/${id}?${embedParam
     z-index: 2;
     color: var(--color-text-on-inverse);
   }
+  /* over a thumbnail: a solid night chip, so the label reads whatever the picture is */
+  .lyt__poster .lyt__label {
+    width: fit-content;
+    padding: 2px 8px;
+    border-radius: var(--radius-sm);
+    background: var(--color-bg-night);
+  }
   .lyt__frame--missing {
     display: grid;
     place-items: center;

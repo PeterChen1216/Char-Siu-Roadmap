@@ -8,7 +8,7 @@ import SectionHeader from '../../components/ui/SectionHeader.astro';
 import Button from '../../components/ui/Button.astro';
 import Ornament from '../../components/ui/Ornament.astro';
 import StopCard from '../../components/stop/StopCard.astro';
-import { getOrderedStops, catalogueNo } from '../../components/stop/stops';
+import { getOrderedStops, catalogueNo, numberWord } from '../../components/stop/stops';
 import { withBase } from '../../lib/site';
 
 const stops = await getOrderedStops();
@@ -21,9 +21,9 @@ const places = stops.length - 1;
 >
   <SectionHeader
     as="h1"
-    kicker={`The stops · ${stops.length} places`}
+    kicker={`The stops · ${stops.length} stops`}
     title="Follow char siu, stop by stop"
-    intro={`Stop 00 is the Cantonese original. The ${places} stops after it each follow the dish to one place: who carried it there, what it is called and what changed in the kitchen.`}
+    intro={`Stop 00 is the Cantonese original. The ${numberWord(places)} stops after it each follow the dish to one place: who carried it there, what it is called and what changed in the kitchen.`}
   >
     <Fragment slot="actions">
       <Button href={withBase('/map/')} arrow>Open the map</Button>

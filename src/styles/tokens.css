@@ -5,12 +5,23 @@
  * styles and the local effect styles. Names follow each variable's WEB code
  * syntax, so `color/bg/page` in Figma is `--color-bg-page` here.
  *
+ * Palette (2026-12-02): "tram green + char siu red". The greens and sages moved
+ * from olive to Hong Kong street green (trams, green minibuses, post boxes);
+ * the cream ground stays. Red is kept for char siu itself: the food art and
+ * one accent, --color-accent-lacquer. The primitive names (olive-*, sage-*)
+ * are kept so Figma and code stay in step; only their values changed. These
+ * values were set in code first and the Figma variables follow.
+ *
  * Rules (see docs/design-system.md):
  * - Components use the semantic --color-* tokens, never raw hex.
  * - Body text = --color-text-primary; headings = --color-text-heading;
  *   --color-text-accent-large (olive 500) only for text 24px+ or 19px bold+.
  * - Sage (--color-bg-decor) is decoration only, never behind text.
  * - --color-food-* only inside food illustrations, --color-neon-* only for neon.
+ *   The one red outside the food art is --color-accent-lacquer (map routes, the
+ *   current nav link's underline), never for body text.
+ * - --tram-* are fixed colours for the Ding Ding tram art; they do not follow the
+ *   UI palette.
  * This is the one file allowed to contain hex values.
  */
 
@@ -19,13 +30,13 @@
   --cream-50: #f6f6ec;
   --cream-100: #ebebd8;
   --cream-200: #dfe0c8;
-  --sage-100: #d6dcc4;
-  --sage-200: #cdd2bc;
-  --sage-400: #9ba685;
-  --olive-500: #637545;
-  --olive-700: #455230;
-  --olive-900: #262e1a;
-  --ink-600: #555848;
+  --sage-100: #c9d9d0;
+  --sage-200: #b9cbc0;
+  --sage-400: #84ad97;
+  --olive-500: #2a624a; /* street green, after Hong Kong's trams, minibuses and post boxes */
+  --olive-700: #194331;
+  --olive-900: #0f241b;
+  --ink-600: #3f4742;
   --ink-900: #1e1a16;
   --white: #ffffff;
   --neon-yellow: #ffd166;
@@ -36,6 +47,14 @@
   --food-glaze: #c2603a;
   --food-shine: #e9a276;
   --food-fat: #f1dcc6;
+  --food-raw: #e3a196; /* raw lean pork (the back kitchen, before line 2) */
+  --food-raw-edge: #b5685b; /* raw pork outline, front face and fat keylines */
+  --food-soy: #6a4a2e; /* soy-only meat colour: a brown with little red */
+  /* Ding Ding tram art (TramStreet, depot band): fixed, see the rules above */
+  --tram-body: #2a624a; /* same green as olive-500 today, but fixed */
+  --tram-deep: #194331;
+  --tram-extrude: #122b21;
+  --tram-window: #f6f6ec;
 
   /* ---------- Semantic colour (Figma collection "Color") ---------- */
   --color-bg-page: var(--cream-100); /* page background */
@@ -48,13 +67,14 @@
   --color-bg-night: var(--olive-900); /* night street / neon wall / film card */
   --color-bg-white: var(--white); /* knobs, glass and glaze highlights */
 
-  --color-text-primary: var(--ink-900); /* body text, 14.3:1 on page */
-  --color-text-secondary: var(--ink-600); /* secondary text, 6.1:1 */
-  --color-text-heading: var(--olive-700); /* headings, 7.0:1 */
-  --color-text-link: var(--olive-700); /* links (underlined), 7.0:1 */
-  --color-text-accent-large: var(--olive-500); /* large text only, 4.2:1 */
-  --color-text-on-accent: var(--white); /* on olive 500, 5.1:1 */
-  --color-text-on-inverse: var(--cream-50); /* on olive 700, 7.7:1 */
+  /* ratios are on the page (cream 100) unless noted; AAA = 7:1 */
+  --color-text-primary: var(--ink-900); /* body text, 14.3:1 (AAA) */
+  --color-text-secondary: var(--ink-600); /* secondary text, 7.9:1 (AAA); 7.1:1 on insets; 6.5:1 on --color-bg-selected, so use primary there */
+  --color-text-heading: var(--olive-700); /* headings, 9.2:1 (AAA) */
+  --color-text-link: var(--olive-700); /* links (underlined), 9.2:1 (AAA) */
+  --color-text-accent-large: var(--olive-500); /* large text only, 5.9:1 (AAA for large text) */
+  --color-text-on-accent: var(--white); /* on olive 500, 7.1:1 (AAA) */
+  --color-text-on-inverse: var(--cream-50); /* on olive 700, 10.2:1 (AAA) */
 
   --color-border-subtle: var(--sage-200); /* hairlines, dividers */
   --color-border-default: var(--sage-400); /* card outlines */
@@ -62,10 +82,18 @@
   --color-border-inverse: var(--olive-700); /* emphasis outlines, focus ring */
   --color-border-ink: var(--ink-900); /* Story-people-tell dashed stamp */
 
+  /* char siu red as an accent: 6.7:1 on page, 7.4:1 under cream text. Not for body text. */
+  --color-accent-lacquer: var(--food-lacquer);
+
   --color-map-water: var(--cream-100);
   --color-map-land: var(--sage-400);
   --color-map-coast: var(--olive-500);
-  --color-map-route: var(--olive-700); /* 3.3:1 on land */
+  /* the route is red on a solid cream casing: 7.4:1 against the casing, 3.2:1 if it
+     touched bare land. The casing keeps it readable for red-green colour blindness. */
+  --color-map-route: var(--color-accent-lacquer);
+  --color-map-route-hi: var(--food-char); /* hovered / selected route */
+  --color-map-route-casing: var(--cream-50);
+  --color-map-route-trail: var(--food-glaze); /* tail of the light travelling along a route */
   --color-map-pin: var(--olive-700);
 
   --color-neon-yellow: var(--neon-yellow); /* NEON ONLY */
@@ -77,6 +105,9 @@
   --color-food-glaze: var(--food-glaze);
   --color-food-shine: var(--food-shine);
   --color-food-fat: var(--food-fat);
+  --color-food-raw: var(--food-raw); /* FOOD ILLUSTRATION ONLY */
+  --color-food-raw-edge: var(--food-raw-edge); /* FOOD ILLUSTRATION ONLY */
+  --color-food-soy: var(--food-soy); /* FOOD ILLUSTRATION ONLY */
 
   /* ---------- Spacing (Figma collection "Spacing") ---------- */
   --space-4: 4px;
@@ -120,8 +151,8 @@
   --drop-paper: drop-shadow(0 2px 2px rgb(var(--shadow-ink) / 0.24)) drop-shadow(1px 6px 10px rgb(var(--shadow-ink) / 0.12));
 
   /* Depth/Raised letters: 6px hard extrusion + soft cast (text-shadow) */
-  --raised-extrude-on-cream: #2e3720; /* deep olive, only used inside the extrusion */
-  --raised-extrude-on-olive: #2a331c;
+  --raised-extrude-on-cream: #122b21; /* deep green, only used inside the extrusion */
+  --raised-extrude-on-olive: #0c1d16; /* deeper green, inside the extrusion only */
   --raised-on-cream: 1px 1px 0 var(--raised-extrude-on-cream), 2px 2px 0 var(--raised-extrude-on-cream),
     3px 3px 0 var(--raised-extrude-on-cream), 4px 4px 0 var(--raised-extrude-on-cream),
     5px 5px 0 var(--raised-extrude-on-cream), 6px 6px 0 var(--raised-extrude-on-cream),
@@ -154,11 +185,17 @@
   --dur-fast: 120ms;
   --dur-base: 200ms;
   --dur-slow: 360ms;
+  /* Recipe gallery (Figma interaction notes 171:583) */
+  --dur-flip: 520ms; /* cookbook turns over (rotateY 180°) */
+  --dur-crossfade: 150ms; /* the flip under prefers-reduced-motion */
+  --dur-swing: 1200ms; /* cover swings on its twine (hover / focus) */
+  --dur-twinkle: 2400ms; /* fairy-light bulbs, idle */
 
   /* ---------- Font families ---------- */
   /* Latin-first stacks for English text. CJK glyphs that slip in without a
-     lang attribute fall through to the traditional (HK) faces. */
-  --font-serif: 'Source Serif 4', 'Chiron Sung HK', 'Noto Serif SC', Georgia, 'Times New Roman', serif;
+     lang attribute fall through to the traditional (HK) faces.
+     'Source Serif 4 Fallback' is the metric-matched Georgia face in global.css. */
+  --font-serif: 'Source Serif 4', 'Source Serif 4 Fallback', 'Chiron Sung HK', 'Noto Serif SC', Georgia, 'Times New Roman', serif;
   --font-sans: 'Inter', 'Noto Sans HK', 'Noto Sans SC', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'IBM Plex Mono', 'Noto Sans HK', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   --font-wall: 'Barlow Condensed', 'Chiron Hei HK', 'Arial Narrow', 'Helvetica Neue', sans-serif;

@@ -1,0 +1,193 @@
+stop: hawaii
+name: Hawaiʻi Char Siu Manapua (steamed or baked)
+localName: Manapua
+serves: Makes 12 large buns
+interactiveGame: "/lab/"
+ingredients:
+  # --- Hawaiʻi-style char siu (half of the 1982 Gas Co. batch) ---
+  - item: "Char siu: pork butt (shoulder)"
+    amount: 2 lb (about 900 g)
+    changed: false
+    note: Cut into slabs about 5 × 3 × 2 inches (13 × 8 × 5 cm). The buns need 1 lb of the cooked meat; slice the rest to eat on its own.
+  - item: "Char siu: Hawaiian sea salt (paʻakai)"
+    amount: 1 tablespoon
+    changed: true
+    note: Local sea salt rubbed on before marinating, in place of the original's fine salt.
+  - item: "Char siu: sugar"
+    amount: ½ cup
+    changed: false
+  - item: "Char siu: soy sauce (shoyu)"
+    amount: ¼ cup
+    changed: false
+    note: One all-purpose shoyu does the job of the original's separate light and dark soy sauces.
+  - item: "Char siu: honey"
+    amount: 1 tablespoon
+    changed: true
+    note: Goes into the marinade. The 1959 Guangzhou recipe only glazes with maltose after roasting.
+  - item: "Char siu: whiskey"
+    amount: 1½ teaspoons
+    changed: true
+    note: Stands in for Chinese white spirit. Ono Hawaiian Recipes uses rice wine.
+  - item: "Char siu: Chinese five-spice powder"
+    amount: ¼ teaspoon
+    changed: false
+    note: Also one of the spice options in the 1959 recipe.
+  - item: "Char siu: red food colouring"
+    amount: ½ teaspoon
+    changed: true
+    note: Gives Hawaiʻi char siu its bright red edge.
+  - item: "Char siu: oyster sauce (optional)"
+    amount: 2½ teaspoons
+    changed: true
+    note: A modern addition, scaled from Ono Hawaiian Recipes (1 tablespoon for 2½ lb pork). It is not in the 1982 formula.
+  # --- Bun dough (Rachel Laudan, The Food of Paradise) ---
+  - item: "Dough: dry yeast"
+    amount: 1 package (about 7 g; the conversion is ours)
+    changed: true
+  - item: "Dough: lukewarm water"
+    amount: 3 tablespoons
+    changed: true
+    note: For softening the yeast.
+  - item: "Dough: warm water"
+    amount: 2 cups (about 480 ml)
+    changed: true
+  - item: "Dough: cooking oil or shortening"
+    amount: 1½ tablespoons
+    changed: true
+  - item: "Dough: sugar"
+    amount: ¼ cup
+    changed: true
+  - item: "Dough: salt"
+    amount: ¾ teaspoon
+    changed: true
+  - item: "Dough: flour, sifted"
+    amount: 6 cups
+    changed: true
+    note: Three times the flour Ono Hawaiian Recipes uses for its 12 smaller (60–65 g) buns, which is why these come out so big.
+  - item: "Dough: sesame oil"
+    amount: ½ tablespoon
+    changed: true
+    note: For coating the dough while it rises.
+  # --- Filling ---
+  - item: "Filling: diced char siu (from above)"
+    amount: 1 lb (about 450 g)
+    changed: false
+  - item: "Filling: water"
+    amount: 1 cup (about 240 ml)
+    changed: true
+    note: Ono Hawaiian Recipes thickens ½ cup of the char siu cooking juices instead, for a meatier sauce.
+  - item: "Filling: cornstarch"
+    amount: 2 tablespoons
+    changed: true
+    note: Makes the glossy, juicy sauce that holds the filling together.
+  - item: "Filling: sugar"
+    amount: 2 tablespoons
+    changed: true
+    note: Sweetens the new cornstarch sauce, a part the 1959 recipe does not have.
+  - item: "Filling: salt"
+    amount: ½ teaspoon
+    changed: true
+  - item: "Filling: red food colouring (optional)"
+    amount: A few drops
+    changed: true
+    note: For the "old-fashioned" red filling, plus a dab for a red dot on top of each bun if you like.
+  - item: "To bake: canola oil"
+    amount: A little, for brushing
+    changed: true
+    note: Only for the baked version. Ono Hawaiian Recipes uses egg wash instead.
+steps:
+  - text: >-
+      A day ahead, cut the pork into thick slabs, roughly 5 × 3 × 2 inches (13 × 8 × 5 cm).
+      Coat every surface with the Hawaiian salt and give the pork 1 hour in the fridge.
+    changed: true
+  - text: >-
+      Stir the sugar, shoyu, honey, whiskey, five-spice, red colouring and oyster sauce (if
+      using) together until the sugar melts in. Turn the salted pork in this marinade, cover it
+      and keep it in the fridge for 24 hours. The 1959 Guangzhou pork had just 1 hour.
+    changed: true
+  - text: >-
+      Heat the oven to 300°F (about 150°C). Pour water ¼ inch (6 mm) deep into a shallow
+      roasting pan, set a rack over it, lay the pork on the rack and roast for 1½ hours.
+    changed: true
+  - text: >-
+      Let the char siu cool, then cut 1 lb (450 g) of it into small cubes for the filling.
+      Slice the rest to eat on its own.
+    changed: true
+  - text: >-
+      Start the dough. Scatter the yeast over the 3 tablespoons of lukewarm water and leave it
+      to go soft. In a second bowl, stir the oil or shortening, sugar and salt into the 2 cups
+      of warm water until nothing is left undissolved. When this has dropped back to lukewarm,
+      add the softened yeast.
+    changed: true
+  - text: >-
+      Put the flour in a big bowl or a stand mixer and pour in most of the yeast liquid. Knead,
+      working in the remaining liquid as you go, to make a very firm dough, and keep going until
+      it is smooth and elastic.
+    changed: true
+  - text: >-
+      Wipe out the bowl, swirl the sesame oil around it and turn the dough to coat it. Cover
+      and leave it in a warm spot until doubled, about 1 hour. For a deeper flavour, give it
+      3–6 hours in the fridge instead.
+    changed: true
+  - text: >-
+      Make the filling in a small pot. Mix the cornstarch, sugar and salt into the 1 cup of
+      water, heat it until it bubbles, then turn it down and keep stirring for 1 more minute as
+      it turns thick. Take it off the heat, fold in the diced char siu (and a few drops of red
+      colouring for the old-style red filling) and let it come to room temperature.
+    changed: true
+  - text: >-
+      Cut 12 squares of waxed paper about 3 inches (7.5 cm) across and grease one side of each.
+      Knock the air out of the dough, divide it into 12 even pieces and shape each into a ball.
+      Press and roll each ball out to a 6-inch (15 cm) round with a thinner rim than middle.
+    changed: true
+  - text: >-
+      Cup a round in one hand and spoon about 2 tablespoons of filling into the centre. Pleat
+      the rim up over the filling, pinch the pleats together with a twist, and pinch off any
+      knot of extra dough. Set the bun seam side down on a paper square, the way Hawaiʻi shops
+      sell them, and let it swell into a smooth dome for 10–20 minutes. Add a red dot on top
+      if you like.
+    changed: true
+  - text: >-
+      To steam, bring the steamer to a rolling boil and set the buns in it on their papers,
+      1–2 inches (2.5–5 cm) apart. Steam on high, lid on, for 15 minutes. A metal lid drips,
+      so wrap it in a folded tea towel to keep water off the buns. Switch off the heat and give
+      the buns 5 more minutes before uncovering. Eat them hot.
+    changed: true
+  - text: >-
+      Prefer them baked? Heat the oven to 350°F (about 175°C), give the tops of the risen buns
+      a thin coat of canola oil and bake for 20–25 minutes, until golden. Onolicious Hawaiʻi
+      lists Royal Kitchen on Oʻahu as making baked manapua only.
+    changed: true
+origin:
+  title: "“Char siu stars in manapua”, By Request column by Catherine Kekoa Enomoto, Honolulu Star-Bulletin, 9 April 1997"
+  url: https://archives.starbulletin.com/1997/04/09/features/request.html
+  note: >-
+    Synthesised from: “Char siu stars in manapua”, By Request, Catherine Kekoa Enomoto,
+    Honolulu Star-Bulletin, 9 Apr 1997 (https://archives.starbulletin.com/1997/04/09/features/request.html),
+    which pairs a bun dough from Rachel Laudan’s The Food of Paradise (University of Hawaiʻi Press, 1996)
+    with the char siu and filling from the Gas Co.’s “Blue Flame Notebook” flier (Oct 1982);
+    “Hawaii’s Best Manapua Recipe”, Ono Hawaiian Recipes, by Tani Nakamitsu, a home cook born and
+    raised on Maui (https://onohawaiianrecipes.com/recipes/manapua/); “Baby Baked Manapua”, By Request,
+    Betty Shimabukuro, Honolulu Star-Bulletin, 23 Oct 2002, from the Moanalua High School Project Grad
+    2003 cookbook (https://archives.starbulletin.com/2002/10/23/features/request.html); “Manapua and
+    The Manapua Man”, Onolicious Hawaiʻi (https://onolicioushawaii.com/manapua/); “Manapua”, reader recipe in the
+    University of Hawaiʻi recipe collection (https://hawaii.edu/recipes/snack/manapua.html).
+    How the sources were reconciled: the 1997 Star-Bulletin recipe is the backbone because it is complete,
+    local and makes the large old-fashioned red-filled bun. Its 4 lb char siu batch is halved, since the
+    buns need only 1 lb; every char siu, dough and filling amount, the 300°F roast over water, the
+    15-minute steam and the 350°F bake come from it. Oyster sauce, the cooking-juice filling, egg wash,
+    cooling the filling to room temperature and pinching off the extra dough come from Ono Hawaiian
+    Recipes. That site's smaller 60–65 g buns steam in 7–8 minutes or bake at 375°F for 15–20 minutes,
+    so the 1997 times are kept for these larger buns. The 10–20 minute rise after shaping spans the
+    University of Hawaiʻi reader recipe (10 minutes) and Ono (15–20). The red dot on top comes from the
+    2002 school-cookbook recipe, and Royal Kitchen's baked-only menu from Onolicious Hawaiʻi. The 1997
+    source gives Fahrenheit only; the Celsius figures are our conversions.
+    What is local: a much larger, seam-down bun filled with Hawaiian-salted, honey-and-whiskey char siu
+    dyed bright red, sold both steamed and baked.
+# Recipe Lab (/lab/): the answers this recipe's own text supports. Schema: src/content.config.ts.
+lab:
+  cut: { accepts: [shoulder], why: "Pork butt (shoulder)" }
+  red: { accepts: [colouring], why: "Red food colouring in the char siu marinade" }
+  marinate: { accepts: [24h], why: "Kept in the marinade in the fridge for 24 hours" }
+  method: { accepts: [oven-roast, bake], why: "The char siu is oven-roasted; the buns are steamed or baked" }
+  glaze: { accepts: [none], why: "No glaze step: the honey goes into the marinade" }

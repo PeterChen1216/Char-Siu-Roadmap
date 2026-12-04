@@ -1,0 +1,247 @@
+---
+/**
+ * Back face of a gallery cookbook (Figma: Gallery/Cover back 165:340): the inside of the book,
+ * an endpaper with a sage pattern band and the spine on the right. Shows the stop's number and
+ * region, a "↺ Turn back" button, the stop title and brief in full (never clamped), badges, and
+ * the two ways in: Read the story → (/stops/<id>/) and Cook it → (/recipes/<recipe id>/).
+ *
+ * Everything comes from the YAML:
+ * - "No. 04 · Hawaiʻi"   catalogue number + stop.region
+ * - title / brief        stop.title / stop.summary (a stop still marked `todo` shows a
+ *                        "Research in progress" badge, so a trailing "Research in progress."
+ *                        sentence is dropped from its brief, as in Figma 167:357)
+ * - badges               VIDEO when stop.media.video is set; the route (ORIGIN / MIGRATION / MEDIA)
+ * - Cook it →            only when a recipe points at this stop
+ *
+ * The flip itself (inert, focus, Esc) is wired by gallery-client.ts through the data-* hooks:
+ * data-flip-back on the face (it takes focus on open) and data-flip-close on Turn back.
+ * Without JavaScript the face is shown under the cover as plain text (brief + links only).
+ *
+ * Depends on RecipeGallery.astro: the endpaper band fills with url(#gallery-endpaper), the
+ * pattern defined once in the wall's sprite. Used outside the wall, the band stays empty.
+ *
+ * Props
+ * - stop: CollectionEntry<'stops'>
+ * - recipe?: CollectionEntry<'recipes'>
+ * - no: string            "04"
+ * - titleId: string       id for the title (the face is labelled by it)
+ * - class?: string
+ */
+import type { CollectionEntry } from 'astro:content';
+import Kicker from '../../ui/Kicker.astro';
+import Badge from '../../ui/Badge.astro';
+import Button from '../../ui/Button.astro';
+import MixedText from '../../stop/MixedText.astro';
+import { ROUTE_LABELS, STATUS_LABELS } from '../../stop/stops';
+import { withBase } from '../../../lib/site';
+
+interface Props {
+  stop: CollectionEntry<'stops'>;
+  recipe?: CollectionEntry<'recipes'>;
+  no: string;
+  titleId: string;
+  class?: string;
+}
+const { stop, recipe, no, titleId, class: className } = Astro.props;
+const d = stop.data;
+const researching = d.status === 'todo';
+const brief = researching ? d.summary.replace(/\s*Research in progress\.?\s*$/i, '') : d.summary;
+---
+
+<section class:list={['cover-back', className]} aria-labelledby={titleId} data-flip-back>
+  <div class="cover-back__page">
+    <svg class="cover-back__endpaper" aria-hidden="true" focusable="false">
+      <rect width="100%" height="16" fill="url(#gallery-endpaper)"></rect>
+      <!-- Figma "Rule" (189:1921): a 1px line at the foot of the band, in the band's colour -->
+      <rect class="cover-back__endpaper-rule" y="15" width="100%" height="1"></rect>
+    </svg>
+    <div class="cover-back__body">
+      <div class="cover-back__top">
+        <Kicker class="cover-back__no">No. {no} · {d.region}</Kicker>
+        <Button variant="text" size="sm" class="cover-back__turn" data-flip-close>
+          <span aria-hidden="true">↺</span> Turn back<span class="sr-only">: {d.region} cookbook</span>
+        </Button>
+      </div>
+      <div class="cover-back__story">
+        <h3 class="cover-back__title t-h3" id={titleId}>
+          <MixedText text={d.title} />
+        </h3>
+        <p class="cover-back__brief t-caption"><MixedText text={brief} /></p>
+      </div>
+      <ul class="cover-back__badges" role="list">
+        {researching && <Badge as="li" tone="outline">{STATUS_LABELS.todo}</Badge>}
+        {d.media.video && <Badge as="li" tone="outline">Video</Badge>}
+        <Badge as="li" tone="sage">{ROUTE_LABELS[d.route]}</Badge>
+      </ul>
+      <div class="cover-back__actions">
+        <Button href={withBase(`/stops/${stop.id}/`)} size="sm" arrow>
+          Read the story<span class="sr-only"> of {d.region}</span>
+        </Button>
+        {
+          recipe && (
+            <Button href={withBase(`/recipes/${recipe.id}/`)} variant="text" size="sm" arrow>
+              Cook it<span class="sr-only">: {recipe.data.name}</span>
+            </Button>
+          )
+        }
+      </div>
+    </div>
+  </div>
+  <span class="cover-back__spine" aria-hidden="true"></span>
+</section>
+
+<style>
+  .cover-back {
+    /* the wall band is .on-inverse (cream ring); the card itself is cream, so use the olive ring */
+    --focus-ring: var(--color-border-inverse);
+    display: flex;
+    align-items: stretch;
+    overflow: hidden;
+    border: 1px solid var(--color-border-subtle);
+    /* Figma: radius/sm on the endpaper's open edge, 2px at the spine */
+    border-radius: var(--radius-sm) 2px 2px var(--radius-sm);
+    background: var(--color-bg-surface);
+    box-shadow: var(--shadow-mounted);
+    color: var(--color-text-primary);
+    text-align: start;
+  }
+  .cover-back__page {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-width: 0;
+  }
+  /* Figma "Endpaper pattern" 189:1918: lozenges, dots and the foot rule, all sage at 55% */
+  .cover-back__endpaper {
+    flex: 0 0 auto;
+    width: 100%;
+    height: 16px;
+    opacity: 0.55;
+  }
+  .cover-back__endpaper-rule {
+    fill: var(--color-bg-decor);
+  }
+  .cover-back__body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--space-12);
+    padding: var(--space-16);
+  }
+  .cover-back__top {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+  }
+  .cover-back__top :global(.cover-back__no) {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  /* keep the 36px target of Button size sm without growing the row past the 20px label */
+  .cover-back__top :global(.cover-back__turn) {
+    flex: 0 0 auto;
+    margin-block: calc(-1 * var(--space-8));
+  }
+  .cover-back__story {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+  /* the face takes focus when it is turned over: a cream ring outside the card, on the dark wall */
+  .cover-back:focus {
+    outline: none;
+  }
+  .cover-back:focus-visible {
+    outline: 2px solid var(--color-text-on-inverse);
+    outline-offset: 4px;
+  }
+  .cover-back__title {
+    margin: 0;
+    color: var(--color-text-heading);
+  }
+  .cover-back__brief {
+    margin: 0;
+    color: var(--color-text-primary);
+  }
+  .cover-back__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cover-back__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-12);
+  }
+  /* Badge and Button never wrap by default; on this fixed-width card they must, or enlarged
+     text (200%) is cut off by the card edge (WCAG 1.4.4) */
+  .cover-back__badges :global(.badge-ui),
+  .cover-back__actions :global(.btn) {
+    max-width: 100%;
+    white-space: normal;
+    text-align: start;
+  }
+  /* Spine (Figma 188:1708): olive cloth, hinge groove + highlight, stitched */
+  .cover-back__spine {
+    position: relative;
+    flex: 0 0 18px;
+    background:
+      linear-gradient(
+        to right,
+        transparent 3px,
+        rgb(var(--shadow-ink) / 0.6) 3px 4px,
+        color-mix(in srgb, var(--color-bg-decor) 45%, transparent) 4px 5px,
+        transparent 5px
+      ),
+      var(--color-bg-inverse);
+  }
+  .cover-back__spine::after {
+    content: '';
+    position: absolute;
+    top: var(--space-8);
+    bottom: var(--space-8);
+    left: 10.5px;
+    width: 1px;
+    background: repeating-linear-gradient(to bottom, var(--color-bg-decor) 0 1.5px, transparent 1.5px 3px, var(--color-bg-decor) 3px 4.5px, transparent 4.5px 6px);
+  }
+
+  /* ---------- without JavaScript: plain text under the cover (Figma note 08) ---------- */
+  :global(html:not(.js)) .cover-back {
+    --focus-ring: var(--color-text-on-inverse);
+    display: block;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--color-text-on-inverse);
+  }
+  :global(html:not(.js)) .cover-back__endpaper,
+  :global(html:not(.js)) .cover-back__top,
+  :global(html:not(.js)) .cover-back__title,
+  :global(html:not(.js)) .cover-back__badges,
+  :global(html:not(.js)) .cover-back__spine {
+    display: none;
+  }
+  :global(html:not(.js)) .cover-back__body {
+    padding: 0;
+    gap: var(--space-8);
+  }
+  :global(html:not(.js)) .cover-back__brief {
+    color: var(--color-text-on-inverse);
+  }
+  :global(html:not(.js)) .cover-back__actions :global(.btn) {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-text-on-inverse);
+  }
+  :global(html:not(.js)) .cover-back__actions :global(.btn__label) {
+    border-bottom: 1px solid currentColor;
+  }
+</style>

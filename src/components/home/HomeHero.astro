@@ -4,14 +4,17 @@
  * Kicker, raised wall title "One fork. / Many homes." (叉 = the roasting fork) with its Cantonese line,
  * the names ticker, intro, the two entry buttons and the reading-time line.
  * The 粵語片 title card sits on the right and drops below the text under 1024px.
+ * A tram street (TramStreet) runs along the bottom; under 1024px it sits between
+ * the text and the title card.
  */
 import Kicker from '../ui/Kicker.astro';
 import RaisedTitle from '../ui/RaisedTitle.astro';
 import Button from '../ui/Button.astro';
 import FilmTitleCard from '../ui/FilmTitleCard.astro';
 import NamesTicker from './NamesTicker.astro';
+import TramStreet from '../tram/TramStreet.astro';
 import { withBase } from '../../lib/site';
-import { getOrderedStops } from '../stop/stops';
+import { getOrderedStops, numberWord } from '../stop/stops';
 
 // places after the origin, from the stops collection (Figma's copy said 13)
 const stops = await getOrderedStops();
@@ -31,7 +34,7 @@ const places = stops.filter((s) => s.data.route !== 'origin').length;
     <NamesTicker />
     <p class="hero__intro t-body">
       Char siu (<span lang="zh-HK">叉燒</span>) is Cantonese fork-roasted pork. Follow it from the roast-meat shops of
-      Guangdong to {places} places that made it their own, and see what each one kept and changed.
+      Guangdong to {numberWord(places)} places that made it their own, and see what each one kept and changed.
     </p>
     <div class="hero__actions">
       <Button href="#stop-00" arrow="down">Start the walk</Button>
@@ -39,16 +42,15 @@ const places = stops.filter((s) => s.data.route !== 'origin').length;
     </div>
     <p class="hero__meta t-caption">
       About 6 minutes · English ·{' '}
-      <span class="hero__soon" title="Coming soon">
-        <span lang="zh-Hans">简体中文</span> · <span lang="zh-HK">粵語</span>
-        <span class="sr-only">(coming soon)</span>
-      </span>
+      <span class="hero__soon"><span lang="zh-Hans">简体中文</span> · <span lang="zh-HK">粵語</span> (coming soon)</span>
     </p>
   </div>
 
   <div class="hero__film">
     <FilmTitleCard chineseTitle="黯然銷魂飯" englishTitle="Sorrowful Rice" credit="The God of Cookery 食神 · 1996 · Film" />
   </div>
+
+  <TramStreet class="hero__street" />
 </section>
 
 <style>
@@ -58,7 +60,12 @@ const places = stops.filter((s) => s.data.route !== 'origin').length;
     grid-template-columns: minmax(0, 520fr) minmax(0, 640fr);
     column-gap: 40px;
     align-items: end;
-    padding-block: clamp(var(--space-32), 4.7vw, 68px) var(--section-gap);
+    /* no bottom padding: the tram street is the hero's bottom edge */
+    padding-block: clamp(var(--space-32), 4.7vw, 68px) 0;
+  }
+  .hero > :global(.hero__street) {
+    grid-column: 1 / -1;
+    margin-top: var(--space-32);
   }
   .hero__text {
     display: flex;
@@ -84,8 +91,9 @@ const places = stops.filter((s) => s.data.route !== 'origin').length;
     margin: 0;
     color: var(--color-text-secondary);
   }
+  /* the two upcoming languages and their label wrap as one unit, never "(coming soon)" alone */
   .hero__soon {
-    cursor: help;
+    white-space: nowrap;
   }
   .hero__film {
     min-width: 0;
@@ -96,8 +104,17 @@ const places = stops.filter((s) => s.data.route !== 'origin').length;
       grid-template-columns: minmax(0, 1fr);
       row-gap: var(--space-48);
     }
+    .hero {
+      padding-bottom: var(--section-gap);
+    }
     .hero__film {
       max-width: 640px;
+      order: 3;
+    }
+    /* the street sits between the text and the title card */
+    .hero > :global(.hero__street) {
+      order: 2;
+      margin-block: calc(var(--space-16) * -1);
     }
   }
 

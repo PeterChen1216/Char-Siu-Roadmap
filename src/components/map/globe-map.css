@@ -16,7 +16,7 @@
 .globe {
   --on: var(--color-text-on-inverse);
   --on-2: color-mix(in srgb, var(--color-text-on-inverse) 74%, transparent);
-  --on-3: color-mix(in srgb, var(--color-text-on-inverse) 56%, transparent);
+  --on-3: color-mix(in srgb, var(--color-text-on-inverse) 56%, transparent); /* borders only: 5.6:1, under AAA for text */
   --on-line: color-mix(in srgb, var(--color-text-on-inverse) 14%, transparent);
   --on-wash: color-mix(in srgb, var(--color-text-on-inverse) 7%, transparent);
   --focus-ring: var(--color-text-on-inverse);
@@ -30,13 +30,15 @@
 
 .globe__stage {
   position: relative;
+  /* the pins' z-indexes (100-400) stay inside the stage, under the site nav's open menu */
+  isolation: isolate;
   /* clip, not a scroll container: the frame is bigger than the stage, and a
      hidden overflow can still be scrolled by focus or scrollIntoView, which
      would shift the whole globe out of place */
   overflow: hidden;
   overflow: clip;
   min-width: 0;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
   cursor: grab;
   user-select: none;
   -webkit-user-select: none;
@@ -169,7 +171,8 @@
   fill: var(--color-map-coast);
   fill-opacity: 0.75;
   pointer-events: none;
-  /* GlobeMap sets opacity every frame; this only softens a label being hidden at the page crop */
+  /* GlobeMap sets opacity every frame; this only softens a label being hidden where the page crop
+     or the globe's edge would cut it */
   transition: opacity var(--dur-slow) var(--ease-out);
 }
 /* Land paint sits on the group so the <use> copy underneath (the cast shadow)
@@ -224,14 +227,15 @@
   stroke-dasharray: 1 4;
 }
 .globe-route__glow {
-  stroke: var(--color-bg-accent);
+  stroke: var(--color-map-route);
   stroke-width: 9px;
   opacity: 0;
   transition: opacity var(--dur-slow) var(--ease-out);
 }
 .globe-route__casing {
-  stroke: var(--color-bg-surface);
-  stroke-opacity: 0.8;
+  /* solid: the red line is read against this cream edge, not against the green land
+     (7.4:1), which keeps it visible with red-green colour blindness */
+  stroke: var(--color-map-route-casing);
   stroke-width: 6px;
 }
 .globe-route__line {
@@ -246,7 +250,7 @@
   stroke-width: 3px;
 }
 .globe-route--media .globe-route__casing {
-  stroke-opacity: 0.4;
+  stroke-opacity: 0.7;
 }
 /* the part of an arc that has gone over the horizon: a faint line in the sky */
 .globe-route__far {
@@ -255,13 +259,13 @@
   stroke-width: 1.5px;
   stroke-dasharray: 5 5;
 }
-/* the light travelling from the origin along each arc: a bright head on a short dark tail */
+/* the light travelling from the origin along each arc: a bright head on a short glaze-coloured tail */
 .globe-route__spark,
 .globe-route__trail {
   visibility: hidden;
 }
 .globe-route__trail {
-  stroke: var(--color-bg-accent);
+  stroke: var(--color-map-route-trail);
   stroke-width: calc(4px * var(--u));
   stroke-dasharray: 10 90;
 }
@@ -332,7 +336,7 @@
   opacity: 0.55;
 }
 .globe-route.is-hi .globe-route__line {
-  stroke: var(--color-bg-inverse);
+  stroke: var(--color-map-route-hi);
   stroke-width: 3.5px;
 }
 .globe-route.is-hi .globe-route__far {
@@ -340,7 +344,6 @@
 }
 .globe-route.is-hi .globe-route__casing {
   stroke-width: 7.5px;
-  stroke-opacity: 0.9;
 }
 
 /* ---------- Pins ---------- */
@@ -351,18 +354,48 @@
   padding: 0;
   list-style: none;
   pointer-events: none;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+/* The server places the plates for a desktop-sized globe, which crowds them on a phone. With
+   JS, wait for the live layout (a moment after the globe scrolls into view), then fade in. */
+@media (max-width: 899.98px) {
+  :root.js .globe:not(.is-live) .globe__pins {
+    opacity: 0;
+  }
+}
+/* A plate's offset from its dot (set by GlobeMap.tsx), registered so it can ease: a plate that
+   makes room for a selected neighbour, or moves round a crowded group, slides there instead of
+   jumping, and its stem follows. initial-value is the plain stand straight above the dot. */
+@property --dx {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+@property --dy {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: -25px;
 }
 .globe-pin {
   position: absolute;
   z-index: var(--z, 100);
   width: 0;
   height: 0;
+  transition:
+    --dx var(--dur-base) var(--ease-out),
+    --dy var(--dur-base) var(--ease-out);
 }
-.globe-pin.is-hi {
-  z-index: 300;
+/* a settled layout being tidied: plates may go a long way, so slower, and slower again the
+   further each one goes (GlobeMap.tsx sets --slide per pin, SLIDE_MS to SLIDE_MAX) */
+.globe__frame[data-tidy] .globe-pin {
+  transition-duration: var(--slide, 360ms);
 }
+/* the selected pin sits above the rest; the one being hovered or focused sits above that */
 .globe-pin.is-sel {
   z-index: 400;
+}
+.globe-pin.is-hi {
+  z-index: 450;
 }
 /* the true location on the ground */
 .globe-pin__dot {
@@ -387,6 +420,13 @@
   transform: rotate(var(--stem-angle, -90deg));
   transform-origin: 0 50%;
 }
+/* the stem drawn from the (easing) offset itself, so it stays joined to the plate as it slides */
+@supports (width: hypot(3px, 4px)) {
+  .globe-pin__stem {
+    width: hypot(var(--dx), var(--dy));
+    transform: rotate(atan2(var(--dy), var(--dx)));
+  }
+}
 .globe-pin__button {
   position: absolute;
   left: 0;
@@ -400,7 +440,7 @@
   text-decoration: none;
   pointer-events: auto;
   cursor: pointer;
-  translate: calc(var(--dx, 0px) - 50%) calc(var(--dy, -18px) - 50%);
+  translate: calc(var(--dx) - 50%) calc(var(--dy) - 50%);
   scale: var(--depth-scale, 1);
   transition: scale var(--dur-base) var(--ease-out);
   -webkit-tap-highlight-color: transparent;
@@ -420,9 +460,24 @@
 .globe-pin__button:focus-visible {
   outline: none;
 }
+/* two-tone focus ring: a cream ring (the ::after below) inside a dark one, so one of the
+   two always stands out, on cream water, green land and the night sky */
 .globe-pin__button:focus-visible .globe-pin__badge {
-  outline: 2px solid var(--color-bg-white);
+  outline: 2px solid var(--color-border-inverse);
   outline-offset: 2px;
+}
+.globe-pin__button:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  box-shadow: 0 0 0 2px var(--color-bg-surface);
+  pointer-events: none;
+}
+/* a focused plate near the horizon would be faded: draw it in full and on top */
+.globe-pin:has(.globe-pin__button:focus-visible) {
+  z-index: 450;
+  opacity: 1 !important; /* beats the depth fade set inline by GlobeMap.tsx */
 }
 
 /* name tag beside the badge on hover, focus and selection */
@@ -501,66 +556,108 @@
   }
 }
 
-/* ---------- Badges (pins, list rows, chips, key) ---------- */
+/* ---------- Badges (pins, list rows, chips, key) ----------
+ * Each stop number is a tram-stop plate: a cream plate with a green top band
+ * and frame, hung from a round fixing. The origin (00) is the same plate
+ * reversed (green face, cream number), a little bigger: the terminus. */
 .globe-badge {
+  position: relative;
   display: grid;
   place-items: center;
   flex: none;
+  box-sizing: border-box;
   width: 28px;
-  height: 28px;
-  border: 2px solid var(--color-bg-white);
-  border-radius: var(--radius-full);
-  background: var(--color-bg-accent);
-  color: var(--color-text-on-accent);
-  box-shadow: 0 2px 6px rgb(var(--shadow-ink) / 0.35);
-  font-family: var(--font-mono);
-  font-size: 11px;
+  height: 32px;
+  padding-top: 4px;
+  border: 2px solid var(--color-border-inverse);
+  border-radius: 3px;
+  background: var(--color-bg-surface);
+  color: var(--color-text-heading);
+  /* the band across the top of the plate; todo and seal plates change it */
+  --plate-band: var(--color-border-inverse);
+  box-shadow:
+    inset 0 4px 0 var(--plate-band),
+    0 2px 6px rgb(var(--shadow-ink) / 0.35);
+  font-family: var(--font-wall);
+  font-size: 16px;
   line-height: 1;
-  font-weight: 500;
+  font-weight: 800;
   letter-spacing: 0.02em;
   transition:
     background-color var(--dur-fast) var(--ease-out),
     color var(--dur-fast) var(--ease-out);
 }
-/* origin: a square seal, slightly askew like a stamp */
+/* the round fixing the plate hangs from */
+.globe-badge::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -8px;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  border-radius: 50%;
+  background: var(--color-border-inverse);
+  box-shadow: 0 0 0 1.5px var(--color-bg-surface);
+}
+/* origin: the reversed terminus plate */
 .globe-badge--seal {
-  border-radius: 5px;
+  width: 32px;
+  height: 36px;
+  border-color: var(--color-bg-surface);
   background: var(--color-bg-inverse);
   color: var(--color-text-on-inverse);
+  --plate-band: var(--color-bg-surface);
   box-shadow:
-    inset 0 0 0 2px var(--color-bg-inverse),
-    inset 0 0 0 3px color-mix(in srgb, var(--color-text-on-inverse) 70%, transparent),
+    inset 0 4px 0 var(--plate-band),
+    0 0 0 1.5px var(--color-bg-inverse),
     0 2px 6px rgb(var(--shadow-ink) / 0.35);
-  rotate: -5deg;
+  font-size: 18px;
 }
-/* not researched yet: hollow */
-.globe-badge--todo {
+.globe-badge--seal::before {
   background: var(--color-bg-surface);
-  color: var(--color-text-heading);
+  box-shadow: 0 0 0 1.5px var(--color-bg-inverse);
+}
+/* research still in progress: a dashed frame, sage band */
+.globe-badge--todo {
+  border-style: dashed;
+  --plate-band: var(--color-bg-decor);
 }
 .globe-badge--sm {
   width: 24px;
-  height: 24px;
-  font-size: 10px;
-  border-width: 1.5px;
+  height: 28px;
+  padding-top: 3px;
+  font-size: 14px;
+  box-shadow: inset 0 3px 0 var(--plate-band);
+}
+.globe-badge--sm::before {
+  top: -7px;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+}
+.globe-badge--seal.globe-badge--sm {
+  width: 26px;
+  height: 30px;
+  font-size: 15px;
+  box-shadow:
+    inset 0 3px 0 var(--plate-band),
+    0 0 0 1.5px var(--color-bg-inverse);
 }
 .globe-pin.is-hi .globe-pin__badge:not(.globe-badge--seal),
 .globe-pin.is-sel .globe-pin__badge:not(.globe-badge--seal) {
-  background: var(--color-bg-inverse);
-  color: var(--color-text-on-inverse);
-}
-.globe-pin.is-hi .globe-pin__badge,
-.globe-pin.is-sel .globe-pin__badge {
+  background: var(--color-bg-white);
   box-shadow:
+    inset 0 4px 0 var(--plate-band),
     0 0 0 4px color-mix(in srgb, var(--color-bg-surface) 55%, transparent),
     0 4px 10px rgb(var(--shadow-ink) / 0.4);
 }
 .globe-pin.is-hi .globe-badge--seal,
 .globe-pin.is-sel .globe-badge--seal {
   box-shadow:
-    inset 0 0 0 2px var(--color-bg-inverse),
-    inset 0 0 0 3px color-mix(in srgb, var(--color-text-on-inverse) 70%, transparent),
-    0 0 0 4px color-mix(in srgb, var(--color-bg-surface) 55%, transparent),
+    inset 0 4px 0 var(--plate-band),
+    0 0 0 1.5px var(--color-bg-inverse),
+    0 0 0 5px color-mix(in srgb, var(--color-bg-surface) 55%, transparent),
     0 4px 10px rgb(var(--shadow-ink) / 0.4);
 }
 .globe-pin.is-hi .globe-pin__stem,
@@ -907,17 +1004,27 @@ html:not(.js) .globe__hint {
 }
 .globe-legend__line path {
   fill: none;
-  stroke: var(--on);
-  stroke-width: 2px;
   stroke-linecap: round;
 }
-.globe-legend__line--dotted path {
+/* drawn like the routes on the globe: red on a cream casing */
+.globe-legend__casing {
+  stroke: var(--color-map-route-casing);
+  stroke-width: 6px;
+}
+.globe-legend__route {
+  stroke: var(--color-map-route);
+  stroke-width: 2.5px;
+}
+.globe-legend__line--dotted .globe-legend__casing {
+  stroke-opacity: 0.7;
+}
+.globe-legend__line--dotted .globe-legend__route {
   stroke-width: 3px;
   stroke-dasharray: 0 6;
 }
 .globe-legend__note {
   margin: 0;
-  color: var(--on-3);
+  color: var(--on-2);
 }
 
 /* ============ Variant "full": the /map/ band ============ */
@@ -940,10 +1047,17 @@ html:not(.js) .globe__hint {
   aspect-ratio: 1;
   container-type: size;
 }
-/* phones: the whole sphere, as big as the width allows (arcs may leave the frame) */
+/* landscape phones: no taller than the screen (the square shrinks, the sphere with it) */
+@media (max-width: 899.98px) {
+  .globe--full .globe__stage {
+    max-height: 86vh;
+    max-height: 86svh;
+  }
+}
+/* phones: the whole sphere, as big as the stage allows (arcs may leave the frame) */
 .globe--full .globe__frame,
 .globe--compact .globe__frame {
-  --r: 43cqw;
+  --r: min(43cqw, 43cqh);
 }
 .globe--full .globe__panel {
   grid-area: panel;
@@ -1005,7 +1119,8 @@ html:not(.js) .globe__hint {
 }
 .globe-row {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  /* 32px: the origin's plate, so every region name starts at the same edge */
+  grid-template-columns: 32px minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-16);
   width: 100%;
@@ -1033,13 +1148,13 @@ html:not(.js) .globe__hint {
   outline-offset: -2px;
 }
 .globe-row .globe-badge {
-  box-shadow: none;
+  justify-self: center;
+  box-shadow: inset 0 4px 0 var(--plate-band);
 }
 .globe-row.is-hi .globe-badge:not(.globe-badge--seal):not(.globe-badge--todo),
 .globe-row[aria-pressed='true'] .globe-badge:not(.globe-badge--seal):not(.globe-badge--todo) {
   background: var(--color-bg-white);
   color: var(--color-text-heading);
-  border-color: var(--color-bg-white);
 }
 .globe-row__text {
   display: flex;
@@ -1090,13 +1205,16 @@ html:not(.js) .globe__hint {
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--on-3);
+  color: var(--on-2);
   white-space: nowrap;
 }
-/* on the olive-700 of a selected row the 56% tone drops under 4.5:1 */
+/* on the olive-700 of a selected row only full cream keeps text at AAA (10.2:1) */
 .globe-row[aria-pressed='true'] .globe-row__route {
   border-color: var(--on-3);
-  color: var(--on-2);
+  color: var(--on);
+}
+.globe-row[aria-pressed='true'] :is(.globe-row__name, .globe-row__era) {
+  color: var(--on);
 }
 .globe-list__item .globe-card {
   margin: var(--space-4) 0 var(--space-12);
@@ -1109,7 +1227,8 @@ html:not(.js) .globe__hint {
     left: 0;
     right: 0;
     bottom: 0;
-    z-index: 40;
+    /* over the page, under the site nav (30) and its open menu */
+    z-index: 20;
     max-height: min(72vh, 560px);
     margin: 0;
     padding: var(--space-24) var(--gutter) calc(var(--space-16) + env(safe-area-inset-bottom));
@@ -1160,6 +1279,13 @@ html:not(.js) .globe__hint {
   width: 100%;
   aspect-ratio: 1;
   container-type: size;
+}
+/* landscape phones, as on /map/ */
+@media (max-width: 759.98px) {
+  .globe--compact .globe__stage {
+    max-height: 86vh;
+    max-height: 86svh;
+  }
 }
 .globe--compact .globe__aside {
   grid-area: aside;
@@ -1213,7 +1339,7 @@ html:not(.js) .globe__hint {
     color var(--dur-fast) var(--ease-out);
 }
 .globe-chip .globe-badge {
-  box-shadow: none;
+  box-shadow: inset 0 3px 0 var(--plate-band);
 }
 .globe-chip:hover,
 .globe-chip.is-hi {
@@ -1280,8 +1406,16 @@ html:not(.js) .globe__hint {
   .globe--compact .globe__aside {
     padding: var(--space-32) var(--space-32) var(--space-32) var(--space-8);
   }
+  /* every chip in view: the row wraps instead of scrolling sideways */
   .globe--compact .globe-chips {
+    flex-wrap: wrap;
+    overflow: visible;
     padding: var(--space-4) var(--space-24) var(--space-24);
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .globe--compact .globe-chips > li:last-child {
+    padding-right: 0;
   }
 }
 
@@ -1295,5 +1429,8 @@ html:not(.js) .globe__hint {
   }
   .globe-pin__dot::after {
     display: none;
+  }
+  .globe-pin {
+    transition: none;
   }
 }

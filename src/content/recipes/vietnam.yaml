@@ -1,0 +1,178 @@
+stop: vietnam
+name: Vietnamese Xá Xíu (Hoa-style Red Pork for Bánh Mì and Noodles)
+localName: Thịt xá xíu
+serves: "5–6"
+interactiveGame: "/lab/"
+ingredients:
+  - item: Pork shoulder (nạc vai or nạc dăm), with lean and fat running through it
+    amount: 1 kg (2.2 lb)
+    changed: false
+    note: >-
+      Pork belly (ba chỉ) or tenderloin (thăn chuột) also work. Cut along the grain into strips
+      about 15 cm (6 in) long and 4–5 cm (1½–2 in) wide.
+  - item: Cilantro roots (rễ ngò rí)
+    amount: "4"
+    changed: true
+  - item: Garlic
+    amount: 4 cloves
+    changed: true
+  - item: Shallot (hành khô)
+    amount: "1"
+    changed: true
+  - item: Fresh ginger
+    amount: 1 thin slice
+    changed: true
+  - item: Salt
+    amount: 1 tsp (5 ml)
+    changed: false
+  - item: Seasoning powder (hạt nêm)
+    amount: 1 tsp (5 ml)
+    changed: true
+    note: The pork- or chicken-based seasoning granules found in most Vietnamese kitchens.
+  - item: Pepper (hạt tiêu)
+    amount: 1 tsp (5 ml)
+    changed: true
+  - item: Five-spice powder (ngũ vị hương)
+    amount: ½ tsp (2.5 ml)
+    changed: false
+  - item: Red fermented bean curd (chao đỏ)
+    amount: 1–2 cubes, mashed with a little of their red brine
+    changed: true
+    note: >-
+      Brings a savoury, winey depth and a first layer of red. This recipe has no ground bean
+      paste, so the bean curd supplies the fermented flavour the 1959 recipe got from it.
+  - item: Oyster sauce (dầu hào)
+    amount: 2 tbsp (30 ml)
+    changed: true
+  - item: Soy sauce (nước tương)
+    amount: 3 tbsp (45 ml)
+    changed: false
+    note: One soy sauce instead of the Cantonese light and dark pair.
+  - item: Glutinous rice wine (rượu nếp)
+    amount: 2 tbsp (30 ml)
+    changed: true
+    note: >-
+      Takes the place of the Cantonese white spirit. Shaoxing wine or Mai Quế Lộ (rose wine)
+      are common alternatives.
+  - item: Honey
+    amount: 2 tbsp (30 ml)
+    changed: true
+    note: Honey and malt syrup do the sweetening here instead of white sugar.
+  - item: Sesame oil
+    amount: 1 tbsp (15 ml)
+    changed: true
+  - item: Malt syrup (mạch nha)
+    amount: 1 tbsp (15 ml)
+    changed: false
+    note: >-
+      The 1959 recipe brushes maltose on only after roasting; Vietnamese cooks stir it into the
+      marinade.
+  - item: Annatto oil (dầu màu điều) or red yeast rice powder (bột hồng cúc)
+    amount: About 1⅔ tbsp (25 ml) annatto oil, or 1 tsp (5 ml) red yeast rice powder
+    changed: true
+    note: >-
+      Optional; it is only for colour. The Hoa-style source uses red yeast rice powder and
+      names annatto oil as the swap. The annatto amount is scaled from VnExpress's Hội An pork
+      (1 tbsp per 600 g). The VnExpress oven recipe uses more of the same powder (1 tbsp for
+      1.3–1.4 kg), and Helen Le uses only the red bean curd.
+  - item: Sugar (optional)
+    amount: Up to 2 tbsp (about 25 g)
+    changed: false
+    note: >-
+      The Hoa-style recipe has no sugar. Add some if you want the sweeter flavour of shop
+      xá xíu.
+  - item: Water, for the sauce
+    amount: About 120 ml (½ cup)
+    changed: true
+steps:
+  - text: >-
+      Leave the pork in lightly salted water for 15–20 minutes, then rinse it and dry it well.
+    changed: true
+  - text: >-
+      Cut the pork with the grain into strips roughly 15 cm (6 in) long and 4–5 cm (1½–2 in)
+      wide.
+    changed: false
+  - text: >-
+      Whizz the cilantro roots, garlic, shallot and ginger in a blender. Add the salt,
+      seasoning powder, pepper, five-spice, red bean curd, oyster sauce, soy sauce, rice wine,
+      honey, sesame oil, malt syrup and colouring (plus sugar, if using) and blend again until
+      the marinade is smooth.
+    changed: true
+  - text: >-
+      Set aside about 2 tbsp of the marinade in a small covered dish and keep it in the fridge
+      for basting.
+    changed: true
+  - text: >-
+      Put on gloves and massage the rest of the marinade into the pork on all sides. Cover and
+      chill for at least 2 hours, or better overnight; the VnExpress oven recipe asks for 8
+      hours or more.
+    changed: true
+  - text: >-
+      Heat the oven to 180°C (350°F). Set a rack on a foil-lined tray, spread the strips out
+      on it and roast for 25–30 minutes.
+    changed: true
+  - text: >-
+      Flip the strips, brush them with the saved marinade and roast for 15–20 minutes more,
+      adding another coat partway for a deeper colour. The thickest piece should reach 63°C
+      (145°F) inside.
+    changed: true
+  - text: >-
+      Optional: for darker, stickier edges, do as Helen Le does and finish the pork with 10
+      minutes at 250°C (about 480°F). Keep an eye on it, because the honey and malt syrup
+      catch fast.
+    changed: true
+  - text: >-
+      No oven? The Hoa-style recipe is also made khìa-style: simmer the pork in its own
+      marinade in an open pan. Boil it hard at first and skim, then lower the heat and turn the
+      pieces now and then; once the meat is firm and the sauce is sticky, stir constantly, and
+      finish on high heat to coat and colour every piece. VnExpress reports that experienced
+      home cooks find khìa tastier than roasting, because the longer cooking carries the
+      flavour deeper.
+    changed: true
+  - text: >-
+      For a sauce, scrape the leftover marinade into a small pan, add about 120 ml (½ cup)
+      water and boil it hard, because it has touched raw pork, until it thickens a little.
+    changed: true
+  - text: >-
+      Let the pork rest for about 10 minutes, then cut it into thin slices across the grain.
+    changed: false
+  - text: >-
+      Stuff the slices into bánh mì xá xíu with a spoonful of sauce, or serve them on hủ tiếu
+      or noodles, with xôi (sticky rice) or with rice. The pork also fills bánh bao and
+      mooncakes, and leftovers freeze well and reheat in a few minutes in the microwave.
+    changed: true
+origin:
+  title: "Cách làm món xá xíu kiểu người Hoa (Hoa-style xá xíu) — Bùi Thủy, VnExpress (2024)"
+  url: https://vnexpress.net/cach-lam-mon-xa-xiu-kieu-nguoi-hoa-4779944.html
+  note: >-
+    Synthesised from: Cách làm món xá xíu kiểu người Hoa, Bùi Thủy, VnExpress, 10 Aug 2024
+    (https://vnexpress.net/cach-lam-mon-xa-xiu-kieu-nguoi-hoa-4779944.html); Hướng dẫn làm thịt
+    xá xíu bằng lò nướng, Bùi Thủy, VnExpress, 13 Mar 2021
+    (https://vnexpress.net/cach-lam-thit-xa-xiu-bang-lo-nuong-4298427.html); Char Siu – Thịt
+    xá xíu, Helen Le, Helen's Recipes, 20 Apr 2015
+    (https://helenrecipes.com/recipe-char-siu-thit-xa-xiu/); Cách nấu cao lầu Hội An, Bùi Thủy,
+    VnExpress, 13 Mar 2023 (https://vnexpress.net/cao-lau-hoi-an-4580793.html). The 1 kg
+    batch, serving size, aromatic paste, marinade amounts, salt-water soak, strip size, the
+    khìa method, most serving ideas and the freezing tip follow the Hoa-style recipe. It gives
+    no oven temperature, so the 180°C (350°F) roast, reserving 2 tbsp of marinade for basting,
+    the 8-hour marinade, the 10-minute rest and hủ tiếu as a serving idea come from the
+    VnExpress oven recipe. That recipe uses larger 7–8 cm pieces, so its times are an upper
+    limit for these strips, which is why we added the 63°C (145°F) check carried over from our
+    Guangdong recipe page; it is not from these sources. The optional 250°C finish, the boiled
+    sauce (leftover marinade plus about ½ cup water), using red bean curd alone for colour,
+    mashing the bean curd with some of its red liquid and turning the pork before basting
+    come from Helen Le. The sources disagree on sugar (none in the Hoa-style recipe, 2 tbsp in
+    the other two), so sugar is optional. The VnExpress Hội An recipe is a separate braised
+    dish for cao lầu; we used it only for its annatto-oil ratio (1 tbsp per 600 g), scaled to
+    1 kg. Spoon conversions to ml and the 250°C to °F conversion are ours. What is local:
+    Vietnamese cooks keep the Cantonese name and marinade but grind in cilantro root, garlic,
+    shallot and seasoning powder, use red bean curd and glutinous rice wine, and colour the
+    pork with annatto oil or red yeast rice powder. They also khìa (pan-braise) it as an
+    alternative to roasting, and spoon the sauce into bánh mì, noodles and sticky rice.
+# Recipe Lab (/lab/): the answers this recipe's own text supports. Schema: src/content.config.ts.
+lab:
+  cut: { accepts: [shoulder, belly, tenderloin], why: "Pork shoulder; pork belly (ba chỉ) or tenderloin (thăn chuột) also work" }
+  red: { accepts: [nanru], why: "Red fermented bean curd (chao đỏ); the annatto oil or red yeast rice powder is an optional extra, only for colour" }
+  marinate: { accepts: [overnight], why: "Chill for at least 2 hours, or better overnight" }
+  method: { accepts: [oven-roast, simmer, braise], why: "Roasted at 180°C (350°F), or with no oven, khìa: simmered in its own marinade (a pan-braise)" }
+  glaze: { accepts: [glossy], why: "Brushed with the saved marinade (with honey and malt syrup), adding another coat partway" }

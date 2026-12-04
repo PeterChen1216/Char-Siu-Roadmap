@@ -14,7 +14,7 @@
  * Slot (variant "full"): the page header, shown above the stop list.
  */
 import { withBase } from '../../lib/site';
-import { getOrderedStops } from '../stop/stops';
+import { catalogueNo, getOrderedStops } from '../stop/stops';
 import { nameRuns } from './localName';
 import type { GlobeStop } from './types';
 import GlobeMap from './GlobeMap';
@@ -32,7 +32,7 @@ const stops: GlobeStop[] = (await getOrderedStops()).map((entry, index) => {
   const d = entry.data;
   return {
     id: entry.id,
-    num: String(index).padStart(2, '0'),
+    num: catalogueNo(index),
     region: d.region,
     title: d.title,
     href: withBase(`/stops/${entry.id}/`),

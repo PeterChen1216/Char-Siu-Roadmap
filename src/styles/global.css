@@ -5,6 +5,36 @@
  */
 @import './tokens.css';
 
+/* ---------- Serif fallback ---------- */
+/* A Source Serif 4 stand-in with its metrics, for the moment before the webfont arrives
+   (display=swap). Without it the first paint draws headings in Georgia, which is about 15 %
+   wider at 600–700: on a phone a page title such as "Where char siu went" wraps to two lines,
+   then the swap pulls everything below it up one line. Widths measured against Source Serif 4
+   at the Recipe Lab's sizes (t-h1/h2/h3 600–700: 0.857–0.890 of Georgia Bold; 400 at 17 px:
+   1.02–1.04 of Georgia); ascent / descent are Source Serif 4's (1.04 / 0.34) divided by
+   size-adjust. Where Georgia is missing (Android) the face is skipped and the stack goes on as
+   before. Site-wide: tokens.css puts it second in --font-serif. */
+@font-face {
+  font-family: 'Source Serif 4 Fallback';
+  src: local('Georgia Bold'), local('Georgia-Bold');
+  font-weight: 700;
+  font-style: normal;
+  size-adjust: 86.5%;
+  ascent-override: 120.2%;
+  descent-override: 39.3%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Source Serif 4 Fallback';
+  src: local('Georgia');
+  font-weight: 400;
+  font-style: normal;
+  size-adjust: 103%;
+  ascent-override: 101%;
+  descent-override: 33%;
+  line-gap-override: 0%;
+}
+
 /* ---------- Reset ---------- */
 *,
 *::before,
@@ -203,8 +233,7 @@ figcaption {
 }
 
 /* ---------- Accessibility helpers ---------- */
-.sr-only,
-.visually-hidden {
+.sr-only {
   position: absolute !important;
   width: 1px;
   height: 1px;
@@ -240,10 +269,6 @@ figcaption {
 }
 
 /* ---------- Tables ---------- */
-.table-scroll {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-}
 table {
   border-collapse: collapse;
   width: 100%;

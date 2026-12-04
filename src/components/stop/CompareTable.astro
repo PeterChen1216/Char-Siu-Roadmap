@@ -5,7 +5,7 @@
  * place over the serif dish name), row labels in mono on the inset fill
  * (Compare/Row label 55:1267) and value cells with a hairline below
  * (Compare/Cell 55:1549). A local value that differs from the reference gets the
- * "Differs" treatment: olive left bar and semibold text. The note becomes an
+ * "Differs" treatment: green left bar and semibold text. The note becomes an
  * Evidence/Insight callout (55:516) under the table.
  * Below 640px each row stacks into a labelled block (roles keep table semantics).
  *
@@ -78,7 +78,7 @@ const anyDiffers = rows.some((row) => row.differs);
     anyDiffers && (
       <p class="compare__legend t-caption">
         <span class="compare__swatch" aria-hidden="true" />
-        Olive bar: this version differs from the reference.
+        Green bar: this version differs from the reference.
       </p>
     )
   }
@@ -152,7 +152,7 @@ const anyDiffers = rows.some((row) => row.differs);
     position: relative;
     color: var(--color-text-primary);
   }
-  /* Compare/Cell Differs: semibold text and a 3px olive bar on the left */
+  /* Compare/Cell Differs: semibold text and a 3px green bar on the left */
   .compare__cell.is-differs {
     font-weight: 600;
     box-shadow: inset 3px 0 0 var(--color-bg-accent);

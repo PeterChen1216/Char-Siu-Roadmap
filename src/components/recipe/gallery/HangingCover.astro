@@ -1,0 +1,500 @@
+---
+/**
+ * One cookbook on the fairy-light wall (Figma: Gallery/Hanging cover 202:2117 on the walls
+ * 204:2142 / 207:3150): its slice of the string (wire + bulbs), a peg on the wire, cream twine,
+ * an eyelet, the flip card (front = <button aria-pressed>, back = CoverBack) and a level museum
+ * label ("NO. 04 · HAWAIʻI") under it. The label repeats the button's name, so it is hidden from
+ * assistive tech.
+ *
+ * The front button is `disabled` in the HTML and has no aria-pressed: without JavaScript it is
+ * not a control (nothing flips) and stays out of the tab order. gallery-client.ts enables it and
+ * sets aria-pressed.
+ *
+ * Layout: the cell is a grid item and a size container. Everything is measured from the cover
+ * width (--cover-w, 270px on the 1440 desktop wall; ~156px on a 390 phone), with 1 Figma px of
+ * the hanging assembly = --hang-px (= --cover-w / 270). The wire passes through the peg 6px
+ * below its top; the twine drop (24 / 32 / 40 … px) and the rest tilt (±3°) come from
+ * gallery-data.ts and differ between the desktop and phone walls.
+ *
+ * States (set by gallery-client.ts on the <li>):
+ * - .is-open   turned over: rotateY(180°), --dur-flip (520ms) ease-out, hangs level (tilt 0);
+ *              mid-turn the card darkens, most at the edge coming towards you (storyboard 3)
+ * - .is-wide   below 1024px the turned-over card hangs under its string at string width
+ *              (Figma note 09); the client measures --wide-top / --wide-left / --wide-w /
+ *              --wide-pad
+ * Hover / focus-visible swings the cover from the twine top (+4° → −2° → +1° → 0, --dur-swing).
+ * prefers-reduced-motion: no swing, no twinkle, and the flip becomes a --dur-crossfade crossfade.
+ *
+ * Never put `translate` / `rotate` / `scale` in the same rule as `transform` here: the production
+ * CSS minifier drops them (docs/design-system.md). Centre with `left` / margins instead.
+ * Without JS (html:not(.js)) nothing flips: the brief and links show under the label.
+ *
+ * Props
+ * - stop: CollectionEntry<'stops'>
+ * - recipe?: CollectionEntry<'recipes'>
+ * - cover: GalleryCover
+ * - no: string                          catalogue number ("04")
+ * - index: number                       position on the wall (ids, twinkle stagger)
+ * - desktop / phone: { col, k, span }   slot on its string (see stringSlot() in gallery-data.ts)
+ * - eager?: boolean                     load the cover art eagerly
+ */
+import type { CollectionEntry } from 'astro:content';
+import type { GalleryCover, Slot } from './gallery-data';
+import FairyString from './FairyString.astro';
+import CoverFront from './CoverFront.astro';
+import CoverBack from './CoverBack.astro';
+
+interface Props {
+  stop: CollectionEntry<'stops'>;
+  recipe?: CollectionEntry<'recipes'>;
+  cover: GalleryCover;
+  no: string;
+  index: number;
+  desktop: Slot;
+  phone: Slot;
+  eager?: boolean;
+}
+const { stop, recipe, cover, no, index, desktop, phone, eager = false } = Astro.props;
+const region = stop.data.region;
+const base = `cover-${stop.id}`;
+const ids = { name: `${base}-name`, art: `${base}-art`, title: `${base}-title` };
+const { tilt, twine } = cover.hang;
+const vars = [
+  `--d-col: ${desktop.col}`,
+  `--d-k: ${desktop.k}`,
+  `--d-span: ${desktop.span}`,
+  `--p-col: ${phone.col}`,
+  `--p-k: ${phone.k}`,
+  `--p-span: ${phone.span}`,
+  `--tilt-d: ${tilt.desktop}deg`,
+  `--tilt-p: ${tilt.phone}deg`,
+  `--twine-d: ${twine.desktop}`,
+  `--twine-p: ${twine.phone}`,
+].join('; ');
+---
+
+<li class:list={['hang', { 'hang--p-solo': phone.k === 1 }]} style={vars} data-hang>
+  <div class="hang__in" data-hang-in>
+    <FairyString desktop={desktop} phone={phone} index={index} />
+    <span class="hang__peg" aria-hidden="true">
+      <svg viewBox="0 0 10 28" focusable="false">
+        <rect class="hang__peg-jaw" width="4.5" height="28" rx="2"></rect>
+        <rect class="hang__peg-jaw" x="5.5" width="4.5" height="28" rx="2"></rect>
+        <rect class="hang__peg-spring" y="13" width="10" height="2"></rect>
+        <circle class="hang__peg-coil" cx="5" cy="14" r="2"></circle>
+      </svg>
+    </span>
+    <div class="hang__swing" data-swing>
+      <span class="hang__twine" aria-hidden="true"></span>
+      <span class="hang__eyelet" aria-hidden="true"></span>
+      <div class="flip" data-flip>
+        <button
+          type="button"
+          class="flip__front"
+          disabled
+          aria-labelledby={ids.name}
+          aria-describedby={ids.art}
+          data-flip-front
+        >
+          <span class="sr-only" id={ids.name}>No. {no}, {region} cookbook</span>
+          <CoverFront cover={cover} no={no} artId={ids.art} eager={eager} />
+          <span class="flip__hint" aria-hidden="true">
+            Turn over
+            <!-- rotate-clockwise icon (storyboard stage 2); drawn, so it matches on every platform -->
+            <svg class="flip__hint-icon" viewBox="0 0 24 24" focusable="false">
+              <path d="M20 12a8 8 0 1 1-2.34-5.66"></path>
+              <path d="M17.66 2.34v4h-4"></path>
+            </svg>
+          </span>
+        </button>
+        <CoverBack class="flip__back" stop={stop} recipe={recipe} no={no} titleId={ids.title} />
+      </div>
+    </div>
+    <p class="hang__label t-mono-caption" aria-hidden="true" data-hang-label>{`No. ${no} · ${region}`}</p>
+  </div>
+</li>
+
+<style>
+  /* ---------- cell & geometry ---------- */
+  .hang {
+    container-type: inline-size;
+    position: relative;
+    grid-column: span var(--d-span);
+    min-width: 0;
+  }
+  .hang__in {
+    /* this cell's slot on its string (desktop: 3 per string) */
+    --col: var(--d-col);
+    --k: var(--d-k);
+    --per: 3;
+    --tilt: var(--tilt-d);
+    --twine: var(--twine-d);
+    --wire-top: var(--space-24); /* hooks 24px below the string's top (Figma 205:2195) */
+    --sag-r: 0.0467; /* 56px of sag across 1200px */
+    --bulb-scale: 1;
+    --cover-ratio: 0.72;
+    --string-w: calc(var(--k) * 100cqi);
+    --cover-w: min(270px, calc(var(--string-w) / var(--per) * var(--cover-ratio)));
+    --hang-px: calc(var(--cover-w) / 270); /* 1 Figma px of Gallery/Hanging cover */
+    --sag: calc(var(--sag-r) * var(--string-w));
+    --uc: calc((var(--col) + 0.5) / var(--k));
+    --peg-top: calc(var(--wire-top) + 4 * var(--sag) * var(--uc) * (1 - var(--uc)) - 6 * var(--hang-px));
+    --eyelet: max(4px, calc(6 * var(--hang-px)));
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: calc(var(--peg-top) + 28 * var(--hang-px));
+  }
+
+  /* ---------- peg (Gallery/Peg 202:2108), twine, eyelet ---------- */
+  .hang__peg {
+    position: absolute;
+    z-index: 2;
+    top: var(--peg-top);
+    left: 50%;
+    width: calc(10 * var(--hang-px));
+    height: calc(28 * var(--hang-px));
+    translate: -50% 0;
+  }
+  .hang__peg svg {
+    width: 100%;
+    height: 100%;
+  }
+  .hang__peg-jaw {
+    fill: var(--color-bg-decor);
+  }
+  .hang__peg-spring {
+    fill: var(--color-bg-inverse);
+  }
+  .hang__peg-coil {
+    fill: none;
+    stroke: var(--color-bg-inverse);
+    stroke-width: 1.25;
+  }
+
+  .hang__swing {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: var(--cover-w);
+    rotate: var(--tilt);
+    transform-origin: 50% 0; /* the swing pivots at the top of the twine */
+    perspective: 1400px;
+    transition: rotate var(--dur-slow) var(--ease-out);
+  }
+  .hang__twine {
+    flex: none;
+    width: 1px;
+    height: calc(var(--twine) * var(--hang-px));
+    background: var(--color-bg-page);
+  }
+  .hang__eyelet {
+    flex: none;
+    width: var(--eyelet);
+    height: var(--eyelet);
+    border: 1.5px solid var(--color-bg-decor);
+    border-radius: 50%;
+  }
+
+  /* ---------- the flip card ---------- */
+  /* --flip-p runs 0 → 1 with the turn (same duration and easing as the transform), so effects
+     tied to it peak exactly when the card is edge-on (see the shade below) */
+  @property --flip-p {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+  }
+  .flip {
+    --flip-p: 0;
+    position: relative;
+    width: 100%;
+    transform-style: preserve-3d;
+    transition:
+      transform var(--dur-flip) var(--ease-out),
+      --flip-p var(--dur-flip) var(--ease-out);
+  }
+  .flip__front {
+    position: relative;
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 2px var(--radius-sm) var(--radius-sm) 2px;
+    background: none;
+    color: inherit;
+    text-align: inherit;
+    backface-visibility: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .flip__front:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 4px;
+  }
+  /* The back is the Figma back card at 1:1 (300 wide, real type sizes) and never narrower than
+     the cover; it is centred on the cover, so on the 270px desktop covers it overhangs by 15px
+     a side. That only shows once the card is edge-on, so the flip still reads as one card.
+     Centred with `left`, not `translate` (the minifier drops translate next to transform); the
+     same offset works while it is absolute (closed) and relative (open). */
+  .flip :global(.flip__back) {
+    position: absolute;
+    top: 0;
+    left: calc((100% - max(100%, 300px)) / 2);
+    width: max(100%, 300px);
+    min-height: 100%;
+    transform: rotateY(180deg);
+    backface-visibility: hidden;
+  }
+
+  /* Mid-turn shade (storyboard stage 3, 170:466): the card darkens (Figma "Shade": bg/inverse
+     at 35%) and the edge coming towards you goes dark (Figma "Edge"). rotateY(+) brings the
+     front's left edge and the back's right (spine) edge forward. Opacity follows
+     (4p(1 − p))², 0 at rest and 1 edge-on. Decorative; off with reduced motion and without JS. */
+  .flip__front::after,
+  .flip :global(.flip__back)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background:
+      linear-gradient(to right, var(--color-bg-inverse) 0 6%, transparent 6%),
+      color-mix(in srgb, var(--color-bg-inverse) 35%, transparent);
+    opacity: calc(16 * var(--flip-p) * var(--flip-p) * (1 - var(--flip-p)) * (1 - var(--flip-p)));
+    pointer-events: none;
+  }
+  .flip :global(.flip__back)::after {
+    background:
+      linear-gradient(to left, var(--color-bg-inverse) 0 6%, transparent 6%),
+      color-mix(in srgb, var(--color-bg-inverse) 35%, transparent);
+  }
+
+  /* hint pill on hover / keyboard focus (storyboard step 2) */
+  .flip__hint {
+    position: absolute;
+    top: 66%;
+    left: 50%;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-12);
+    border-radius: var(--radius-full);
+    background: color-mix(in srgb, var(--color-bg-night) 88%, transparent);
+    color: var(--color-text-on-inverse);
+    font-family: var(--font-sans);
+    font-size: var(--t-ui-size);
+    line-height: var(--t-ui-line);
+    font-weight: 600;
+    white-space: nowrap;
+    translate: -50% 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--dur-base) var(--ease-out);
+  }
+  .flip__hint-icon {
+    flex: none;
+    width: 1em;
+    height: 1em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .flip__front:focus-visible .flip__hint {
+    opacity: 1;
+  }
+  @media (hover: hover) {
+    .flip__front:hover .flip__hint {
+      opacity: 1;
+    }
+  }
+
+  /* museum label: level, under the swinging cover; wraps greedily like Figma ("NO. 01 · NORTH /
+     AMERICA" on phones), "No. 01 ·" is held together with no-break spaces in the markup */
+  .hang__label {
+    max-width: 100%;
+    padding-inline: var(--space-4);
+    margin: var(--space-16) 0 0;
+    color: var(--color-text-on-inverse);
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  /* ---------- turned over ---------- */
+  .hang.is-open {
+    z-index: 1;
+  }
+  .hang.is-open .hang__swing {
+    rotate: 0deg;
+  }
+  .hang.is-open .flip {
+    --flip-p: 1;
+    transform: rotateY(180deg);
+  }
+  .hang.is-open .flip__front {
+    position: absolute;
+    inset: 0 0 auto;
+  }
+  .hang.is-open .flip :global(.flip__back) {
+    position: relative;
+    min-height: calc(var(--cover-w) * 4 / 3);
+  }
+
+  /* below 1024px the turned-over card hangs under its string, string-wide (Figma note 09) */
+  .hang.is-wide {
+    padding-bottom: var(--wide-pad, 0px);
+  }
+  .hang.is-wide .hang__twine {
+    height: calc(var(--wide-top) - var(--eyelet));
+  }
+  .hang.is-wide .flip {
+    position: absolute;
+    z-index: 2;
+    top: var(--wide-top);
+    left: var(--wide-left);
+    width: var(--wide-w);
+  }
+  .hang.is-wide .flip__front {
+    left: calc(50% - var(--cover-w) / 2);
+    width: var(--cover-w);
+  }
+  .hang.is-wide .flip :global(.flip__back) {
+    left: 0;
+    width: 100%;
+    min-height: 0;
+  }
+  .hang.is-wide .hang__label {
+    visibility: hidden;
+  }
+
+  /* ---------- motion ---------- */
+  @media (prefers-reduced-motion: no-preference) {
+    @media (hover: hover) {
+      .hang:not(.is-open):hover .hang__swing {
+        animation: gallery-swing var(--dur-swing) ease-out;
+      }
+    }
+    .hang:not(.is-open):has(.flip__front:focus-visible) .hang__swing {
+      animation: gallery-swing var(--dur-swing) ease-out;
+    }
+  }
+  /* Figma note 05: +4° → −2° → +1° → 0, damped, around the rest tilt */
+  @keyframes gallery-swing {
+    0% {
+      rotate: var(--tilt);
+    }
+    18% {
+      rotate: calc(var(--tilt) + 4deg);
+    }
+    45% {
+      rotate: calc(var(--tilt) - 2deg);
+    }
+    72% {
+      rotate: calc(var(--tilt) + 1deg);
+    }
+    100% {
+      rotate: var(--tilt);
+    }
+  }
+
+  /* reduced motion: no swing, no shade, and the flip is a crossfade (overrides global.css) */
+  @media (prefers-reduced-motion: reduce) {
+    .hang__swing {
+      transition: none;
+    }
+    .flip__front::after,
+    .flip :global(.flip__back)::after {
+      display: none;
+    }
+    .flip,
+    .hang.is-open .flip {
+      transform: none;
+      transition: none;
+    }
+    .flip__front,
+    .flip :global(.flip__back) {
+      backface-visibility: visible;
+      transition-property: opacity, visibility;
+      transition-timing-function: linear;
+      transition-duration: var(--dur-crossfade), 0s !important;
+    }
+    /* The face that appears is visible at once (gallery-client focuses it in the same frame);
+       the face that goes stays visible until it has faded out. */
+    .flip__front,
+    .hang.is-open .flip :global(.flip__back) {
+      transition-delay: 0s, 0s;
+    }
+    .flip :global(.flip__back),
+    .hang.is-open .flip__front {
+      transition-delay: 0s, var(--dur-crossfade);
+    }
+    .flip :global(.flip__back) {
+      transform: none;
+      opacity: 0;
+      visibility: hidden;
+    }
+    .hang.is-open .flip :global(.flip__back) {
+      opacity: 1;
+      visibility: visible;
+    }
+    .hang.is-open .flip__front {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+
+  /* ---------- phones: two covers per string (Figma 207:3150) ----------
+     767.98px is the wall's phone breakpoint, also in FairyString.astro and RecipeGallery.astro;
+     below 1023.98px an open card hangs under its string (WIDE_QUERY in gallery-client.ts). */
+  @media (max-width: 767.98px) {
+    .hang {
+      grid-column: span var(--p-span);
+    }
+    .hang__in {
+      --col: var(--p-col);
+      --k: var(--p-k);
+      --per: 2;
+      --tilt: var(--tilt-p);
+      --twine: var(--twine-p);
+      --wire-top: var(--space-16);
+      --sag-r: 0.067; /* 24px across 358px */
+      --bulb-scale: 0.85;
+      --cover-ratio: 0.87; /* 156px covers in 179px cells */
+    }
+    .flip__hint {
+      font-size: var(--t-caption-size);
+      line-height: var(--t-caption-line);
+    }
+  }
+
+  /* ---------- without JavaScript: nothing flips; brief and links under the label ---------- */
+  :global(html:not(.js)) .hang__swing,
+  :global(html:not(.js)) .flip {
+    display: contents;
+  }
+  :global(html:not(.js)) .flip__front {
+    width: var(--cover-w);
+    rotate: var(--tilt);
+    transform-origin: 50% 0;
+    cursor: default;
+  }
+  :global(html:not(.js)) .flip__hint,
+  :global(html:not(.js)) .flip__front::after,
+  :global(html:not(.js)) .flip :global(.flip__back)::after {
+    display: none;
+  }
+  :global(html:not(.js)) .hang__label {
+    order: 1;
+  }
+  :global(html:not(.js)) .flip :global(.flip__back) {
+    order: 2;
+    position: static;
+    width: var(--cover-w);
+    min-height: 0;
+    margin-top: var(--space-12);
+    transform: none;
+    backface-visibility: visible;
+  }
+</style>

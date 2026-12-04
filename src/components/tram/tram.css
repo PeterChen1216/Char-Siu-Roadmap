@@ -1,0 +1,87 @@
+/*
+ * Ding Ding tram art: colour classes for the markup in tram-art.ts.
+ * Global on purpose: the SVG markup is injected with set:html, so Astro's
+ * scoped styles would not reach it. Every class is prefixed (tr-, dd-, fd-).
+ */
+
+/* the tram: fixed colours, like the --food-* colours of the char siu art */
+.tr-body {
+  fill: var(--tram-body);
+}
+.tr-deep {
+  fill: var(--tram-deep);
+}
+.tr-x {
+  fill: var(--tram-extrude);
+}
+.tr-win {
+  fill: var(--tram-window);
+}
+.tr-pole {
+  fill: none;
+  stroke: var(--tram-pole, var(--tram-deep));
+}
+/* a tram parked in the dark depot: its trolley pole is drawn light so it reads */
+.dd-night {
+  --tram-pole: var(--sage-400);
+}
+
+/* street furniture and the depot: palette colours or the parent's text colour */
+.dd-g9 {
+  fill: var(--olive-900);
+}
+.dd-cr {
+  fill: var(--cream-50);
+}
+.dd-c1 {
+  fill: var(--cream-100);
+}
+.dd-s4 {
+  fill: var(--sage-400);
+}
+.dd-ink {
+  fill: var(--ink-900);
+}
+.dd-wh {
+  fill: var(--white);
+}
+.dd-shade {
+  fill: var(--ink-900);
+}
+.dd-ks {
+  fill: none;
+  stroke: var(--sage-400);
+}
+.dd-kcur {
+  fill: none;
+  stroke: currentColor;
+}
+.dd-cur {
+  fill: currentColor;
+}
+/* lettering inside the drawings: the wall faces (Chiron Hei HK subset, Barlow Condensed) */
+.dd-zh {
+  font-family: var(--font-yue-wall);
+  font-weight: 700;
+}
+.dd-en {
+  font-family: var(--font-wall);
+  font-weight: 800;
+}
+
+/* the char siu hanging in the siu mei shop window */
+.fd-strip {
+  fill: var(--food-lacquer);
+  stroke: var(--food-char);
+}
+.fd-chr {
+  fill: var(--food-char);
+}
+.fd-glz {
+  fill: none;
+  stroke: var(--food-glaze);
+}
+.fd-shn {
+  fill: none;
+  stroke: var(--food-shine);
+}

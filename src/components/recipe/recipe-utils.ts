@@ -53,10 +53,20 @@ export function splitLocalName(localName: string): { script: string; roman?: str
   return { script: localName };
 }
 
-/** Two-digit stop number by roadmap position: Guangdong (order 0) is "00". */
-export function stopNumber(stopId: string, stopsInOrder: { id: string }[]): string | undefined {
-  const index = stopsInOrder.findIndex((s) => s.id === stopId);
-  return index < 0 ? undefined : String(index).padStart(2, '0');
+/**
+ * A recipe's `serves` value split into a label and a value. Bun recipes give a
+ * yield ("Makes 12 large buns") instead of a head count, so they keep their own verb.
+ */
+export function servesParts(serves: string): { label: string; value: string } {
+  const match = serves.trim().match(/^(makes|yields?)\s+(.+)$/i);
+  if (match) return { label: match[1][0].toUpperCase() + match[1].slice(1).toLowerCase(), value: match[2] };
+  return { label: 'Serves', value: serves.trim() };
+}
+
+/** "Serves 4", "Makes 12 large buns". */
+export function servesText(serves: string): string {
+  const { label, value } = servesParts(serves);
+  return `${label} ${value}`;
 }
 
 /** "1 step", "5 steps". */
@@ -67,4 +77,45 @@ export function plural(count: number, noun: string): string {
 /** An `interactiveGame` value that is a real link (URL or site path), not an in-page anchor. */
 export function isLink(value: string): boolean {
   return /^(https?:)?\//.test(value);
+}
+
+/** Drop a leading "The " so a region reads after "the" ("Visit the Philippines stop"). */
+export function regionAfterThe(region: string): string {
+  return region.replace(/^The\s+/, '');
+}
+
+/** A run of a source note; a bare URL in the note becomes a run with `href`. */
+export interface LinkRun {
+  text: string;
+  href?: string;
+}
+
+// The notes cite URLs in brackets: "(https://…);". A URL stops at a space or bracket.
+const NOTE_URL = /https?:\/\/[^\s()]+/g;
+// The two lead-ins the notes use; each starts a new paragraph.
+const NOTE_BREAK = /(?=How the sources were reconciled:|What is local:)/;
+
+/** Split one paragraph into text runs and URL runs. */
+function linkRuns(text: string): LinkRun[] {
+  const runs: LinkRun[] = [];
+  let last = 0;
+  for (const match of text.matchAll(NOTE_URL)) {
+    // sentence punctuation after a URL stays in the text: "…/manapua/);"
+    const href = match[0].replace(/[.,;:]+$/, '');
+    if (match.index > last) runs.push({ text: text.slice(last, match.index) });
+    runs.push({ text: href, href });
+    last = match.index + href.length;
+  }
+  if (last < text.length) runs.push({ text: text.slice(last) });
+  return runs;
+}
+
+/**
+ * A recipe's `origin.note` as paragraphs of runs: a new paragraph starts at
+ * "How the sources were reconciled:" and at "What is local:", and every bare
+ * URL is a run with `href`. The text is unchanged: joining every run's text
+ * gives back the note.
+ */
+export function noteParagraphs(note: string): LinkRun[][] {
+  return note.split(NOTE_BREAK).filter(Boolean).map(linkRuns);
 }

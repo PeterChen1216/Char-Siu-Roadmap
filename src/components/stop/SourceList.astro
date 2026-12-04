@@ -108,6 +108,11 @@ const { sources } = Astro.props;
   .source__note {
     color: var(--color-text-secondary);
   }
+  /* on the sage highlight, secondary grey is 6.5:1; primary keeps it at AAA */
+  .source:target .source__nolink,
+  .source:target .source__note {
+    color: var(--color-text-primary);
+  }
 
   @media (max-width: 760px) {
     .sources {

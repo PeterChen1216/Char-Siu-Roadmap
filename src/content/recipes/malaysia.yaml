@@ -1,0 +1,147 @@
+stop: malaysia
+name: Kuala Lumpur Char Siew (Dark, Sticky, Caramelised)
+localName: 叉烧 (char siew)
+serves: "4"
+interactiveGame: "/lab/"
+ingredients:
+  - item: Skinless pork belly
+    amount: 800 g
+    changed: true
+    note: >-
+      Cut into long strips about 3 cm thick. Huang Kitchen (Petaling Jaya) picks belly for the
+      juiciest, fattiest result; Malaysian Chinese Kitchen and Taste of Asian Food use pork
+      shoulder, which also works. The 1959 Guangzhou recipe used leg or shoulder.
+  - item: Oyster sauce
+    amount: 2 Tbsp
+    changed: true
+    note: Not in the 1959 recipe; Huang Kitchen and Taste of Asian Food both lean on it for savouriness.
+  - item: Light soy sauce
+    amount: 1 Tbsp (15 ml)
+    changed: false
+  - item: Dark soy sauce
+    amount: 1 Tbsp (15 ml)
+    changed: false
+    note: >-
+      Gives the dark, lacquered colour. Taken from Huang Kitchen's 2014 card, where the author
+      explains that its "black sauce" is dark soy; Malaysian Chinese Kitchen also darkens its glaze
+      with dark soy. Huang Kitchen's 2022 card leaves it out.
+  - item: Sugar or brown sugar
+    amount: 3 Tbsp
+    changed: false
+  - item: Garlic and shallot, grated
+    amount: 1 Tbsp (about 2 cloves garlic and 1 shallot)
+    changed: true
+  - item: Taucheo (yellow bean sauce)
+    amount: 1 Tbsp
+    changed: false
+    note: The Malaysian name for the fermented soybean paste that the 1959 recipe also uses.
+  - item: Hoisin sauce
+    amount: 1 Tbsp
+    changed: false
+  - item: Red fermented bean curd (nam yue)
+    amount: 1 piece, plus 1 Tbsp of its liquid
+    changed: true
+    note: >-
+      Not in the 1959 recipe. Taste of Asian Food colours with red yeast rice instead, and
+      Malaysian Chinese Kitchen leaves red out altogether, so skip it for a browner, less red finish.
+  - item: Chinese cooking wine (Shaoxing)
+    amount: 1 Tbsp (15 ml)
+    changed: true
+    note: Replaces the 1959 recipe's 40% white spirit or rose wine.
+  - item: Sesame oil
+    amount: 1 tsp
+    changed: true
+  - item: Maltose
+    amount: 100 g (4 Tbsp)
+    changed: false
+    note: >-
+      Melted with the 25 ml water. All three sources build the sticky glaze on maltose;
+      Huang Kitchen and Malaysian Chinese Kitchen name honey as the fallback, and Huang Kitchen warns
+      against swapping in plain sugar.
+  - item: Water
+    amount: 25 ml for the maltose, plus a little for the roasting tray
+    changed: false
+steps:
+  - text: >-
+      Put the maltose and 25 ml water in a small pan over low heat and stir until the maltose
+      melts into a runny syrup. Set it aside to cool.
+    changed: true
+  - text: >-
+      Rinse and dry the pork, cut it into long strips about 3 cm thick, and stab each strip
+      all over with a fork.
+    changed: false
+  - text: >-
+      In a bowl, combine the cooled syrup with the oyster sauce, both soy sauces, sugar, garlic
+      and shallot, taucheo, hoisin, the mashed bean curd and its liquid, the wine and the sesame
+      oil.
+    changed: true
+  - text: >-
+      Coat the pork in this marinade, cover, and refrigerate it overnight (at least 8 hours),
+      turning the strips once or twice. Avoid going much beyond a day, which Huang Kitchen
+      says toughens the meat.
+    changed: true
+  - text: >-
+      An hour before roasting, take the pork out of the fridge. Heat the oven to 220°C (425°F)
+      and set a rack over a foil-lined tray with a splash of water in the bottom, which keeps
+      the drips from smoking.
+    changed: true
+  - text: >-
+      Lift the strips onto the rack, saving all the marinade in the bowl, and roast for 15
+      minutes.
+    changed: true
+  - text: >-
+      Meanwhile, bring the saved marinade to a boil in a small pan, then simmer it on low for
+      about 5 minutes, stirring so it does not catch, until it is thick and shiny. Boiling it
+      makes it safe to use as a glaze and a sauce.
+    changed: true
+  - text: >-
+      Glaze one side of the pork, flip, glaze the other side and return it to the oven for 5
+      minutes. Do this five times in all, about 40 minutes of roasting altogether, until the
+      pork is dark, sticky and lightly charred at the edges and the thickest strip reads at
+      least 63°C (145°F).
+    changed: true
+  - text: >-
+      Rest the pork for about 10 minutes, then cut it across the grain at a slight angle.
+    changed: false
+  - text: >-
+      Serve it over steamed rice, or KL-style on dry ("kon lou") wantan mee, with the rest of
+      the glaze spooned on top. Hawkers often add char siew drippings to the dark soy dressing
+      that coats the noodles.
+    changed: true
+origin:
+  title: "Oven Grilled Char Siew (Chinese BBQ Pork) — Huang Kitchen, Angie Liew (Petaling Jaya), 2022"
+  url: https://huangkitchen.com/oven-grilled-char-siew-chinese-bbq-pork/
+  note: >-
+    Synthesised from: Oven Grilled Char Siew (Chinese BBQ Pork), Huang Kitchen, 2022
+    (https://huangkitchen.com/oven-grilled-char-siew-chinese-bbq-pork/); Oven Grilled Char Siew
+    (Chinese Barbecue Pork), Huang Kitchen, 2014
+    (https://huangkitchen.com/oven-grilled-char-siew-chinese-barbecue-pork/); Char Siu (Chinese
+    Barbecue Pork), Malaysian Chinese Kitchen, Linda Ooi
+    (https://www.malaysianchinesekitchen.com/char-siu-chinese-barbecue-pork/); Char Siu 叉烧, Taste
+    of Asian Food, KP Kwan (https://tasteasianfood.com/char-siu-chinese-barbecue-pork/). Huang
+    Kitchen's 2022 card gives the base quantities, the 220°C oven, the 15-minute first roast,
+    the boiled-marinade glaze and the five 5-minute basting rounds (40 minutes in all); the
+    425°F figure is from its 2014 card. Dark soy is added back from the 2014 card and from Linda
+    Ooi's glaze for a darker colour. The 2014 card's egg is left out because the 2022 update
+    and the other two recipes do not use it. The sources disagree on marinating time (Malaysian
+    Chinese Kitchen: 4 hours to overnight; Huang Kitchen: at least 8 hours but not past 24; Taste
+    of Asian Food: overnight, ideally 24 hours or more), so we use overnight and keep Huang
+    Kitchen's one-day limit. Their maltose works out at about 100–135 g per 800 g of pork, so
+    Huang Kitchen's 100 g is kept. None of the sources gives a doneness temperature, so the
+    63°C (145°F) check is this site's own food-safety line, the same one added to the 1959
+    recipe. The char siew drippings in the wantan mee dressing come from this stop's own
+    research (Malay Mail, SCMP), not from these recipes. What is local: each cook has a tie to
+    the Klang Valley. Angie Liew is based in Petaling Jaya. Linda Ooi hails from Kuala Lumpur
+    and says her version is more like the char siu she ate as a child from a corner coffee shop
+    in Section 17, Petaling Jaya. KP Kwan, who was born in Hong Kong and moved to Malaysia at a
+    young age, improved his recipe to come as close as possible to the char siu of one of the
+    best Cantonese restaurants in Kuala Lumpur. They use Malaysian pantry staples such as
+    taucheo and oyster sauce, and repeated maltose basting gives a dark, sticky, lightly
+    charred finish.
+# Recipe Lab (/lab/): the answers this recipe's own text supports. Schema: src/content.config.ts.
+lab:
+  cut: { accepts: [belly, shoulder], why: "Skinless pork belly; pork shoulder also works" }
+  red: { accepts: [nanru, hongqu, soy], why: "Red fermented bean curd (nam yue); Taste of Asian Food colours with red yeast rice instead, and Malaysian Chinese Kitchen leaves red out altogether (skip it)" }
+  marinate: { accepts: [overnight], why: "Refrigerate it overnight (at least 8 hours)" }
+  method: { accepts: [oven-roast], why: "Roasted in a 220°C (425°F) oven" }
+  glaze: { accepts: [charred], why: "Glazed five times until dark, sticky and lightly charred at the edges" }

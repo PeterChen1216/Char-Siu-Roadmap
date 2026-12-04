@@ -58,6 +58,7 @@ const image = d.media.image;
 
   <div class="stop-card__text">
     <Heading class="stop-card__name t-h2" style={`--fit-ems: ${fitEms(d.localName.script)}`}>
+      <span class="sr-only">{d.region}: </span>
       <LocalName script={d.localName.script} language={d.localName.language} />
     </Heading>
     <p class="stop-card__gloss t-dict">

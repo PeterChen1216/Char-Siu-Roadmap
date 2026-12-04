@@ -79,7 +79,12 @@ const imageSrc = image ? (image.src.startsWith('http') ? image.src : withBase(im
   <div class:list={['stop-hero__media', { 'stop-hero__media--empty': !video && !image }]}>
     {
       video ? (
-        <LiteYouTube url={video.url} title={video.caption ?? `${d.region} video`} class="stop-hero__video" />
+        <LiteYouTube
+          url={video.url}
+          title={video.caption ?? `${d.region} video`}
+          source={video.source}
+          class="stop-hero__video"
+        />
       ) : image ? (
         <figure class="stop-figure">
           <img class="stop-figure__img" src={imageSrc} alt={image.alt} loading="eager" decoding="async" />

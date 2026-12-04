@@ -1,0 +1,173 @@
+---
+/**
+ * Type layer of Gallery/Cover · 05 Japan (Figma component 172:931, "Type" frame 196:2082).
+ * Izakaya wall: the place name is lettered on the hinoki signboard that hangs from the nail
+ * (the board, its nail and string, the tall チャーシュー plaque and the ramen bowl are all in
+ * the Art). Head and Foot are cream on the dark olive wall; the title is olive ink on the
+ * light wood.
+ *
+ * Figma Type frame: padding 16 / 12, Head (Mono/Label), Title zone (flex 1, title block 138 wide,
+ * centred), Foot (dish line + 24px seal). Every size is in cover units (--cu = 1 Figma px).
+ *
+ * Props: CoverTypeProps { cover, no } — see the contract at the top of ../CoverFront.astro.
+ */
+import type { CoverTypeProps } from '../gallery-data';
+import MarkSmall from '../../../../assets/logo/mark-small.svg';
+
+type Props = CoverTypeProps;
+const { cover, no } = Astro.props;
+const t = cover.type;
+---
+
+<span class="type">
+  <span class="head ff-mono">
+    <span class="series">{t.series}</span>
+    <span class="no">{`NO. ${no}`}</span>
+  </span>
+  <span class="zone">
+    <span class="title ff-serif">
+      <span class="place">{t.place}</span>
+      {t.placeLocal && <span class="place-local" lang={t.placeLocal.lang}>{t.placeLocal.text}</span>}
+    </span>
+  </span>
+  <span class="foot">
+    <span class="dish-line">
+      <span class="dish ff-serif" lang={t.dish.lang}>{t.dish.text}</span>
+      {
+        t.dishLocal && (
+          <>
+            <span class="sep ff-sans">·</span>
+            <span class="dish-local ff-sans" lang={t.dishLocal.lang}>
+              {t.dishLocal.text}
+            </span>
+          </>
+        )
+      }
+    </span>
+    <MarkSmall class="seal" aria-hidden="true" focusable="false" />
+  </span>
+</span>
+
+<style>
+  .type {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: calc(16 * var(--cu)) calc(12 * var(--cu));
+  }
+
+  /* Head: Mono/Label 12/16, +8%, uppercase, cream on the dark wall; series wraps at 150 */
+  .head {
+    display: flex;
+    flex: none;
+    align-items: flex-start;
+    justify-content: space-between;
+    overflow: clip;
+    font-size: calc(12 * var(--cu));
+    line-height: calc(16 * var(--cu));
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-on-inverse);
+    /* Plex Mono sits 1px lower in its 16px line in Figma than in browsers (measured) */
+    translate: 0 calc(1 * var(--cu));
+  }
+  .series {
+    flex: none;
+    width: calc(150 * var(--cu));
+  }
+  .no {
+    flex: none;
+    /* Figma puts no tracking after the last letter, so the right edge lines up */
+    margin-inline-end: -0.08em;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  /* Title zone: fills the space between Head and Foot, title block centred on the signboard */
+  .zone {
+    display: flex;
+    flex: 1 0 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    overflow: clip;
+  }
+  .title {
+    display: flex;
+    flex-direction: column;
+    gap: calc(4 * var(--cu));
+    align-items: center;
+    width: calc(138 * var(--cu));
+    text-align: center;
+    overflow-wrap: break-word;
+  }
+  .title > span {
+    display: block;
+    width: 100%;
+  }
+  /* EN/H1: Source Serif 4 Bold 48/56, -0.5%; optical size held at the Figma size */
+  .place {
+    font-size: calc(48 * var(--cu));
+    line-height: calc(56 * var(--cu));
+    font-weight: 700;
+    letter-spacing: -0.005em;
+    font-variation-settings: 'opsz' 48;
+    color: var(--color-text-heading);
+  }
+  /* 日本: Noto Serif JP SemiBold 21/30 (lang="ja" picks the face through .ff-serif) */
+  .place-local {
+    font-size: calc(21 * var(--cu));
+    line-height: calc(30 * var(--cu));
+    font-weight: 600;
+    color: var(--color-text-secondary);
+  }
+
+  /* Foot: dish line on the left, publisher seal on the right */
+  .foot {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    overflow: clip;
+  }
+  .dish-line {
+    display: flex;
+    gap: calc(8 * var(--cu));
+    align-items: baseline;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: clip;
+    color: var(--color-text-on-inverse);
+  }
+  .dish-line > span {
+    flex: none;
+  }
+  /* EN/Dictionary: Source Serif 4 Italic 20/28 */
+  .dish {
+    font-size: calc(20 * var(--cu));
+    line-height: calc(28 * var(--cu));
+    font-weight: 400;
+    font-style: italic;
+    font-variation-settings: 'opsz' 20;
+  }
+  /* EN/Small (Inter 15/24) for the dot; Noto Sans JP Regular 15/24 for チャーシュー */
+  .sep,
+  .dish-local {
+    font-size: calc(15 * var(--cu));
+    line-height: calc(24 * var(--cu));
+    font-weight: 400;
+  }
+  /* the Figma Separator box is 5 wide (its Inter has a wider middle dot than the web font) */
+  .sep {
+    min-width: calc(5 * var(--cu));
+  }
+  /* Publisher seal: Logo/B/Mark Size=Small, cream on the dark wall */
+  .seal {
+    flex: none;
+    width: calc(24 * var(--cu));
+    height: calc(24 * var(--cu));
+    color: var(--color-text-on-inverse);
+  }
+</style>

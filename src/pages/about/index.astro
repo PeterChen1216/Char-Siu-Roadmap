@@ -3,7 +3,7 @@
  * /about/: the footer's About column lands here.
  * - #team         Creator Team
  * - #sources      Sources & credits: every stop's sources (from the stop YAML),
- *                 the recipe source, and credits for art, map data, type and video
+ *                 the recipe sources, and credits for art, map data, type and video
  * - #corrections  Corrections Submission: points to the project's GitHub issues
  *                 (no form, so the site collects no personal data)
  */
@@ -28,6 +28,10 @@ const stopSources = stops
 const sourceCount = stopSources.reduce((sum, { stop }) => sum + stop.data.sources.length, 0);
 const imageCredits = stops.flatMap((stop) =>
   stop.data.media.image ? [{ region: stop.data.region, credit: stop.data.media.image.credit }] : [],
+);
+// "Bon Appétit (Hong Kong)" for each stop video whose YAML names its channel (media.video.source)
+const videoCredits = stops.flatMap((stop) =>
+  stop.data.media.video?.source ? [`${stop.data.media.video.source} (${stop.data.region})`] : [],
 );
 const recipes = await getCollection('recipes');
 
@@ -78,7 +82,7 @@ const stamps = [
       id="sources-title"
       kicker={`Sources & credits · ${sourceCount} sources`}
       title="Where it comes from"
-      intro="Each stop page numbers its sources next to the story. Here they are in one place, stop by stop, followed by the credits for the recipe, the art, the map and the type."
+      intro="Each stop page numbers its sources next to the story. Here they are in one place, stop by stop, followed by the credits for the recipes, the art, the map and the type."
     />
 
     <div class="stamps" role="group" aria-labelledby="stamps-title">
@@ -128,7 +132,7 @@ const stamps = [
 
     <div class="credits">
       <section class="credits__block" aria-labelledby="credits-recipe">
-        <h3 id="credits-recipe" class="t-h3">Recipe</h3>
+        <h3 id="credits-recipe" class="t-h3">Recipes</h3>
         <ul class="t-small">
           {
             recipes.map((recipe) => (
@@ -164,7 +168,17 @@ const stamps = [
             HK, the Noto families and LXGW WenKai TC (SIL Open Font License), and Permanent Marker (Apache License
             2.0), served by Google Fonts.
           </li>
-          <li>Videos are embedded from YouTube (privacy-enhanced mode) and load only after you press play.</li>
+          <li>
+            Videos are embedded from YouTube (privacy-enhanced mode). The player loads only after you press play; the
+            preview image comes from YouTube's image server.
+          </li>
+          {
+            videoCredits.length > 0 && (
+              <li>
+                Videos by their creators: <MixedText text={videoCredits.join(', ')} />.
+              </li>
+            )
+          }
           {
             imageCredits.map((c) => (
               <li>

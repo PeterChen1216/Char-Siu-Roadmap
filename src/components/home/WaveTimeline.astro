@@ -8,7 +8,8 @@
  * Two drawings from the same data:
  * - wide (Figma layout, 1200 x 200, axis inset 24 each side:
  *   x = 24 + (year − 1840) / 190 × 1152). Keeps at least 880px and scrolls
- *   sideways inside its box when the column is narrower.
+ *   sideways inside its box when the column is narrower; the box is a
+ *   keyboard tab stop only while it scrolls (tabindex set by the script below).
  * - compact (phones and small tablets, under 900px): one lane per wave, labels above each bar,
  *   ticks every 40 years.
  */
@@ -87,7 +88,7 @@ const axisEnd = (width: number, inset: number) => width - inset;
 
 <div class="wave-timeline">
   {/* wide: the Figma drawing */}
-  <div class="wave-timeline__scroll" role="region" aria-label="Wave timeline (scrolls sideways)" tabindex="0">
+  <div class="wave-timeline__scroll" role="region" aria-label="Wave timeline" tabindex="0">
     <svg
       class="wave-timeline__svg wave-timeline__svg--wide"
       viewBox={`0 0 ${W.width} ${W.height}`}
@@ -208,6 +209,18 @@ const axisEnd = (width: number, inset: number) => width - inset;
     </g>
   </svg>
 </div>
+
+<script>
+  // The wide drawing only needs a tab stop (to scroll it by keyboard) while it overflows its box.
+  for (const scroller of document.querySelectorAll<HTMLElement>('.wave-timeline__scroll')) {
+    const update = () => {
+      if (scroller.scrollWidth > scroller.clientWidth) scroller.setAttribute('tabindex', '0');
+      else scroller.removeAttribute('tabindex');
+    };
+    update();
+    if ('ResizeObserver' in window) new ResizeObserver(update).observe(scroller);
+  }
+</script>
 
 <style>
   .wave-timeline__scroll {

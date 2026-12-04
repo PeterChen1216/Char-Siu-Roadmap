@@ -15,6 +15,7 @@ import Card from '../ui/Card.astro';
 import Badge from '../ui/Badge.astro';
 import LocalName from './LocalName.astro';
 import { withBase } from '../../lib/site';
+import { servesText } from '../recipe/recipe-utils';
 
 interface Props {
   recipe: CollectionEntry<'recipes'>;
@@ -34,7 +35,7 @@ const meta = [
 <Card as="article" interactive class="recipe-card">
   <div class="recipe-card__place">
     <p class="t-mono-label">{place}</p>
-    {r.serves && <Badge tone="outline">Serves {r.serves}</Badge>}
+    {r.serves && <Badge tone="outline">{servesText(r.serves)}</Badge>}
   </div>
   {
     r.localName ? (
@@ -62,8 +63,16 @@ const meta = [
 <style>
   .recipe-card__place {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--space-8);
+  }
+  /* a long serves value ("8 (up to 10 as a ramen topping)") wraps instead of widening the page */
+  .recipe-card__place :global(.badge-ui) {
+    white-space: normal;
+    min-width: 0;
+    max-width: 100%;
+    text-align: left;
   }
   .recipe-card__place p {
     flex: 1 1 auto;

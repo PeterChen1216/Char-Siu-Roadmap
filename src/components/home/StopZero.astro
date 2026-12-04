@@ -1,12 +1,13 @@
 ---
 /**
- * Home · Stop 00 (Figma 149:404): divider, the Exhibit/Word stack (53:67)
+ * Home · Stop 00 (Figma 149:404): divider, a tram roll sign as the kicker
+ * (00 廣東 GUANGDONG 1792–1916), the Exhibit/Word stack (53:67)
  * "The word / came / first" in raised wall lettering, four Card/Exhibit
  * (55:438) dictionary cards with scan placeholders and evidence stamps, and
  * the Evidence/Myth callout (55:506).
  */
 import Ornament from '../ui/Ornament.astro';
-import Kicker from '../ui/Kicker.astro';
+import RollSign from '../tram/RollSign.astro';
 import Card from '../ui/Card.astro';
 import EvidenceStamp from '../ui/EvidenceStamp.astro';
 import ImagePlaceholder from './ImagePlaceholder.astro';
@@ -36,9 +37,9 @@ const exhibits: Exhibit[] = [
     evidence: 'documented',
   },
   {
-    scan: 'SCAN · Chalmers 1907 entry, Internet Archive',
+    scan: 'SCAN · Chalmers & Dealy 1907 entry, Internet Archive',
     year: '1907',
-    title: 'Chalmers, English and Cantonese Dictionary',
+    title: 'Chalmers, rev. Dealy, English and Cantonese Dictionary',
     gloss: '(strips of) lean pork roasted on spits — now a food.',
     evidence: 'documented',
   },
@@ -50,6 +51,9 @@ const exhibits: Exhibit[] = [
     evidence: 'documented',
   },
 ];
+
+// the MICHELIN Guide article the myth note quotes (also a Hong Kong stop source)
+const MYTH_SOURCE = 'https://guide.michelin.com/en/article/features/iconic-dish-char-siu-history-recommendation';
 ---
 
 <section id="stop-00" class="stop-zero wrap" aria-labelledby="stop-00-title">
@@ -57,7 +61,7 @@ const exhibits: Exhibit[] = [
 
   <div class="stop-zero__row">
     <div class="word-stack">
-      <Kicker>Stop 00 · Guangdong · 1792–1916</Kicker>
+      <RollSign number="00" zh="廣東" en="Guangdong" years="1792–1916" />
       <hgroup class="word-stack__group">
         <h2 id="stop-00-title" class="word-stack__title t-wall-title">
           <span>The word</span>
@@ -97,7 +101,9 @@ const exhibits: Exhibit[] = [
   <div class="myth" role="note">
     <EvidenceStamp type="story" />
     <p class="myth__text t-body">
-      “A royal recipe from the Zhou dynasty, 3,000 years ago” is repeated online, but no source supports it.
+      The claim that char siu goes back to a royal recipe of the Zhou dynasty, 3,000 years ago, is repeated online.
+      The <a href={MYTH_SOURCE} rel="noopener">MICHELIN Guide</a> repeats it, saying only “according to historical
+      records”, and names no text.
     </p>
   </div>
 </section>

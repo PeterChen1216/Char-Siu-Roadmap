@@ -75,6 +75,8 @@ const extraImage = d.media.video && d.media.image ? d.media.image : undefined;
         region={d.region}
         no={no}
         last={catalogueNo(lastIndex)}
+        position={index + 1}
+        count={lastIndex + 1}
         prev={prev && { href: stopHref(prev), label: `${prevNo} · ${prev.data.region}` }}
         next={next && { href: stopHref(next), label: `${nextNo} · ${next.data.region}` }}
       />
@@ -160,7 +162,7 @@ const extraImage = d.media.video && d.media.image ? d.media.image : undefined;
             id="sources-title"
             kicker="Sources"
             title="Where this comes from"
-            intro="Numbers in the story point here. Notes say why the team chose each source."
+            intro="Numbers in the story point here. Some sources carry a short note on what they cover."
           />
           <SourceList sources={d.sources} />
         </section>

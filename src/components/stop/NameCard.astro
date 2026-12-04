@@ -65,7 +65,7 @@ const stopsLabel = single ? `Stop ${single.no}` : `Stops ${places.map((p) => p.n
           <p class="name-card__place t-caption">
             {single.region} · {stopsLabel}
           </p>
-          <IconLink direction="next" href={single.href} label={`Open the ${single.region} stop`} stretched />
+          <IconLink direction="next" href={single.href} label={`Open stop: ${single.region}`} stretched />
         </>
       ) : (
         <p class="name-card__place t-caption">

@@ -1,0 +1,211 @@
+---
+/**
+ * Type layer of Gallery/Cover · 02 Malaysia (Figma component 171:621, "Type" frame 195:2002).
+ *
+ * Figma layout (cover px, the Type frame is 282 × 400 with 16 padding, items centred), olive
+ * ink on paper labels laid on the kopitiam table:
+ * - Top (space-between, top-aligned): the series tag (bg/surface, 1px border/default,
+ *   radius/sm, 4/8 padding, Mono/Label wrapped in a 136-wide left-aligned box) and the
+ *   volume pill (same, radius full) with "NO. 02"
+ * - Title block (fills the rest, 24 top padding, centred): the dark kopitiam signboard
+ *   (bg/inverse, radius/sm, 4 padding) holding the signboard rule (1px border/default,
+ *   radius/sm, 8/16/4/16 padding) with 马来西亚 (zh-Hans/H3, Noto Serif SC SemiBold 21/30)
+ *   over Malaysia (EN/H1, Source Serif 4 Bold 48/56, -0.5%) in text/on-inverse
+ * - Bottom: a paper label (bg/surface, 1px border/default, radius/sm, 8/12 padding,
+ *   space-between, gap 12) with the dish line (EN/Dictionary italic 20/28, "·" in
+ *   text/secondary, 叉烧 in Noto Serif SC Regular) over "on dry wantan mee" (EN/Caption
+ *   13/20, text/secondary), and the 24px publisher seal (Logo/B/Mark Small, olive)
+ * Strokes are inside strokes that count in the layout, so they are inset box-shadows and the
+ * padding includes the stroke width. Everything is in cover units (--cu, see ../CoverFront.astro).
+ *
+ * Props: CoverTypeProps { cover, no }.
+ */
+import type { CoverTypeProps } from '../gallery-data';
+import MarkSmall from '../../../../assets/logo/mark-small.svg';
+
+type Props = CoverTypeProps;
+const { cover, no } = Astro.props;
+const t = cover.type;
+---
+
+<span class="t02">
+  <span class="t02__top ff-mono">
+    <span class="t02__paper t02__tag">
+      <span class="t02__label t02__series">{t.series}</span>
+    </span>
+    <span class="t02__paper t02__tag t02__pill">
+      <span class="t02__label t02__trim">{`NO. ${no}`}</span>
+    </span>
+  </span>
+
+  <span class="t02__title">
+    <span class="t02__board">
+      <span class="t02__rule ff-serif">
+        {t.placeLocal && <span class="t02__place-local" lang={t.placeLocal.lang}>{t.placeLocal.text}</span>}
+        <span class="t02__place">{t.place}</span>
+      </span>
+    </span>
+  </span>
+
+  <span class="t02__paper t02__bottom">
+    <span class="t02__dish">
+      <span class="t02__dish-line ff-serif">
+        <span class="t02__dish-en" lang={t.dish.lang}>{t.dish.text}</span>
+        {
+          t.dishLocal && (
+            <>
+              <span class="t02__sep">·</span>
+              <span class="t02__dish-local" lang={t.dishLocal.lang}>{t.dishLocal.text}</span>
+            </>
+          )
+        }
+      </span>
+      {t.dishNote && <span class="t02__note ff-sans">{t.dishNote}</span>}
+    </span>
+    <MarkSmall class="t02__seal" aria-hidden="true" focusable="false" />
+  </span>
+</span>
+
+<style>
+  .t02 {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    padding: calc(16 * var(--cu));
+    color: var(--color-text-heading);
+    white-space: nowrap;
+  }
+
+  /* paper labels: bg/surface with a 1px border/default inside stroke, radius/sm */
+  .t02__paper {
+    background: var(--color-bg-surface);
+    box-shadow: inset 0 0 0 calc(1 * var(--cu)) var(--color-border-default);
+    border-radius: calc(4 * var(--cu));
+  }
+
+  /* ---- Top: series tag + volume pill (Mono/Label 12/16, +8%, uppercase) ---- */
+  .t02__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: calc(8 * var(--cu));
+    width: 100%;
+  }
+  .t02__tag {
+    /* 1 stroke + 4/8 padding */
+    display: flex;
+    padding: calc(5 * var(--cu)) calc(9 * var(--cu));
+  }
+  .t02__pill {
+    border-radius: var(--radius-full);
+  }
+  .t02__label {
+    /* Figma sets IBM Plex Mono 1px lower in its 16px line than the browser does */
+    position: relative;
+    top: var(--cu);
+    font-size: calc(12 * var(--cu));
+    line-height: calc(16 * var(--cu));
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  /* CSS tracking also follows the last letter; Figma's text box ends at the glyph */
+  .t02__trim {
+    margin-inline-end: -0.08em;
+  }
+  .t02__series {
+    width: calc(136 * var(--cu));
+    white-space: normal;
+  }
+
+  /* ---- Title block: the kopitiam signboard ---- */
+  .t02__title {
+    flex: 1 0 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding-top: calc(24 * var(--cu));
+  }
+  .t02__board {
+    padding: calc(4 * var(--cu));
+    border-radius: calc(4 * var(--cu));
+    background: var(--color-bg-inverse);
+  }
+  .t02__rule {
+    /* 1px border/default inside stroke + 8/16/4/16 padding */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: calc(9 * var(--cu)) calc(17 * var(--cu)) calc(5 * var(--cu));
+    border-radius: calc(4 * var(--cu));
+    box-shadow: inset 0 0 0 calc(1 * var(--cu)) var(--color-border-default);
+    color: var(--color-text-on-inverse);
+    text-align: center;
+  }
+  .t02__place-local {
+    font-size: calc(21 * var(--cu));
+    line-height: calc(30 * var(--cu));
+    font-weight: 600;
+  }
+  .t02__place {
+    font-size: calc(48 * var(--cu));
+    line-height: calc(56 * var(--cu));
+    font-weight: 700;
+    letter-spacing: -0.005em;
+    /* keep Figma's optical size at every cover width, so the word fits the signboard the same way */
+    font-variation-settings: 'opsz' 48;
+  }
+
+  /* ---- Bottom: dish label + publisher seal ---- */
+  .t02__bottom {
+    /* 1 stroke + 8/12 padding */
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(12 * var(--cu));
+    width: 100%;
+    padding: calc(9 * var(--cu)) calc(13 * var(--cu));
+  }
+  .t02__dish {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .t02__dish-line {
+    display: flex;
+    align-items: center;
+    gap: calc(8 * var(--cu));
+    font-size: calc(20 * var(--cu));
+    line-height: calc(28 * var(--cu));
+    font-weight: 400;
+    font-variation-settings: 'opsz' 20;
+  }
+  .t02__dish-en,
+  .t02__sep {
+    font-style: italic;
+  }
+  .t02__sep,
+  .t02__note {
+    color: var(--color-text-secondary);
+  }
+  .t02__dish-local {
+    /* Figma sets Noto Serif SC 1px lower in its 28px line than the browser does */
+    position: relative;
+    top: var(--cu);
+  }
+  .t02__note {
+    font-size: calc(13 * var(--cu));
+    line-height: calc(20 * var(--cu));
+    font-weight: 400;
+  }
+  .t02__seal {
+    flex-shrink: 0;
+    width: calc(24 * var(--cu));
+    height: calc(24 * var(--cu));
+    color: var(--color-text-heading);
+  }
+</style>

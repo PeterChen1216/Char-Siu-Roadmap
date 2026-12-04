@@ -13,8 +13,8 @@ carriers: Cantonese and Hong Kong immigrants; later, Chinese-American restaurant
 migrationWave: Late-1980s–1990s Hong Kong emigration before the 1997 handover
 summary: >-
   On the North American west coast, char siu travelled with Cantonese and Hong Kong
-  immigrants into Chinatowns and then the suburbs — and, in the age of social media, a
-  single food video can send new crowds to an old barbecue shop.
+  immigrants into Chinatowns and then the suburbs — and today a Chinatown barbecue shop
+  can turn up in a TikTok food review.
 timeline:
   - period: Late 1960s – early 1970s
     heading: Vancouver's barbecue shops fight back
@@ -32,25 +32,27 @@ timeline:
   - period: "1974"
     heading: Kau Kau BBQ opens in Seattle
     body: >-
-      Wai Chow Eng opened Kau Kau BBQ in Seattle's Chinatown–International District. It was
-      an immediate success and Seattle's first Chinese barbecue eatery since WWII.
+      Wai Chow Eng opened Kau Kau BBQ in Seattle's Chinatown–International District (CID).
+      It was an immediate success and Seattle's first Chinese barbecue eatery since WWII.
     sources: [seattleglobalist-kaukau]
   - period: Late 1980s – 1990s
     heading: Hong Kong families move to Richmond
     body: >-
       Worry about the 1997 handover drove a wave of Hong Kong emigration to Greater
-      Vancouver. Many Chinese Canadians moved to suburbs such as Richmond, and Cantonese
-      restaurants and barbecue shops followed them.
+      Vancouver. Much of that wave landed in Richmond, where No. 3 Road, largely farmland in
+      the 1960s, is now lined with strip malls and restaurants serving a mostly
+      Chinese-speaking clientele. Vancouver's Chinatown, meanwhile, lost population in the
+      1980s as residents moved out to the suburbs.
     sources: [canenc-chinatown, cbc-hk-immigration]
   - period: "2024"
     heading: A TikTok review in Seattle
     body: >-
-      TikTok food critic Keith Lee gave high marks to King's Barbeque House in Seattle's CID,
-      sending a new wave of attention to a traditional char siu shop.
+      TikTok food critic Keith Lee rated King's Barbeque House in Seattle's CID 9.5/10 after
+      ordering a whole duck he saw hanging in the window.
     sources: [nwasian-kings]
 sources:
   - id: cbc-bbq-ban
-    title: "Cantonese BBQ meats were once banned in Vancouver — CBC"
+    title: "Cantonese barbecue meat was almost banned in Canada if not for 'the good fight': Vancouver Island professor — CBC News (2022)"
     url: https://www.cbc.ca/news/canada/british-columbia/cantonese-bbq-meats-banned-vancouver-island-professor-1.6657625
     type: article
   - id: seattleglobalist-kaukau
@@ -67,11 +69,11 @@ sources:
     url: https://www.restaurantdive.com/news/qa-panda-express-carries-the-chinese-american-torch-35-years-later/542847/
     type: article
   - id: canenc-chinatown
-    title: Vancouver Chinatown — The Canadian Encyclopedia
+    title: "Vancouver's Chinatown — The Canadian Encyclopedia"
     url: https://thecanadianencyclopedia.ca/en/article/vancouver-chinatown
     type: encyclopedia
   - id: cbc-hk-immigration
-    title: Hong Kong immigration to B.C. — CBC analysis
+    title: "Tensions linger for Hong Kong immigrants 2 decades after mass immigration — CBC News (2016)"
     url: https://www.cbc.ca/news/canada/british-columbia/hong-kong-immigration-1.3386573
     type: article
   - id: nwasian-kings

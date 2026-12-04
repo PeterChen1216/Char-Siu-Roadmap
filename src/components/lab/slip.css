@@ -1,0 +1,607 @@
+/*
+ * slip-glaze group: OrderSlip (design spec a.3, Figma Game/Order slip 60:2991; the kitchen's rail
+ * ticket, kitchen spec C.2 / G.2, Figma K1–K6a) and SlipStrip (a.3 "Phone slip strip"; the
+ * kitchen strip below 1280, decision 0.17, Figma Kitchen/Slip strip 261:2687, K1m, P1, P5).
+ * Colours from tokens only; the slip is paper, so no food colours.
+ * The pressed slip (serve / bill) stays under the glass: RecipeLab's .lab-piece--pressed
+ * wrapper sets z-index var(--lab-z-pressed); nothing here sets a z-index above it.
+ * Rotations sit in `transform` only (design spec rule 0.8), about the top-left corner (0.9);
+ * never translate / rotate / scale in a rule that also sets transform.
+ * Containers (inline-size, art and text only, no .lab-bar inside): .lab-slip__value (sizes the
+ * pen to its row) and .lab-strip__cell (sizes the strip's words to its cell).
+ */
+
+/* ---------- Order slip ---------- */
+.lab-slip {
+  --slip-w: 320px;
+  --slip-ink: 24px; /* LXGW WenKai TC Bold 24 (Deco/Marker 中) */
+  --slip-row-h: 54px;
+  --slip-tilt: 0deg;
+  position: relative;
+  /* A definite width, so a shrink-to-fit wrapper (the read-back's) still gets the full slip:
+     the value column is a size container and adds no width of its own. */
+  width: var(--slip-w);
+  max-width: 100%;
+  min-height: 440px;
+  background: var(--lab-paper);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-object);
+  overflow: clip;
+  color: var(--color-text-secondary);
+  transform: rotate(var(--slip-tilt));
+  transform-origin: 0 0;
+}
+/* Glue strip: the top of a tear-off pad. */
+.lab-slip::before {
+  content: '';
+  display: block;
+  height: 8px;
+  background: color-mix(in srgb, var(--color-bg-inverse) 40%, transparent);
+}
+
+.lab-slip__form {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-8);
+  min-height: 432px;
+  padding: var(--space-16) var(--space-24) var(--space-24);
+}
+
+/* Printed head */
+.lab-slip__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.lab-slip__title,
+.lab-slip__table,
+.lab-slip__foot {
+  margin: 0;
+}
+.lab-slip__title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+.lab-slip__cafe {
+  color: var(--color-text-heading);
+}
+.lab-slip__kind {
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+.lab-slip__table {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-8);
+}
+.lab-slip__table-label {
+  flex: none;
+  color: var(--color-text-secondary);
+}
+.lab-slip__table-field {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 36px;
+  border-bottom: 1px solid var(--color-border-strong);
+}
+.lab-slip__dine {
+  flex: none;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+.lab-slip__no {
+  display: inline-block;
+  font-family: var(--font-marker);
+  font-size: 28px;
+  line-height: 34px;
+  color: var(--lab-pen);
+  transform: rotate(2deg);
+}
+
+/* Pencilled 「× 例牌」 on the read-back slip (spec a.3: top right of the title row, −3°). */
+.lab-slip__regular {
+  position: absolute;
+  top: calc(var(--space-16) - 6px);
+  right: var(--space-24);
+  margin: 0;
+  font-size: 24px;
+  line-height: 30px;
+  color: var(--lab-pencil);
+  transform: rotate(-3deg);
+  transform-origin: 100% 0;
+}
+
+/* Ruled lines */
+.lab-slip__rows {
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-border-subtle);
+}
+.lab-slip__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--slip-row-h);
+  padding: 6px 0;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+.lab-slip__row:has(> .lab-slip__button) {
+  padding: 0;
+}
+/* The line being asked: a sage band across the ruled line (Figma K1–K5: --color-bg-selected). */
+.lab-slip__row.is-current {
+  background: var(--color-bg-selected);
+}
+.lab-slip__row.is-current .lab-slip__label {
+  color: var(--color-text-heading);
+}
+
+.lab-slip__label {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  min-width: 64px; /* grows with large text (200 %) instead of running under the pen */
+  color: var(--color-text-secondary);
+  transition: color var(--dur-fast) var(--ease-out);
+}
+.lab-slip__label-zh,
+.lab-slip__label-en {
+  white-space: nowrap;
+}
+.lab-slip__label-en {
+  letter-spacing: 0; /* MARINATE fits the 64px column */
+}
+
+/* The handwritten value (176 wide at 320) and its tick */
+.lab-slip__value,
+.lab-slip__blank {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-width: 0;
+  padding-inline-start: var(--space-4); /* keeps MARINATE off the pen */
+}
+/* The pen fits the row (spec a.3): --ink-em is the words' width in em
+   (OrderSlip's inkLength); the room is the value's content box less the tick and its gap. Full
+   size when it fits, smaller on one line down to --slip-ink − 4px, then two lines at that size.
+   0.25 em of slack covers the width model's error. */
+.lab-slip__value {
+  container: lab-slip-value / inline-size;
+}
+.lab-slip__ink {
+  display: inline-block;
+  min-width: 0;
+  font-size: clamp(
+    calc(var(--slip-ink) - 4px),
+    calc((100cqw - 24px) / (var(--ink-em, 0) + 0.25)),
+    var(--slip-ink)
+  );
+  line-height: 1.25;
+  color: var(--lab-pen);
+  overflow-wrap: anywhere;
+  text-decoration-line: none;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+  transform: rotate(var(--ink-tilt, 0deg));
+  transform-origin: 0 50%;
+}
+.lab-slip__tick {
+  flex: none;
+  width: 20px;
+  height: 16px;
+  color: var(--lab-pen);
+  transform: rotate(var(--tick-tilt, 0deg));
+}
+/* Per-row tilt of the pen (spec a.3) */
+.lab-slip__row--cut {
+  --ink-tilt: 2deg;
+  --tick-tilt: -2deg;
+}
+.lab-slip__row--red {
+  --ink-tilt: -1.5deg;
+  --tick-tilt: 1.5deg;
+}
+.lab-slip__row--marinate {
+  --ink-tilt: 1deg;
+  --tick-tilt: -1deg;
+}
+.lab-slip__row--method {
+  --ink-tilt: -2deg;
+  --tick-tilt: 2deg;
+}
+.lab-slip__row--glaze {
+  --ink-tilt: 1.5deg;
+  --tick-tilt: -1.5deg;
+}
+
+/* A written row is a Change button (live and read-back) */
+.lab-slip__button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  /* 6px past the ruled line on both sides, so the focus ring clears the label */
+  width: calc(100% + 12px);
+  min-height: var(--slip-row-h);
+  margin: 0 -6px;
+  padding: 6px;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+@media (hover: hover) {
+  .lab-slip__button:hover {
+    background: color-mix(in srgb, var(--color-bg-selected) 60%, transparent);
+  }
+  .lab-slip__button:hover .lab-slip__ink {
+    text-decoration-line: underline;
+    text-decoration-color: var(--lab-pen);
+  }
+}
+.lab-slip__button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px; /* inside: the slip clips */
+}
+
+/* Read-back: the 改 tag. On touch screens it sits right of the tick, always shown. With a mouse
+   it takes no room in the row (Figma K7: the values keep their full size): on hover or focus it
+   shows in the tick's place, over the button's end padding. */
+.lab-slip__change {
+  flex: none;
+  min-width: 1.5em;
+  color: var(--color-text-heading);
+  text-align: center;
+  letter-spacing: 0;
+}
+@media (hover: hover) {
+  .lab-slip__change {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 6px; /* the button's end padding: exactly over the tick */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    min-width: 0;
+    opacity: 0;
+    transition: opacity var(--dur-fast) var(--ease-out);
+  }
+  .lab-slip--readback .lab-slip__tick {
+    transition: opacity var(--dur-fast) var(--ease-out);
+  }
+  .lab-slip__button:is(:hover, :focus-visible) .lab-slip__change {
+    opacity: 1;
+  }
+  .lab-slip__button:is(:hover, :focus-visible):has(.lab-slip__change) .lab-slip__tick {
+    opacity: 0;
+  }
+}
+
+/* Printed foot: 人數 PAX ___ · 伙記 WAITER ___ */
+.lab-slip__foot {
+  display: flex;
+  /* 200 % text: 人數 PAX and 伙記 WAITER go on two lines instead of running past the slip. */
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-8);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+.lab-slip__line {
+  display: inline-block;
+  width: 24px;
+  margin-inline-start: 2px;
+  border-bottom: 1px solid currentColor;
+}
+
+/* ---------- Modes and placements ---------- */
+.lab-slip--pressed {
+  box-shadow: var(--lab-shadow-pressed);
+}
+.lab-slip--readback {
+  --slip-w: 384px;
+  --slip-ink: 22px; /* touch: the 改 tag takes part of the value column */
+  --slip-row-h: 56px;
+  min-height: 0;
+}
+@media (hover: hover) {
+  .lab-slip--readback {
+    --slip-ink: 24px; /* the tag takes no room (Figma K7) */
+  }
+}
+
+/* On the kitchen's ticket rail (≥ 1280, KitchenRail): 0° (its rows are buttons), the rail
+   column's width less the 12 px inset each side (320 at ≥ 1440, 296 at 1280–1439), at least 248;
+   no glue strip: the rail's clip holds the top edge, so the head keeps its 24 px of room
+   below the clip's jaw. KitchenRail places it (top 16 px below the bar's top) and animates it. */
+.lab-slip--rail {
+  --slip-tilt: 0deg;
+  width: 100%;
+  max-width: none;
+  min-width: 248px;
+  margin: 0;
+}
+.lab-slip--rail::before {
+  content: none;
+}
+.lab-slip--rail .lab-slip__form {
+  min-height: 440px;
+  padding-top: var(--space-24);
+}
+.lab-slip--readback .lab-slip__form {
+  min-height: 0;
+}
+/* Read-back has the pencil note at top right instead of ORDER SLIP: keep the café clear of it. */
+.lab-slip--readback .lab-slip__title {
+  padding-inline-end: 84px;
+}
+
+@media (min-width: 1024px) {
+  /* Seat: Figma x 1056 y 112, 2°. (The live slip hangs on the kitchen rail: .lab-slip--rail.) */
+  .lab-slip--blank {
+    --slip-tilt: 2deg;
+  }
+  .lab-play[data-phase='seat'] .lab-slip--blank {
+    margin-block-start: 64px;
+  }
+  /* Share table: the empty "your seat" slip lies on the left, −3° (c.3 S0). */
+  .lab-play[data-phase='shareTable'] .lab-slip--blank {
+    --slip-tilt: -3deg;
+    margin-block-start: 340px;
+    margin-inline-start: 40px;
+  }
+  /* Serve and bill: under the glass on the left, −3°, tight shadow (c.7 / c.8 S1). */
+  .lab-slip--pressed {
+    --slip-tilt: -3deg;
+    margin-block-start: 24px;
+    margin-inline-start: 40px;
+  }
+  /* Read-back: enlarged ×1.2 (384 × 528, c.6 S1). zoom keeps the layout box and hit areas true. */
+  .lab-slip--readback {
+    --slip-w: 320px;
+    zoom: 1.2;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .lab-slip--pressed,
+  .lab-play[data-phase='shareTable'] .lab-slip--blank {
+    margin-inline-start: 0;
+  }
+}
+@media (max-width: 1023.98px) {
+  /* Phone seat: centred, 1° (c.2). */
+  .lab-slip--blank {
+    --slip-tilt: 1deg;
+    margin-inline: auto;
+  }
+  .lab-slip--readback {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+/* ---------- Pen motion (spec (d)): clip-path left → right 350 ms, then the tick ---------- */
+@keyframes lab-slip-write {
+  from {
+    clip-path: inset(-25% 100% -25% -6%);
+  }
+  to {
+    clip-path: inset(-25% -6% -25% -6%);
+  }
+}
+@keyframes lab-slip-fade {
+  from {
+    opacity: 0;
+  }
+}
+.lab-slip__ink.is-new,
+.lab-strip__ink.is-new {
+  animation: lab-slip-write var(--lab-dur-write) var(--ease-out) backwards;
+}
+.lab-slip__tick.is-new,
+.lab-strip__tick.is-new {
+  animation: lab-slip-fade var(--dur-fast) var(--ease-out) var(--lab-dur-write) backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  /* global.css cuts animations to 0.01ms; the doc keeps a 150 ms fade for writing. */
+  .lab .lab-slip__ink.is-new,
+  .lab .lab-strip__ink.is-new,
+  .lab .lab-slip__tick.is-new,
+  .lab .lab-strip__tick.is-new {
+    animation: lab-slip-fade var(--dur-crossfade) var(--ease-out) 0s backwards !important;
+  }
+}
+
+/* ---------- The slip strip (design spec a.3; kitchen spec C.3, decision 0.17) ----------
+   Sticky at the top of the kitchen below 1280 (core places the region): five cells of 48 px
+   in a 65 px band (8 + 48 + 8 + the 1 px rule; --lab-strip-h is 64 and the hero band starts
+   right under it). Line 1 of a cell: the printed number (and the tick once written); line 2:
+   the printed field name while empty, the handwritten value once written. Nothing is clipped
+   or cut short at 320 px: the name and the value are sized to the cell. */
+.lab-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: var(--space-8) var(--space-16);
+  list-style: none;
+  background: var(--lab-paper);
+  border-bottom: 1px solid var(--color-border-subtle);
+  box-shadow: var(--shadow-paper);
+}
+/* Each cell is a size container for its words. */
+.lab-strip__cell {
+  display: flex;
+  min-width: 0;
+  container: lab-strip / inline-size;
+}
+.lab-strip__box {
+  --strip-pad: 5px; /* inline padding; 3 px in a narrow cell */
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 48px;
+  margin: 0;
+  padding: var(--space-4) var(--strip-pad);
+  border: 1px dashed var(--color-border-default);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font: inherit;
+  text-align: start;
+}
+.lab-strip__box.is-written {
+  border-style: solid;
+  border-color: var(--color-border-subtle);
+  background: var(--lab-paper);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+@media (hover: hover) {
+  .lab-strip__box.is-written:hover {
+    background: color-mix(in srgb, var(--color-bg-selected) 60%, transparent);
+  }
+}
+.lab-strip__box.is-current {
+  padding: 3px calc(var(--strip-pad) - 1px); /* the 2px border takes 1px more: nothing moves */
+  border: 2px solid var(--color-border-inverse);
+  background: var(--color-bg-selected);
+}
+.lab-strip__box:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+@container lab-strip (max-width: 66px) {
+  .lab-strip__box {
+    --strip-pad: 3px;
+  }
+}
+
+/* Line 1: the printed line number (①–⑤), 12 on a 14 px line so two lines of value still fit. */
+.lab-strip__mark,
+.lab-strip__name {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+.lab-strip__mark {
+  font-size: var(--t-mono-label-size);
+  line-height: 14px;
+  white-space: nowrap;
+}
+/* Line 2 while empty: CUT … GLAZE at 11 px; in a narrow cell sized so MARINATE (4.8 em in
+   IBM Plex Mono) fits the cell's content box. It may wrap (text spacing), never clip. */
+.lab-strip__name {
+  min-width: 0;
+  font-size: 11px;
+  line-height: 22px;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+@container lab-strip (max-width: 66px) {
+  .lab-strip__name {
+    font-size: clamp(9px, calc((100cqw - 2 * var(--strip-pad) - 2px) / 4.85), 11px);
+  }
+}
+.lab-strip__box.is-current .lab-strip__mark,
+.lab-strip__box.is-current .lab-strip__name {
+  color: var(--color-text-heading);
+}
+
+/* Line 2 once written: the handwritten value, sized to the cell from its width in em
+   (--ink-em, inkLength): 15 px when it fits, smaller down to 11 px on one line, then two lines
+   of 11 px (on an 11 px line, so the cell stays 48 tall). Never an ellipsis. Cells of
+   140 px and more (1024–1279) have room for the whole slip word, Cantonese + English. */
+/* Line 2 is always 22 px (one line of 20, or two of 11), so the numbers line up across cells. */
+.lab-strip__value {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 22px;
+}
+.lab-strip__ink {
+  --ink-shown: var(--ink-em, 0);
+  --ink-fit: calc((100cqw - 2 * var(--strip-pad) - 2px) / (var(--ink-shown) + 0.3));
+  min-width: 0;
+  font-size: clamp(11px, var(--ink-fit), 15px);
+  line-height: clamp(11px, calc((var(--ink-fit) - 11px) * 100 + 11px), 20px);
+  color: var(--lab-pen);
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.lab-strip__en {
+  display: none;
+}
+@container lab-strip (min-width: 140px) {
+  .lab-strip__ink {
+    --ink-shown: var(--ink-em-wide, var(--ink-em, 0));
+  }
+  .lab-strip__en {
+    display: inline;
+  }
+}
+.lab-strip__tick {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 12px;
+  height: 10px;
+  color: var(--lab-pen);
+}
+.lab-strip__box.is-current .lab-strip__tick {
+  top: 2px;
+  right: 2px;
+}
+
+/* 320–359 px: half the side padding, so each cell keeps 50 px of room. */
+@media (max-width: 359.98px) {
+  .lab-strip {
+    padding-inline: var(--space-8);
+  }
+}
+
+/* ---------- Forced colours ---------- */
+@media (forced-colors: active) {
+  .lab-slip {
+    border: 1px solid CanvasText;
+  }
+  .lab-slip::before {
+    background: CanvasText;
+  }
+  .lab-slip__row.is-current {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  .lab-slip__tick,
+  .lab-strip__tick {
+    color: CanvasText;
+  }
+  .lab-strip__box {
+    border-color: CanvasText;
+  }
+  .lab-strip__box.is-current {
+    border-color: Highlight;
+  }
+}

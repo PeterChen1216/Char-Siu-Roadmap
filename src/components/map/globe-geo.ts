@@ -19,6 +19,9 @@ import type { GeometryCollection, Topology } from 'topojson-specification';
 import type { Feature, LineString } from 'geojson';
 import world from 'world-atlas/countries-110m.json';
 import type { GlobeStop } from './types';
+import { placeBadges, type Bounds, type Placement, type TagWidths } from './globe-place';
+
+export { PLATE, ORIGIN_PLATE, SELECTED_SCALE, type Bounds, type Placement, type TagWidths } from './globe-place';
 
 export const VIEW = 1000;
 export const C = VIEW / 2;
@@ -161,11 +164,6 @@ export interface Scene {
   labels: { x: number; y: number; depth: number }[];
 }
 
-/** How far a badge stands above its location, and the closest two badges may get (CSS px). */
-const STEM = 18;
-const MIN_GAP = 31;
-/** The closest a badge may get to another pin's ground dot (CSS px, centre to centre). */
-const DOT_GAP = 20;
 
 function projectPoint(rotate: (p: [number, number]) => [number, number], lng: number, lat: number) {
   const [l, p] = rotate([lng, lat]);
@@ -229,172 +227,61 @@ function arcPaths(route: RouteGeo, rotate: (p: [number, number]) => [number, num
   return { near, far, all };
 }
 
-/**
- * Stand each visible badge on a stem above its location, then push badges
- * apart where they would overlap (Guangdong and Hong Kong are 1° apart). The
- * origin moves least. Deterministic, so the same rotation always gives the
- * same layout and pins never jitter.
- */
-function placeBadges(
-  anchors: { x: number; y: number; depth: number }[],
-  originIndex: number,
-  px: number,
-  tagWidths: number[],
-  bounds?: { x0: number; x1: number },
-  priority: number[] = [],
-) {
-  const pos = anchors.map((a) => ({ x: a.x * px, y: a.y * px - STEM }));
-  const live = anchors.map((a) => a.depth > 0.02);
-  for (let iter = 0; iter < 12; iter++) {
-    let moved = false;
-    for (let i = 0; i < pos.length; i++) {
-      if (!live[i]) continue;
-      for (let j = i + 1; j < pos.length; j++) {
-        if (!live[j]) continue;
-        let dx = pos[j].x - pos[i].x;
-        let dy = pos[j].y - pos[i].y;
-        let d = Math.hypot(dx, dy);
-        if (d >= MIN_GAP) continue;
-        if (d < 1e-3) {
-          dx = 1;
-          dy = 0;
-          d = 1;
-        }
-        const wi = i === originIndex ? 0.2 : 1;
-        const wj = j === originIndex ? 0.2 : 1;
-        const push = MIN_GAP - d;
-        const ux = dx / d;
-        const uy = dy / d;
-        pos[i].x -= ux * push * (wi / (wi + wj));
-        pos[i].y -= uy * push * (wi / (wi + wj));
-        pos[j].x += ux * push * (wj / (wi + wj));
-        pos[j].y += uy * push * (wj / (wi + wj));
-        moved = true;
-      }
-    }
-    // Keep badges off the ground dots, their own included: pushing Hong Kong
-    // clear of Guangdong can otherwise land its badge right on top of a dot.
-    // The pushes from all the dots a badge is too close to are summed, so two
-    // that disagree (its own dot below, a neighbour's beside it) slide the
-    // badge sideways instead of undoing each other.
-    for (let i = 0; i < pos.length; i++) {
-      if (!live[i]) continue;
-      let fx = 0;
-      let fy = 0;
-      for (let j = 0; j < anchors.length; j++) {
-        if (!live[j]) continue;
-        const gap = j === i ? STEM : DOT_GAP;
-        let dx = pos[i].x - anchors[j].x * px;
-        let dy = pos[i].y - anchors[j].y * px;
-        let d = Math.hypot(dx, dy);
-        if (d >= gap - 0.5) continue;
-        if (d < 1e-3) {
-          dx = 0;
-          dy = -1;
-          d = 1;
-        }
-        fx += (dx / d) * (gap - d);
-        fy += (dy / d) * (gap - d);
-      }
-      if (fx || fy) {
-        pos[i].x += fx;
-        pos[i].y += fy;
-        moved = true;
-      }
-    }
-    if (!moved) break;
-  }
-  // Name tags: keep one on where it covers no other badge or tag (front-most
-  // pins first), trying the preferred side, then the other. The hovered and
-  // selected pins come first: CSS always shows their (scaled-up) tag, so the
-  // quiet tags have to make room for it rather than slide underneath.
-  type Box = [number, number, number, number];
-  const hit = (a: Box, b: Box) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
-  const lead = new Set(priority.filter((i) => i >= 0 && i < anchors.length && live[i]));
-  const scaleOf = (i: number) => (lead.has(i) ? 1.28 : 1); // .is-sel scales the button and its tag
-  const badgeBox = (i: number): Box => {
-    const h = 15 * scaleOf(i);
-    return [pos[i].x - h, pos[i].y - h, pos[i].x + h, pos[i].y + h];
-  };
-  const tagBox = (i: number, side: 'left' | 'right'): Box => {
-    const s = scaleOf(i);
-    const w = (tagWidths[i] ?? 80) * s;
-    const gap = 21 * s - 2;
-    const h = 11 * s;
-    return side === 'right'
-      ? [pos[i].x + gap, pos[i].y - h, pos[i].x + gap + w, pos[i].y + h]
-      : [pos[i].x - gap - w, pos[i].y - h, pos[i].x - gap, pos[i].y + h];
-  };
-  const sides = anchors.map((a): 'left' | 'right' => (a.x > C + R * 0.45 ? 'left' : 'right'));
-  const tags = anchors.map(() => false);
-  const placed: Box[] = [];
-  const byDepth = anchors.map((_, i) => i).sort((a, b) => anchors[b].depth - anchors[a].depth);
-  const order = [...lead, ...byDepth.filter((i) => !lead.has(i))];
-  for (const i of order) {
-    const forced = lead.has(i);
-    if (!forced && anchors[i].depth < 0.3) continue;
-    let done = false;
-    for (const side of [sides[i], sides[i] === 'left' ? 'right' : 'left'] as const) {
-      const box = tagBox(i, side);
-      const outside = !!bounds && (box[0] < bounds.x0 + 4 || box[2] > bounds.x1 - 4);
-      const clash =
-        outside ||
-        placed.some((b) => hit(box, b)) ||
-        anchors.some((_, j) => j !== i && live[j] && hit(box, badgeBox(j)));
-      if (!clash) {
-        sides[i] = side;
-        tags[i] = true;
-        placed.push(box);
-        done = true;
-        break;
-      }
-    }
-    // shown regardless: keep the preferred side and reserve its room
-    if (!done && forced) placed.push(tagBox(i, sides[i]));
-  }
-  return pos.map((p, i) => ({
-    dx: round1(p.x - anchors[i].x * px),
-    dy: round1(p.y - anchors[i].y * px),
-    side: sides[i],
-    tag: tags[i],
-  }));
-}
-
-/** Estimated width of a pin's name tag in CSS px (13px Inter semibold + padding). */
+/** Estimated width of a pin's full-size name tag in CSS px (13px Inter semibold + padding). */
 export const tagWidth = (text: string) => Math.round(text.length * 7.4 + 20);
 
-/**
- * Everything drawn for one rotation. `px` is CSS px per viewBox unit (the
- * server assumes 1); it only affects how far apart crowded badges are pushed
- * and which name tags fit. `bounds` is the visible horizontal range of the
- * globe's frame in CSS px (the page may crop it); name tags stay inside it.
- * `priority`: indexes of the stops whose tag is always shown (hovered,
- * selected); the other tags keep clear of them.
- */
-export function computeScene(
-  rot: Rotation,
-  stops: GlobeStop[],
-  routes: RouteGeo[],
-  px = 1,
-  bounds?: { x0: number; x1: number },
-  priority: number[] = [],
-): Scene {
-  projection.rotate([rot[0], rot[1], 0]);
-  coarseProjection.rotate([rot[0], rot[1], 0]);
-  const rotate = geoRotation([rot[0], rot[1], 0]) as (p: [number, number]) => [number, number];
+/** How the pins are laid out for one frame (all optional). */
+export interface PinOptions {
+  /** CSS px per viewBox unit (the server assumes 1): how crowded the plates are, which tags fit */
+  px?: number;
+  /** the visible part of the globe's frame in CSS px (the page may crop it): plates and tags stay inside */
+  bounds?: Bounds;
+  /** the selected stop's index, or -1: its plate is drawn bigger and the others make room for it */
+  selected?: number;
+  /** the hovered or focused stop's index, or -1: its tag shows; hovering moves nothing */
+  hover?: number;
+  /** the name tags' measured widths in CSS px at 1x; estimated from the text when missing */
+  tagWidths?: TagWidths;
+  /** the previous frame's pins, so plates keep their places while the globe turns */
+  prev?: Placement[];
+  /** the selection `prev` was laid out for (-1 none): a change means the stop was just picked */
+  prevSelected?: number;
+  /** the globe is still and `prev` has settled: the layout may be tidied (see PlaceInput.rest) */
+  rest?: boolean;
+}
 
+/** Where each stop's pin and plate go for one rotation. */
+export function placePins(rot: Rotation, stops: GlobeStop[], opts: PinOptions = {}): PinPlacement[] {
+  const { px = 1, bounds, selected = -1, hover = -1, tagWidths, prev, prevSelected, rest } = opts;
+  const rotate = geoRotation([rot[0], rot[1], 0]) as (p: [number, number]) => [number, number];
   const anchors = stops.map((s) => {
     const { sx, sy, depth } = projectPoint(rotate, s.lng, s.lat);
     return { x: round1(C + R * sx), y: round1(C - R * sy), depth: Math.round(depth * 1000) / 1000 };
   });
-  const offsets = placeBadges(
+  const offsets = placeBadges({
     anchors,
-    stops.findIndex((s) => s.route === 'origin'),
+    origin: stops.findIndex((s) => s.route === 'origin'),
     px,
-    stops.map((s) => tagWidth(s.region)),
+    tagWidths: {
+      // a quiet tag (smaller type) is about 0.88 of a full one
+      lead: stops.map((s, i) => tagWidths?.lead[i] || tagWidth(s.region)),
+      quiet: stops.map((s, i) => tagWidths?.quiet[i] || Math.round(tagWidth(s.region) * 0.88)),
+    },
     bounds,
-    priority,
-  );
+    selected,
+    hover,
+    prev: prev?.length === stops.length ? prev : undefined,
+    prevSelected: prev?.length === stops.length ? (prevSelected ?? selected) : undefined,
+    rest: rest && prev?.length === stops.length,
+  });
+  return anchors.map((a, i) => ({ ...a, ...offsets[i] }));
+}
+
+/** Everything drawn for one rotation; `pins` as in placePins. */
+export function computeScene(rot: Rotation, stops: GlobeStop[], routes: RouteGeo[], pins: PinOptions = {}): Scene {
+  projection.rotate([rot[0], rot[1], 0]);
+  coarseProjection.rotate([rot[0], rot[1], 0]);
+  const rotate = geoRotation([rot[0], rot[1], 0]) as (p: [number, number]) => [number, number];
 
   return {
     land: path(LAND) ?? '',
@@ -402,7 +289,7 @@ export function computeScene(
     graticule: coarsePath(GRATICULE) ?? '',
     equator: coarsePath(EQUATOR) ?? '',
     routes: routes.map((r) => ({ ...arcPaths(r, rotate), ground: path(r.ground) ?? '' })),
-    pins: anchors.map((a, i) => ({ ...a, ...offsets[i] })),
+    pins: placePins(rot, stops, pins),
     labels: SEA_LABELS.map((l) => {
       const { sx, sy, depth } = projectPoint(rotate, l.lng, l.lat);
       return { x: round1(C + R * sx), y: round1(C - R * sy), depth };

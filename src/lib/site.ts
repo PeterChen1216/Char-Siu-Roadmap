@@ -1,6 +1,10 @@
 /**
  * Site-wide navigation data shared by Nav and Footer.
- * Labels follow Peter's Figma instances (Home frame 41:2: nav 62:1215, footer 62:1408).
+ * Labels follow Peter's Figma instances (Home frame 41:2: nav 62:1215, footer 62:1408), plus
+ * "Recipe Lab" (/lab/) right after "Recipes" in both, added in code on 2026-12-02 at Peter's
+ * request. Also from 2026-12-02: the top nav drops "Stops" (the map and the name board are the two
+ * ways in; the stop pages and the footer link stay) and ends with "About". The Figma nav and footer
+ * do not show these changes yet (Peter updates them himself).
  */
 
 /** Prefix a root-relative path with Astro's base URL (works if `base` is ever set). */
@@ -20,11 +24,12 @@ export interface NavLink {
 /** Global nav, left to right. */
 export const navLinks: NavLink[] = [
   { label: 'Map', href: '/map/' },
-  { label: 'Stops', href: '/stops/' },
   { label: 'Names', href: '/names/' },
   { label: 'Recipes', href: '/recipes/' },
+  { label: 'Recipe Lab', href: '/lab/' },
   { label: 'How to make your Char Siu', href: '/recipes/original-char-siu/' },
   { label: 'Immigrants Story', href: '/#three-waves' },
+  { label: 'About', href: '/about/' },
 ];
 
 /** Footer link columns. */
@@ -36,6 +41,7 @@ export const footerColumns: { heading: string; links: NavLink[] }[] = [
       { label: 'Stops', href: '/stops/' },
       { label: 'Name board', href: '/names/' },
       { label: 'Recipes', href: '/recipes/' },
+      { label: 'Recipe Lab', href: '/lab/' },
       { label: 'How to make your Char Siu', href: '/recipes/original-char-siu/' },
     ],
   },
@@ -51,11 +57,14 @@ export const footerColumns: { heading: string; links: NavLink[] }[] = [
 
 /**
  * Which nav href is the current page? Returns the matching href or null.
- * "How to make your Char Siu" wins over "Recipes" on its own page; hash links never match.
+ * The longest matching href wins, so "How to make your Char Siu" beats "Recipes" on its own page;
+ * "Recipe Lab" (/lab/) never matches a /recipes/ page or the reverse. Any ?query or #hash on the
+ * input is ignored (so /lab/?v=1&… is Recipe Lab), and hash links in the nav never match.
  */
 export function currentNavHref(pathname: string): string | null {
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-  let path = pathname.startsWith(base) ? pathname.slice(base.length) || '/' : pathname;
+  const bare = pathname.split(/[?#]/)[0] || '/';
+  let path = bare.startsWith(base) ? bare.slice(base.length) || '/' : bare;
   if (!path.endsWith('/')) path += '/';
   const candidates = navLinks
     .map((l) => l.href)

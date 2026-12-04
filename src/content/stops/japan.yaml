@@ -16,6 +16,7 @@ media:
   video:
     url: https://www.youtube.com/shorts/xv4ucBJS0S0
     caption: Japanese chāshū
+    source: Shaunson Explains
 timeline:
   - period: Chinese culinary roots
     heading: The starting point
@@ -27,9 +28,8 @@ timeline:
     heading: Cooking methods change
     body: >-
       As the dish developed in Japan, cooks adapted its preparation and seasoning. Braised
-      versions became distinct from Cantonese roasted char siu. Research using Chinese
-      cookbooks published in Japan traces this culinary transformation.
-    sources: [jstage-cookbooks]
+      versions became distinct from Cantonese roasted char siu.
+    sources: [tatler-ramen, justonecookbook]
   - period: Today
     heading: A familiar ramen topping
     body: >-
@@ -43,7 +43,7 @@ comparison:
   rows:
     - { feature: Main cooking method, reference: Roasted or barbecued, local: Slowly braised }
     - { feature: Seasoning, reference: "Often includes honey or sugar, soy-based sauces, and spices", local: "Often includes soy sauce, sake, sugar, and aromatics" }
-    - { feature: Exterior, reference: "Glazed, often with caramelized edges", local: Usually brown from the braising sauce }
+    - { feature: Exterior, reference: "Glazed, often with caramelised edges", local: Usually brown from the braising sauce }
     - { feature: Texture, reference: Firmer bite with a roasted exterior, local: "Soft and tender, with softened layers of fat" }
     - { feature: Shape, reference: Commonly roasted in strips and sliced, local: "Cooked as a block or rolled into a cylinder, then sliced" }
     - { feature: Serving style, reference: "Served with rice, noodles, or in buns", local: Commonly served over ramen or rice }
@@ -55,18 +55,14 @@ swaps:
   - { from: Roasting over high heat, to: Gentle braising, why: technique-level change }
 sources:
   - id: tatler-ramen
-    title: "“Japanese Ramen Influenced by China” — Tatler Asia"
+    title: "“Ramen and how Chinese cuisine influenced Japan” — Hà Chuu, Tatler Asia (2025)"
     url: https://www.tatlerasia.com/dining/food/japanese-ramen-influenced-by-china
     type: article
     note: Clearest example of a technique-level change — same name, different cooking method.
-  - id: jstage-cookbooks
-    title: Study of Chinese cookbooks published in Japan (J-STAGE)
-    type: academic
-    note: Exact article and URL still to be filled in.
   - id: justonecookbook
-    title: Chashu recipe — Just One Cookbook
+    title: "Chashu (Japanese Braised Pork Belly) チャーシュー — Namiko Hirasawa Chen, Just One Cookbook"
+    url: https://www.justonecookbook.com/homemade-chashu/
     type: recipe
-    note: Exact page URL still to be filled in.
+    note: Describes the common braised preparation and both the rolled and non-rolled versions.
 todo:
   - When did chāshū enter Japan, and through which port city? (decides map pin)
-  - Fill exact URLs for jstage-cookbooks and justonecookbook

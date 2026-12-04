@@ -7,7 +7,8 @@
  *   sea, paper-cut sage land, faint graticule and borders, atmosphere rim.
  * - Flight arcs from the origin to every stop, lifted off the surface, with
  *   their ground track as a dotted shadow and a light travelling along each.
- * - Pins: numbered badges standing on short stems (origin = square seal),
+ * - Pins: numbered tram-stop plates on short stems (origin = the reversed, larger plate;
+ *   research still in progress = dashed frame),
  *   only on the side facing you; crowded badges are pushed apart.
  * - Drag to turn it (with a little inertia; on touch only sideways drags
  *   turn it, vertical drags scroll the page). Idle sway until the first
@@ -18,8 +19,9 @@
  * Variants
  * - "full" (/map/): globe on the left (cropped by the page edge on desktop),
  *   header + stop list on the right; the card opens inside the list (a bottom
- *   sheet under 900px).
- * - "compact" (home): globe + a row of stop chips, card beside the globe.
+ *   sheet under 900px, which closes once you scroll past the map).
+ * - "compact" (home): globe + stop chips (one sideways-scrolling row under
+ *   760px, wrapped above), card beside the globe.
  *
  * The server renders the first frame (HOME rotation) so the page works
  * without JS: pins and rows are then plain links to the stop pages. After
@@ -28,6 +30,7 @@
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type {
   CSSProperties,
+  FocusEvent as ReactFocusEvent,
   KeyboardEvent as ReactKeyboardEvent,
   MouseEvent as ReactMouseEvent,
   PointerEvent as ReactPointerEvent,
@@ -46,10 +49,15 @@ import {
   clampPitch,
   computeScene,
   focusRotation,
+  placePins,
+  tagWidth,
   rotationDistance,
   wrap180,
+  type Bounds,
+  type PinOptions,
   type PinPlacement,
   type Rotation,
+  type TagWidths,
 } from './globe-geo';
 import type { GlobeStop, NameRun } from './types';
 
@@ -67,6 +75,13 @@ type RoutePart = 'near' | 'far' | 'all' | 'ground';
 const SWAY_DEG = 26; // idle sway amplitude
 const SWAY_MS = 26000; // idle sway period
 const MOBILE = '(max-width: 899.98px)';
+const SETTLE_FRAMES = 120; // after the globe stops, plates may keep easing into place for up to ~2 s
+const REST_MS = 220; // the tidy waits until the plates' last ease (--dur-base, 200 ms) has finished
+const SLIDE_MS = 360; // a tidy slide (globe-map.css, [data-tidy]) ...
+const SLIDE_PER_PX = 1.5; // ... longer for a plate that goes further than SLIDE_FROM px ...
+const SLIDE_FROM = 40;
+const SLIDE_MAX = 560; // ... up to this
+const STOP_PX = 0.3; // a fling stops once the globe's middle turns slower than this many CSS px a frame
 
 const cx = (...names: (string | false | null | undefined)[]) => names.filter(Boolean).join(' ');
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
@@ -97,6 +112,11 @@ function pinVars(p: PinPlacement): Record<string, string> {
 function applyVars(el: HTMLElement, vars: Record<string, string>) {
   for (const key in vars) el.style.setProperty(key, vars[key]);
 }
+
+/** Two layouts differ (any plate moved, changed side or showed / hid its name). */
+const differs = (a: PinPlacement[], b: PinPlacement[]) =>
+  a.length !== b.length ||
+  a.some((p, i) => p.dx !== b[i].dx || p.dy !== b[i].dy || p.side !== b[i].side || p.tag !== b[i].tag);
 
 /* ---------- Small pieces ---------- */
 
@@ -206,7 +226,8 @@ function Legend({ originRegion, hasMedia, level }: { originRegion?: string; hasM
       <ul className="globe-legend__list">
         <li>
           <svg className="globe-legend__line" viewBox="0 0 36 12" width="36" height="12" aria-hidden="true">
-            <path d="M2 10Q18 -2 34 10" />
+            <path className="globe-legend__casing" d="M2 10Q18 -2 34 10" />
+            <path className="globe-legend__route" d="M2 10Q18 -2 34 10" />
           </svg>
           Migration route
         </li>
@@ -219,7 +240,8 @@ function Legend({ originRegion, hasMedia, level }: { originRegion?: string; hasM
               height="12"
               aria-hidden="true"
             >
-              <path d="M2 10Q18 -2 34 10" />
+              <path className="globe-legend__casing" d="M2 10Q18 -2 34 10" />
+              <path className="globe-legend__route" d="M2 10Q18 -2 34 10" />
             </svg>
             Media route
           </li>
@@ -249,7 +271,7 @@ function Legend({ originRegion, hasMedia, level }: { originRegion?: string; hasM
 export default function GlobeMap({ stops, variant, idPrefix, children }: Props) {
   const routes = useMemo(() => buildRoutes(stops), [stops]);
   // First frame: identical on the server and on the client's hydration render.
-  const initial = useMemo(() => computeScene(HOME, stops, routes, 1), [stops, routes]);
+  const initial = useMemo(() => computeScene(HOME, stops, routes), [stops, routes]);
   const origin = stops.find((s) => s.route === 'origin');
   const kmById = useMemo(() => new Map(routes.map((r) => [r.id, r.km])), [routes]);
   const hasMedia = stops.some((s) => s.route === 'media');
@@ -262,6 +284,7 @@ export default function GlobeMap({ stops, variant, idPrefix, children }: Props) 
 
   const rootRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const chipsRef = useRef<HTMLOListElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const landRef = useRef<SVGPathElement>(null);
   const bordersRef = useRef<SVGPathElement>(null);
@@ -281,8 +304,27 @@ export default function GlobeMap({ stops, variant, idPrefix, children }: Props) 
   const home = useRef<Rotation>([HOME[0], HOME[1]]);
   const settled = useRef(false);
   const px = useRef(1); // CSS px per viewBox unit
-  const bounds = useRef<{ x0: number; x1: number } | undefined>(undefined); // visible part of the frame, CSS px
-  const priority = useRef<number[]>([]); // hovered + selected stop indexes: their tags claim room first
+  const bounds = useRef<Bounds | undefined>(undefined); // visible part of the frame, CSS px
+  const tagWidths = useRef<TagWidths | undefined>(undefined); // name tags as laid out, CSS px at 1x
+  const tagWidthsVersion = useRef(0); // bumped on every measure
+  const selectedIndex = useRef(-1); // the selected stop's index: its (bigger) plate gets room
+  const hoverIndex = useRef(-1); // the hovered or focused stop's index: its tag shows, nothing moves
+  const lastPins = useRef<PinPlacement[] | undefined>(undefined); // the previous frame's plates, kept from frame to frame
+  const lastSelected = useRef(-1); // the selection lastPins was laid out for
+  // What the last frame was drawn for: `geo` = rotation, size and crop (the globe itself);
+  // `key` = geo plus everything else the plates depend on except hover.
+  // `saved`: the side the hovered tag had before the hover, put back when the hover ends.
+  // `back2`: the plates two draws ago; `cycle`: this draw went back to them (a swing between two
+  // layouts, which counts as settled).
+  const drawn = useRef({
+    geo: '',
+    key: '',
+    hover: -1,
+    overlay: false,
+    saved: null as null | { i: number; side: PinPlacement['side'] },
+    back2: undefined as PinPlacement[] | undefined,
+    cycle: false,
+  });
   const motion = useRef({
     raf: 0,
     last: 0,
@@ -294,6 +336,11 @@ export default function GlobeMap({ stops, variant, idPrefix, children }: Props) 
     inView: true,
     reduced: false,
     touched: false, // the user has turned the globe or picked a stop
+    settle: 0, // frames drawn since the globe stopped, while the plates settle
+    tidy: true, // the plates have not been tidied since they last moved
+    atRest: false, // still, settled and tidied: from here a hover moves nothing
+    restTimer: 0, // the tidy, waiting for the last ease to finish
+    tidyTimer: 0, // ends the slower tidy slide
   });
 
   const cardId = `${idPrefix}-card`;
@@ -307,41 +354,97 @@ export default function GlobeMap({ stops, variant, idPrefix, children }: Props) 
 
   /* ----- drawing ----- */
 
-  const draw = useCallback(() => {
+  /**
+   * Draws the current frame. Returns true if a plate moved, so the caller can keep drawing until
+   * they settle. `rest`: the globe is still and the plates have settled, so they may be tidied.
+   */
+  const draw = useCallback((rest = false) => {
     const b = bounds.current;
     const k = px.current;
-    const scene = computeScene(rot.current, stops, routes, k, b, priority.current);
-    landRef.current?.setAttribute('d', scene.land);
-    bordersRef.current?.setAttribute('d', scene.borders);
-    graticuleRef.current?.setAttribute('d', scene.graticule);
-    equatorRef.current?.setAttribute('d', scene.equator);
-    scene.routes.forEach((r, i) => {
-      for (const [el, part] of routeEls.current[i] ?? []) el.setAttribute('d', r[part]);
-    });
-    scene.labels.forEach((l, i) => {
-      const el = labelRefs.current[i];
-      if (!el) return;
-      el.setAttribute('x', String(l.x));
-      el.setAttribute('y', String(l.y));
-      // Half the label's width in viewBox units (11-unit mono caps, 0.42em
-      // tracking): a label the page crop would cut ("…OCEAN") is hidden.
-      const half = SEA_LABELS[i].text.length * 5.6;
-      const whole = !b || ((l.x - half) * k >= b.x0 + 8 && (l.x + half) * k <= b.x1 - 8);
-      el.style.opacity = whole ? clamp((l.depth - 0.35) / 0.3, 0, 1).toFixed(3) : '0';
-    });
-    scene.pins.forEach((p, i) => {
+    const r = rot.current;
+    const d = drawn.current;
+    const sel = selectedIndex.current;
+    const hov = hoverIndex.current;
+    const prev = lastPins.current;
+    const pinOpts: PinOptions = {
+      px: k,
+      bounds: b,
+      selected: sel,
+      hover: hov,
+      tagWidths: tagWidths.current,
+      prev,
+      prevSelected: lastSelected.current,
+      rest,
+    };
+    const geo = [r[0], r[1], k, b?.x0, b?.x1, b?.y0, b?.y1].join();
+    let pins: PinPlacement[];
+    if (geo === d.geo) {
+      // The globe has not moved (the plates are settling, or hover or selection changed): plates only.
+      pins = placePins(r, stops, pinOpts);
+    } else {
+      const scene = computeScene(r, stops, routes, pinOpts);
+      pins = scene.pins;
+      landRef.current?.setAttribute('d', scene.land);
+      bordersRef.current?.setAttribute('d', scene.borders);
+      graticuleRef.current?.setAttribute('d', scene.graticule);
+      equatorRef.current?.setAttribute('d', scene.equator);
+      scene.routes.forEach((route, i) => {
+        for (const [el, part] of routeEls.current[i] ?? []) el.setAttribute('d', route[part]);
+      });
+      scene.labels.forEach((l, i) => {
+        const el = labelRefs.current[i];
+        if (!el) return;
+        el.setAttribute('x', String(l.x));
+        el.setAttribute('y', String(l.y));
+        // Half the label's width in viewBox units (11-unit mono caps, 0.42em
+        // tracking): a label the page crop or the globe's edge would cut
+        // ("…OCEAN", "PACIFIC OC…") is hidden.
+        const half = SEA_LABELS[i].text.length * 5.6;
+        const inSphere = Math.hypot(Math.abs(l.x - C) + half, l.y - C) <= R - 8;
+        const whole = inSphere && (!b || ((l.x - half) * k >= b.x0 + 8 && (l.x + half) * k <= b.x1 - 8));
+        el.style.opacity = whole ? clamp((l.depth - 0.35) / 0.3, 0, 1).toFixed(3) : '0';
+      });
+    }
+    // Hovering a globe at rest moves nothing: every plate keeps its place and its tag, and only
+    // the hovered tag picks its side (and goes back to its old side when the hover ends). This
+    // holds until the globe moves or the selection changes. (A hover while the plates are still
+    // settling just joins in: the layout then takes the fresh frame as it is.)
+    const key = `${geo}|${sel}|${tagWidthsVersion.current}`;
+    d.overlay = !!prev && key === d.key && (d.overlay || (hov !== d.hover && motion.current.atRest));
+    if (d.overlay && prev) {
+      const fresh = pins;
+      pins = prev.slice();
+      if (hov !== d.hover) {
+        const was = d.hover;
+        if (was >= 0) pins[was] = { ...pins[was], side: d.saved?.i === was ? d.saved.side : fresh[was].side };
+        d.saved = hov >= 0 ? { i: hov, side: prev[hov].side } : null;
+        if (hov >= 0) pins[hov] = { ...pins[hov], side: fresh[hov].side };
+      }
+    } else d.saved = null;
+    d.geo = geo;
+    d.key = key;
+    d.hover = hov;
+    const moved = !prev || differs(pins, prev);
+    d.cycle = moved && !!d.back2 && !differs(pins, d.back2);
+    d.back2 = prev;
+    lastPins.current = pins;
+    lastSelected.current = sel;
+    pins.forEach((p, i) => {
       const el = pinRefs.current[i];
       if (!el) return;
       applyVars(el, pinVars(p));
       el.dataset.label = p.side;
       el.dataset.tag = p.tag ? 'on' : 'off';
     });
+    return moved;
   }, [stops, routes]);
 
   const tick = useCallback(
     (now: number) => {
       const m = motion.current;
       m.raf = 0;
+      clearTimeout(m.restTimer); // a new frame puts off the tidy (it is scheduled again once settled)
+      m.restTimer = 0;
       const dt = m.last ? Math.min(now - m.last, 64) : 16;
       m.last = now;
       let again = false;
@@ -363,7 +466,9 @@ export default function GlobeMap({ stops, variant, idPrefix, children }: Props) 
         rot.current = [rot.current[0] + m.vel[0] * dt, clampPitch(rot.current[1] + m.vel[1] * dt)];
         const decay = Math.exp(-dt / 420);
         m.vel = [m.vel[0] * decay, m.vel[1] * decay];
-        if (Math.hypot(m.vel[0], m.vel[1]) < 0.004) m.vel = null;
+        // stop at 0.004°/ms, or sooner on a small globe (under STOP_PX a frame the plates only creep)
+        const stopBelow = Math.max(0.004, STOP_PX / (((Math.PI / 180) * R * px.current) * 16.7));
+        if (Math.hypot(m.vel[0], m.vel[1]) < stopBelow) m.vel = null;
         else again = true;
       } else if (m.sway && m.inView && !m.dragging) {
         m.swayT += dt;
@@ -371,17 +476,91 @@ export default function GlobeMap({ stops, variant, idPrefix, children }: Props) 
         rot.current = [l - SWAY_DEG * Math.sin((2 * Math.PI * m.swayT) / SWAY_MS), p];
         again = true;
       }
-      draw();
+      let moved = draw();
+      const d = drawn.current;
+      if (again) {
+        m.settle = 0;
+        m.tidy = true;
+        m.atRest = false;
+      } else if (m.reduced && !m.dragging) {
+        // no creeping under reduced motion: let the plates settle at once (the tidy follows in its own task)
+        for (let n = 0; moved && !d.cycle && n < SETTLE_FRAMES; n++) moved = draw();
+        if (m.tidy) restSoon();
+        else m.atRest = true;
+      } else if (moved && !d.cycle && m.settle < SETTLE_FRAMES) {
+        // The globe has stopped: keep laying the plates out until they stay put (or swing between two layouts).
+        m.settle++;
+        again = true;
+      } else if (m.dragging) {
+        // held still mid-drag: settled, but not tidied until the drag ends
+      } else if (m.tidy) restSoon();
+      else m.atRest = true;
       if (again) m.raf = requestAnimationFrame(tick);
       else m.last = 0;
     },
+    // (restSoon, below, is a function declaration: it only reads refs and the stable draw and kick)
     [draw],
   );
+
+  /**
+   * Once the plates have settled and their last ease has finished: one look at the whole layout.
+   * If laying it out afresh reads better (plates that wandered while the globe turned), they slide
+   * there, a little slower, and slower again the further a plate goes.
+   */
+  function restSoon() {
+    const m = motion.current;
+    clearTimeout(m.restTimer);
+    m.restTimer = window.setTimeout(
+      () => {
+        m.restTimer = 0;
+        if (m.dragging || m.raf || !m.tidy) return; // moving again: the loop schedules it once settled
+        m.tidy = false;
+        const frame = frameRef.current;
+        const before = lastPins.current;
+        if (frame) frame.dataset.tidy = '';
+        if (!draw(true)) {
+          if (frame) delete frame.dataset.tidy;
+          m.atRest = true;
+          return;
+        }
+        let longest = SLIDE_MS;
+        lastPins.current?.forEach((p, i) => {
+          const was = before?.[i];
+          const far = was ? Math.hypot(p.dx - was.dx, p.dy - was.dy) : 0;
+          const ms = far > SLIDE_FROM ? Math.min(SLIDE_MAX, Math.round(SLIDE_MS + far * SLIDE_PER_PX)) : SLIDE_MS;
+          longest = Math.max(longest, ms);
+          pinRefs.current[i]?.style.setProperty('--slide', `${ms}ms`);
+        });
+        clearTimeout(m.tidyTimer);
+        m.tidyTimer = window.setTimeout(() => {
+          if (frame) delete frame.dataset.tidy;
+        }, longest + 60);
+        m.settle = 0;
+        if (m.reduced) {
+          const d = drawn.current;
+          for (let n = 0, moved = true; moved && n < SETTLE_FRAMES; n++) moved = draw() && !d.cycle;
+          m.atRest = true;
+        } else kick();
+      },
+      m.reduced ? 0 : REST_MS,
+    );
+  }
 
   const kick = useCallback(() => {
     const m = motion.current;
     if (!m.raf) m.raf = requestAnimationFrame(tick);
   }, [tick]);
+
+  /** Draw now (something other than the rotation changed); if a plate moved, let the plates settle. */
+  const redraw = useCallback(() => {
+    if (draw()) {
+      const m = motion.current;
+      m.settle = 0;
+      m.tidy = true;
+      if (!drawn.current.overlay) m.atRest = false; // a hover on a globe at rest leaves it at rest
+      kick();
+    }
+  }, [draw, kick]);
 
   /** The user turned the globe or picked a stop: stop the idle sway, hide the hint. */
   const engage = useCallback(() => {
@@ -451,8 +630,8 @@ export default function GlobeMap({ stops, variant, idPrefix, children }: Props) 
         // pin, or from a row low in the /map/ list on desktop (the globe is
         // sticky there, so it stays in view). Not for the mobile bottom sheet.
         reveal: (source === 'pin' || (source === 'row' && variant === 'full')) && !(variant === 'full' && mobile),
-        // Picking from the list on a phone: bring the globe back into view to watch it turn.
-        showGlobe: variant === 'full' && mobile && source === 'row',
+        // On a phone (pin or row): bring the globe into view, clear of the bottom sheet, to watch it turn.
+        showGlobe: variant === 'full' && mobile,
       };
       setSelected(id);
       focusOn(id);
@@ -495,19 +674,57 @@ export default function GlobeMap({ stops, variant, idPrefix, children }: Props) 
     return () => {
       reduce.removeEventListener('change', onReduce);
       cancelAnimationFrame(m.raf);
+      clearTimeout(m.tidyTimer);
+      clearTimeout(m.restTimer);
       m.raf = 0;
     };
   }, [kick]);
 
   // Every React commit (hover, selection, links → buttons) redraws once so new
-  // elements pick up the current frame, and the hovered / selected tags get
-  // first claim on room.
+  // elements pick up the current frame, the selected plate gets room and the
+  // hovered tag picks a side.
   useLayoutEffect(() => {
-    priority.current = [...new Set([hover, selected])]
-      .map((id) => (id ? stops.findIndex((s) => s.id === id) : -1))
-      .filter((i) => i >= 0);
-    if (hydrated) draw();
+    selectedIndex.current = selected ? stops.findIndex((s) => s.id === selected) : -1;
+    hoverIndex.current = hover ? stops.findIndex((s) => s.id === hover) : -1;
+    if (hydrated) redraw();
   });
+
+  // Measure the name tags as laid out (the estimate from the text can be a few px short, and
+  // the caption size changes with the screen), so plates keep clear of the real tag. Each tag
+  // is measured in both styles: full size (hovered, selected) and quiet (data-tag="on",
+  // smaller type). The attribute is put back before anything is painted.
+  const measureTags = useCallback(() => {
+    const lead: number[] = [];
+    const quiet: number[] = [];
+    stops.forEach((s, i) => {
+      const li = pinRefs.current[i];
+      const label = li?.querySelector<HTMLElement>('.globe-pin__label');
+      const was = li?.dataset.tag;
+      if (li && label) {
+        delete li.dataset.tag;
+        lead[i] = label.offsetWidth;
+        li.dataset.tag = 'on';
+        quiet[i] = label.offsetWidth;
+        if (was === undefined) delete li.dataset.tag;
+        else li.dataset.tag = was;
+      }
+      lead[i] ||= tagWidth(s.region);
+      quiet[i] ||= Math.round(lead[i] * 0.88);
+    });
+    tagWidths.current = { lead, quiet };
+    tagWidthsVersion.current++;
+  }, [stops]);
+  useEffect(() => {
+    let live = true;
+    document.fonts?.ready.then(() => {
+      if (!live) return;
+      measureTags();
+      redraw();
+    });
+    return () => {
+      live = false;
+    };
+  }, [measureTags, redraw]);
 
   // Size of the drawn globe (CSS px per viewBox unit) for drag speed and pin spacing.
   useEffect(() => {
@@ -515,12 +732,13 @@ export default function GlobeMap({ stops, variant, idPrefix, children }: Props) 
     const stage = stageRef.current;
     if (!frame || !stage) return;
     const ro = new ResizeObserver(() => {
+      measureTags();
       const f = frame.getBoundingClientRect();
       const s = stage.getBoundingClientRect();
       if (f.width > 0) {
         px.current = f.width / VIEW;
         frame.style.setProperty('--u', (VIEW / f.width).toFixed(4));
-        bounds.current = { x0: s.left - f.left, x1: s.right - f.left };
+        bounds.current = { x0: s.left - f.left, x1: s.right - f.left, y0: s.top - f.top, y1: s.bottom - f.top };
         // Home for this layout; on first measure, settle from the server's view into it.
         home.current = focusRotation(HOME_FOCUS.lng, HOME_FOCUS.lat, visibleCentre());
         const m = motion.current;
@@ -530,12 +748,12 @@ export default function GlobeMap({ stops, variant, idPrefix, children }: Props) 
           if (!m.touched && !m.tween && !m.dragging) tweenTo(home.current, 1100);
         }
       }
-      draw();
+      redraw();
     });
     ro.observe(frame);
     ro.observe(stage);
     return () => ro.disconnect();
-  }, [draw, tweenTo, visibleCentre]);
+  }, [redraw, tweenTo, visibleCentre, measureTags]);
 
   // Pause the idle sway, and the CSS loops (travelling lights, ripples), while
   // the globe itself is off screen: the stage, not the whole island, which on
@@ -581,10 +799,17 @@ export default function GlobeMap({ stops, variant, idPrefix, children }: Props) 
         }
       }
       if (dragging) setGrabbing(false);
+      const wasDragging = dragging;
       start = null;
       dragging = false;
       m.dragging = false;
       samples = [];
+      if (wasDragging) {
+        // the plates may have settled while the globe was held still: tidy them now it is let go
+        m.tidy = true;
+        m.atRest = false;
+        kick();
+      }
     };
 
     const onDown = (e: PointerEvent) => {
@@ -628,6 +853,9 @@ export default function GlobeMap({ stops, variant, idPrefix, children }: Props) 
       rot.current = [l, p];
       samples.push({ t: e.timeStamp, l, p });
       if (samples.length > 12) samples.shift();
+      m.settle = 0;
+      m.tidy = true;
+      m.atRest = false;
       kick();
     };
     const onUp = (e: PointerEvent) => {
@@ -645,10 +873,12 @@ export default function GlobeMap({ stops, variant, idPrefix, children }: Props) 
     const onLostCapture = (e: PointerEvent) => {
       if (e.target === stage) onCancel(e);
     };
-    // A drag that ends on a pin must not also click it.
+    // A drag that ends on a pin must not also click it. A keyboard activation (Enter / Space,
+    // detail 0) is never the drag's click: a touch drag sends none, so it still gets through.
     const onClick = (e: MouseEvent) => {
       if (!suppressClick) return;
       suppressClick = false;
+      if (e.detail === 0) return;
       e.stopPropagation();
       e.preventDefault();
     };
@@ -682,6 +912,20 @@ export default function GlobeMap({ stops, variant, idPrefix, children }: Props) 
     return () => document.removeEventListener('keydown', onKey);
   }, [selected, close]);
 
+  // Phones: the bottom sheet is fixed to the screen, so it closes once the reader scrolls past
+  // the whole island (on to the notes and the footer). The root, not the stage: the sheet stays
+  // open while they scroll down the stop list below the globe.
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!selected || variant !== 'full' || !root) return;
+    const io = new IntersectionObserver((entries) => {
+      const entry = entries[entries.length - 1];
+      if (!entry.isIntersecting && window.matchMedia(MOBILE).matches) close(false);
+    });
+    io.observe(root);
+    return () => io.disconnect();
+  }, [selected, variant, close]);
+
   // After a selection renders: move focus / scroll the card or the globe into view.
   useLayoutEffect(() => {
     const todo = afterSelect.current;
@@ -693,9 +937,33 @@ export default function GlobeMap({ stops, variant, idPrefix, children }: Props) 
     if (todo.reveal && card) card.scrollIntoView({ block: 'nearest', behavior: smooth });
     if (todo.showGlobe && stageRef.current) {
       const r = stageRef.current.getBoundingClientRect();
-      if (r.bottom < r.height * 0.35) stageRef.current.scrollIntoView({ block: 'start', behavior: smooth });
+      // The sheet is still sliding in (a transform), so take its resting top from its layout height.
+      const sheetTop = card ? window.innerHeight - card.offsetHeight : window.innerHeight;
+      // the globe is mostly scrolled away (a row low in the list) ...
+      const offScreen = r.bottom < r.height * 0.35;
+      // ... or the stop, turned to the middle of the stage, and its plate below it would sit under the sheet
+      const underSheet = r.top + r.height / 2 + 48 > sheetTop;
+      if (offScreen || underSheet) stageRef.current.scrollIntoView({ block: 'start', behavior: smooth });
     }
   }, [selected]);
+
+  // Home: keep the pressed chip in view in the sideways-scrolling chip row (below 760px). Only the
+  // row scrolls, never the page (so not scrollIntoView); the last 48px of the row fade out.
+  const showChip = useCallback((chip: HTMLElement) => {
+    const row = chipsRef.current;
+    if (!row || row.scrollWidth <= row.clientWidth) return;
+    const r = row.getBoundingClientRect();
+    const c = chip.getBoundingClientRect();
+    const start = r.left + parseFloat(getComputedStyle(row).paddingLeft);
+    const end = r.right - 48;
+    const by = c.left < start ? c.left - start : c.right > end ? c.right - end : 0;
+    if (by) row.scrollTo({ left: row.scrollLeft + by, behavior: motion.current.reduced ? 'auto' : 'smooth' });
+  }, []);
+  useEffect(() => {
+    if (variant !== 'compact' || !selected) return;
+    const chip = chipsRef.current?.querySelector<HTMLElement>(`[data-stop="${selected}"]`);
+    if (chip) showChip(chip);
+  }, [selected, variant, showChip]);
 
   /* ----- keyboard on the globe ----- */
 
@@ -715,6 +983,19 @@ export default function GlobeMap({ stops, variant, idPrefix, children }: Props) 
     if (!delta) return;
     event.preventDefault();
     engage();
+    if (event.repeat) {
+      // A held key turns the globe a third of a step per repeat. Restarting the eased tween on every
+      // repeat never gets past its slow start, while its target runs on past 180° and flips round.
+      const m = motion.current;
+      m.tween = null;
+      m.vel = null;
+      rot.current = [rot.current[0] + delta[0] / 3, clampPitch(rot.current[1] + delta[1] / 3)];
+      m.settle = 0;
+      m.tidy = true;
+      m.atRest = false;
+      kick();
+      return;
+    }
     const base = motion.current.tween?.to ?? rot.current;
     tweenTo([base[0] + delta[0], base[1] + delta[1]], 320);
   };
@@ -726,7 +1007,10 @@ export default function GlobeMap({ stops, variant, idPrefix, children }: Props) 
       if (e.pointerType !== 'touch') setHover(id);
     },
     onPointerLeave: () => setHover((h) => (h === id ? null : h)),
-    onFocus: () => setHover(id),
+    // keyboard focus only: focus handed back after a tap or click (closing a card) highlights nothing
+    onFocus: (e: ReactFocusEvent<HTMLElement>) => {
+      if (e.currentTarget.matches(':focus-visible')) setHover(id);
+    },
     onBlur: () => setHover((h) => (h === id ? null : h)),
   });
 
@@ -1034,7 +1318,7 @@ export default function GlobeMap({ stops, variant, idPrefix, children }: Props) 
     >
       {description}
       {stage}
-      <ol className="globe-chips" aria-label="Stops">
+      <ol ref={chipsRef} className="globe-chips" aria-label="Stops" onFocus={(e) => showChip(e.target)}>
         {stops.map((s) => {
           const isSel = selected === s.id;
           const inner = (

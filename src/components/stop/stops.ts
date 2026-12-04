@@ -55,7 +55,7 @@ export const STATUS_LABELS: Record<Exclude<Status, 'final'>, string> = {
 
 /** Short status for cards. */
 export const STATUS_SHORT: Record<Exclude<Status, 'final'>, string> = {
-  todo: 'Not started',
+  todo: 'In progress',
   draft: 'Draft',
   review: 'In review',
 };
@@ -89,7 +89,7 @@ export function allRegionZh(): string[] {
 
 /**
  * BCP 47 tag for a `localName.language` value:
- * Japanese -> ja, Thai -> th, Vietnamese -> vi, Tagalog/Filipino -> tl,
+ * Japanese -> ja, Thai -> th, Vietnamese -> vi, Tagalog/Filipino -> fil,
  * Mandarin -> zh-Hant (Taiwan, Traditional characters), Chinese/Cantonese -> zh-HK,
  * Hawaiian/English/Pidgin -> en. Mixed values such as "English / Cantonese" resolve
  * to the Latin-script language; scriptRuns() then tags the Han part separately.
@@ -99,7 +99,7 @@ export function langFromLanguage(language: string): string | undefined {
   if (l.includes('japanese')) return 'ja';
   if (l.includes('thai')) return 'th';
   if (l.includes('vietnamese')) return 'vi';
-  if (l.includes('tagalog') || l.includes('filipino')) return 'tl';
+  if (l.includes('tagalog') || l.includes('filipino')) return 'fil';
   const latin = /(hawaiian|english|pidgin)/.test(l);
   if (!latin && l.includes('mandarin')) return 'zh-Hant';
   if (!latin && /(cantonese|chinese)/.test(l)) return 'zh-HK';

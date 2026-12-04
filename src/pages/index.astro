@@ -10,14 +10,14 @@ import StopZero from '../components/home/StopZero.astro';
 import ThreeWaves from '../components/home/ThreeWaves.astro';
 import MediaLayer from '../components/home/MediaLayer.astro';
 import MapHandOff from '../components/home/MapHandOff.astro';
-import { getOrderedStops } from '../components/stop/stops';
+import { getOrderedStops, numberWord } from '../components/stop/stops';
 
 const places = (await getOrderedStops()).filter((s) => s.data.route !== 'origin').length;
 ---
 
 <Base
   title="Char Siu Atlas"
-  description={`Char siu (叉燒) is Cantonese fork-roasted pork. Follow it from the roast-meat shops of Guangdong to ${places} places that made it their own, and see what each one kept and changed.`}
+  description={`Char siu (叉燒) is Cantonese fork-roasted pork. Follow it from the roast-meat shops of Guangdong to ${numberWord(places)} places that made it their own, and see what each one kept and changed.`}
   wrap={false}
   flushTop
 >

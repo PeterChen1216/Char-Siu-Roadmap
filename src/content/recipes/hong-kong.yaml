@@ -1,0 +1,165 @@
+stop: hong-kong
+name: Hong Kong Roast-Shop Char Siu (Pork Collar, Maltose Glaze)
+localName: 梅頭叉燒 (mui4 tau4 caa1 siu1)
+serves: "4–6"
+interactiveGame: "/lab/"
+ingredients:
+  - item: Pork collar (梅頭, also written 脢頭 or 枚頭; mui tau)
+    amount: 1 kg
+    changed: false
+    note: >-
+      The cut almost every Hong Kong roast shop uses, with fat running through the lean. One
+      Hong Kong home recipe suggests roughly 2 parts fat to 8 parts lean. The 1959 recipe also
+      allows front shoulder, so the cut itself is not new; Hong Kong just settled on it.
+  - item: Garlic, finely minced
+    amount: 130 g
+    changed: true
+    note: Garlic, shallot and ginger go in at equal weights, as in the chef's formula.
+  - item: Shallots, finely minced
+    amount: 130 g
+    changed: true
+  - item: Ginger, finely minced
+    amount: 130 g
+    changed: true
+  - item: Fine salt
+    amount: 17 g (about 1 Tbsp)
+    changed: false
+  - item: White sugar
+    amount: 130 g
+    changed: false
+  - item: Light soy sauce
+    amount: 20 g
+    changed: false
+    note: No dark soy sauce here, unlike the 1959 recipe.
+  - item: Oyster sauce
+    amount: 25 g
+    changed: true
+  - item: Chinese rose wine (玫瑰露酒)
+    amount: 2 tsp
+    changed: false
+    note: >-
+      Rose wine is one of the 1959 recipe's options. The chef's own version uses 5 g Huadiao
+      (花雕) Shaoxing wine instead; either works.
+  - item: Ground bean paste (磨豉醬)
+    amount: 35 g
+    changed: false
+  - item: Sesame paste (麻醬)
+    amount: 35 g
+    changed: false
+    note: Equal parts bean paste, sesame paste and hoisin is the chef's balance.
+  - item: Hoisin sauce (海鮮醬)
+    amount: 35 g
+    changed: false
+  - item: Cornstarch
+    amount: 4 g
+    changed: true
+    note: Helps the thick sauces cling to the meat.
+  - item: Egg
+    amount: "1"
+    changed: true
+    note: Stirred in just before roasting.
+  - item: Sesame oil
+    amount: 4 g (about 1 tsp)
+    changed: true
+    note: Stirred in with the egg.
+  - item: Beetroot juice (紅菜頭汁), optional
+    amount: 50 g
+    changed: true
+    note: >-
+      A Hong Kong home recipe's natural red, used in place of artificial colouring. The
+      MICHELIN Guide says red fermented tofu (南乳) in the marinade gives char siu its usual hue.
+  - item: Maltose (麥芽糖), for glazing
+    amount: 2 Tbsp
+    changed: false
+    note: Used in two coats, one before the hot finish and one at the end.
+  - item: Honey, mixed into the maltose
+    amount: 1 Tbsp
+    changed: true
+    note: >-
+      The home recipe says the honey must be mixed into the maltose, or the char siu will not
+      be crisp enough. One chef interviewed by the MICHELIN Guide finds pure honey too floral
+      for char siu.
+steps:
+  - text: >-
+      Cut the pork collar into three or four thick strips, all about the same size, and dry
+      them well with kitchen paper.
+    changed: false
+  - text: >-
+      Beat each strip all over with the blunt back of a cleaver for about 30 seconds to soften
+      it, then score shallow grooves along its length so the seasoning can get in.
+    changed: true
+  - text: >-
+      In a large bowl, stir the garlic, shallots and ginger together with the salt, sugar,
+      light soy, oyster sauce and rose wine. Turn the pork in this loose mix first so the meat
+      soaks up the seasoning.
+    changed: true
+  - text: >-
+      Add the ground bean paste, sesame paste, hoisin and cornstarch (and the beetroot juice,
+      if using) and work them in until every strip has a thick coat.
+    changed: true
+  - text: >-
+      Cover the bowl and leave the pork in the fridge overnight, about 12 hours.
+    changed: true
+  - text: >-
+      Right before it goes in the oven, mix the egg and sesame oil into the pork. This helps
+      the coating stick instead of dripping away.
+    changed: true
+  - text: >-
+      Heat the oven to 180°C. Set a rack over a foil-lined tray, put a cup of water next to
+      the tray so the meat stays moist, and arrange the strips on the rack.
+    changed: true
+  - text: >-
+      Roast for about 30 minutes, turning the strips once at the halfway mark. The thickest
+      piece should read at least 63°C (145°F) inside.
+    changed: true
+  - text: >-
+      Lift the pork out and give it a few minutes to stop sizzling. Stir the maltose and honey
+      together (warm the maltose briefly if it is too stiff) and brush half of it over every
+      side.
+    changed: true
+  - text: >-
+      Raise the oven to 230°C and roast the pork for about 12 minutes more, until shiny with
+      some dark, charred edges. Give it a few extra minutes if you like more char.
+    changed: true
+  - text: >-
+      Once the pork is only just warm, brush on the rest of the glaze. On very hot meat it
+      would melt and slide off.
+    changed: false
+  - text: >-
+      Slice the char siu about 3 mm thick and serve it over steamed rice.
+    changed: false
+origin:
+  title: "大廚示範自製叉燒秘方 (A chef's char siu formula), 鄧浩宏 of 國金軒 at The Mira Hong Kong, 星島頭條 Sing Tao Headline 識煮食譜, 12 Apr 2023"
+  url: https://www.stheadline.com/food/3218352/
+  note: >-
+    Synthesised from: 大廚示範自製叉燒秘方, chef 鄧浩宏 of the Michelin-recommended 國金軒, 星島頭條
+    Sing Tao Headline, 2023 (https://www.stheadline.com/food/3218352/); 蜜汁叉燒簡易食譜, 星島頭條
+    Sing Tao Headline, 2024 (https://www.stheadline.com/food/3334380/); 徐蒝秘方 無添加叉燒,
+    東方日報 Oriental Daily News, 2011 (https://orientaldaily.on.cc/cnt/lifestyle/20110729/00296_002.html);
+    Restaurant Secrets: How To Order Char Siu Like An Expert, MICHELIN Guide Hong Kong, 2020
+    (https://guide.michelin.com/hk/en/article/dining-out/cantonese-bbq-pork-char-siu).
+    The marinade is the chef's formula scaled from 1.2 kg to 1 kg and rounded, with rose wine
+    (named by MICHELIN and both home recipes) in place of his Huadiao; beetroot is from the
+    2024 Sing Tao recipe (15 g per half catty, scaled). The sources disagree on time and heat:
+    the chef marinates 45 minutes and roasts gently (160°C, then 100°C, then 80°C) with honey,
+    while the home cooks marinate 12 hours to a day and roast hot (230°C). We marinate
+    overnight in the fridge (徐蒝 leaves it out at room temperature) and use 徐蒝's two-stage
+    roast, 180°C for 30 minutes, then glaze and 230°C for 12 minutes, because it matches the
+    shop sequence MICHELIN describes (roast, glaze, back in to caramelise). The pounding,
+    scoring, 3 mm slices and the warning not to glaze very hot meat are also 徐蒝's; turning
+    the strips once is borrowed from the chef, who turns his after the first 15 minutes (the
+    halfway timing is ours); the foil-lined tray, rack and cup of water are from the 2024 Sing
+    Tao recipe. For the glaze we follow 徐蒝's 2:1 maltose and honey, since both chefs
+    MICHELIN interviewed use maltose, and one finds pure honey too floral. The 63°C
+    check is this site's food-safety line, not from these sources, and serves 4–6 is
+    scaled from the 1959 recipe's 500 g for 2–3. Temperatures stay in °C because no source
+    gives °F. What is local: mui tau collar, rose wine, an egg-and-three-paste marinade and
+    a maltose lacquer roasted hard enough to char the edges, the char siu Hong Kong eats over
+    rice.
+# Recipe Lab (/lab/): the answers this recipe's own text supports. Schema: src/content.config.ts.
+lab:
+  cut: { accepts: [collar], why: "Pork collar (梅頭)" }
+  red: { accepts: unknown, why: "Only the optional beetroot juice adds red; an optional extra never counts (the team's call for Hong Kong), so the recipe does not settle the red" }
+  marinate: { accepts: [overnight], why: "Left in the fridge overnight, about 12 hours" }
+  method: { accepts: [oven-roast], why: "Roasted at 180°C, then glazed and roasted at 230°C" }
+  glaze: { accepts: [charred], why: "Two coats of maltose and honey, roasted until shiny with some dark, charred edges" }

@@ -1,0 +1,63 @@
+---
+/**
+ * GlassTable (table group) — Figma Game/Glass table 60:2556, design spec a.1.
+ * Contract: contracts.md ("table group").
+ *
+ * Props
+ * - class?: string
+ *
+ * Slots
+ * - default   the RecipeLab island (the on-glass layer)
+ * - under     <UnderGlassMenu variant="table" /> (real HTML menus under the glass)
+ *
+ * Layers bottom → top (z-index tokens from lab.css):
+ *   .lab-table__top    rim (--lab-rim, 24 px, radius 24) + tabletop (--lab-tabletop with
+ *                      wood-grain.svg), aria-hidden                       --lab-z-tabletop
+ *   .lab-table__under  menus under the glass: real HTML, no shadow         --lab-z-under
+ *   (the pressed slip, a piece of the island, sits at --lab-z-pressed)
+ *   .lab-table__glass  tint + glass-streaks.svg (mix-blend-mode: screen) + a sage inner edge;
+ *                      aria-hidden, pointer-events: none, no backdrop-filter  --lab-z-glass
+ *   pieces on the glass (the island)                                       --lab-z-on and up
+ * .lab-table makes the stacking context (isolation: isolate). .lab-table__on wraps the default
+ * slot and creates none (no z-index, transform, filter, opacity or isolation), so the island's
+ * pieces stack directly against the glass. The default slot is FIRST in the DOM (the game
+ * reads before the menu); the menu layer is placed under it by z-index.
+ *
+ * Phases (the .lab wrapper's data-phase, which RecipeLab keeps in sync):
+ *   door                 no tabletop, glass or menus; the door band runs full-bleed.
+ *   kitchen, pass        the back kitchen (lines 1–5, the pass): the same; the island's kitchen
+ *                        runs full-bleed (kitchen spec C.1, decision 0.5: the island stays in
+ *                        this component in every phase).
+ *   every other phase    Table 13: the layers are back and fade in (200 ms; 150 ms reduced).
+ * Leaving the table is instant (storyboard S2); see table.css sections 1 and 7.
+ *
+ * Responsive: the table is the 1440 frame, centred, on wide screens. .lab-table itself is full
+ * width at every step and its layers inset the frame by --lab-frame-side (lab.css), so it never
+ * moves when the full-bleed kitchen hands back to it (CLS). Below 1024px the menus are
+ * hidden (the seat's MenuDialog shows them); below 768px the rim goes too and the tabletop runs
+ * full-bleed. forced-colors hides the glass and the wood grain (table.css).
+ *
+ * Art paths go through withBase() as custom properties, so CSS never hard-codes the base.
+ */
+import { withBase } from '../../lib/site';
+
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+const art = [
+  `--lab-art-wood: url('${withBase('/art/lab/wood-grain.svg')}')`,
+  `--lab-art-streaks: url('${withBase('/art/lab/glass-streaks.svg')}')`,
+].join('; ');
+---
+
+<div class:list={['lab-table', className]} style={art}>
+  <div class="lab-table__top" aria-hidden="true"></div>
+  <div class="lab-table__on">
+    <slot />
+  </div>
+  <div class="lab-table__under">
+    <slot name="under" />
+  </div>
+  <div class="lab-table__glass" aria-hidden="true"></div>
+</div>

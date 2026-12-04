@@ -2,7 +2,7 @@ stop: guangdong
 name: Original Guangzhou Char Siu (1959)
 localName: 叉燒 (caa1 siu1)
 serves: "2–3"
-interactiveGame: "#interactive-game"
+interactiveGame: "/lab/"
 ingredients:
   - item: Skinless pork hind leg or front shoulder
     amount: 500 g (1 jin)
@@ -42,11 +42,18 @@ steps:
     changed: false
   - text: Roast covered for 25–30 minutes, with the lean side toward the heat and the fatty side away from it. Turn the skewers near the end and cook until the thickest piece reaches 63°C (145°F), then rest for at least 3 minutes.
     changed: false
-  - text: Remove the pork when golden with lightly charred edges. Dip or brush it with maltose syrup after roasting, as in the documented workshop method.
+  - text: Remove the pork when golden. Dip it in maltose syrup after roasting, as in the documented workshop method.
     changed: false
   - text: Rest briefly, slice across the grain, and serve.
     changed: false
 origin:
   title: "Famous Chinese Dishes, vol. 5: Guangdong (1959), pp. 80–84"
   url: https://www.chinesefoodatlas.com/zh/foods/char-siu/
-  note: A Guangzhou Northern District roast-meat workshop recipe, transcribed and scaled from a per-jin formula; the covered-grill setup is a practical approximation of its charcoal oven. The 1792 Suiyuan Shidan records fork-roasting methods, but this is the earliest specific char siu recipe used here, not a claim that it was the first ever.
+  note: A Guangzhou Northern District roast-meat workshop recipe, converted from the per-jin formula as summarised by Chinese Food Atlas; the covered-grill setup is a practical approximation of its coal-fired oil-drum oven. The 63°C (145°F) check, the rest, the slicing and the serving count are ours, not the book's. The source gives the amounts only in traditional units (1 liang, 3 qian, 2 qian, 3 fen and 4 qian per jin); the grams here assume 1 liang = 50 g. The 1792 Suiyuan Shidan records fork-roasting methods, but this is the earliest specific char siu recipe used here, not a claim that it was the first ever.
+# Recipe Lab (/lab/): the answers this recipe's own text supports. Schema: src/content.config.ts.
+lab:
+  cut: { accepts: [shoulder], why: "Skinless pork hind leg or front shoulder" }
+  red: { accepts: [soy], why: "Light and dark soy sauce, and no red ingredient in the list" }
+  marinate: { accepts: [1h], why: "Cover and marinate for 1 hour" }
+  method: { accepts: [oven-roast], why: "Roasted covered over charcoal, a stand-in for the recipe's coal-fired drum oven" }
+  glaze: { accepts: [light], why: "Taken out when golden, then dipped in maltose syrup after roasting" }

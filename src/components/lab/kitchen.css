@@ -1,0 +1,1104 @@
+/*
+ * Recipe Lab · Table 13 (/lab/) — the back kitchen (後廚).
+ * Kitchen spec C.2–C.5, D, H; contracts.md §4–§5. Imported by src/pages/lab/index.astro after
+ * glaze.css and before bill.css. Figma: section N2 236:1742 (frames K1–K6b, K1m, P1–P6b).
+ *
+ * Styles for KitchenBackdrop, KitchenScene, KitchenPork, KitchenTools, KitchenRail and
+ * KitchenPass. The regions themselves (grid columns, sticky hero / rail, the compact band's
+ * height, fill and stickiness, the stage height, scroll margins) are core's, in lab.css; the
+ * --k-* custom properties they share are defined on .lab there (--k-stage-h, --k-bench-y,
+ * --k-below, --k-inline-pad, --k-pad, --k-rail-w, --k-hero-h, --k-wall …). Art file paths
+ * come in as --k-art-* custom properties set by the components (withBase).
+ *
+ * Contents
+ *   1. Timing (the pass beat)
+ *   2. Backdrop: wall, dado, counter, pass sign, hatch, shelf, hatch plate (D.2)
+ *   3. Workbench: sign plate, voice line, 窗花, the bench box (C.2, C.3, D.3), narrow hatch (C.5)
+ *   4. The board and the pork (D.3, D.4), the line props, the clock (D.5), the plate
+ *   5. Option art and the dial (D.6)
+ *   6. Ticket rail (C.2, D.2) and the pass card (C.5)
+ *   7. Motion (H.1 M1–M5), reduced motion, skip
+ *   8. Forced colours (H.4)
+ *
+ * Rules that hold here too: colours from tokens only (food art: --color-food-*, never outside
+ * food); never put translate / rotate / scale in a rule that also sets transform; containers
+ * only on .k-scene (inline-size) and .k-wrap (size), never on a region or .lab-scene; every
+ * beat a CSS animation (RecipeLab's skip finishes it) whose resting style is its end state,
+ * re-declared for reduced motion. SVG lengths in px inside the bench are box units (560 box).
+ */
+
+/* ---------- 1. Timing ---------- */
+/* The pass beat (A.6, H.1 M5) is one 1650 ms timeline (LAB_MOTION.passTotal): the chop
+   0–900, the plate onto the board 900–1250, the hand-off to the hatch 1250–1650. Keyframe
+   percentages below are of these durations: 900 ms = 54.55 %, 1250 ms = 75.76 % of 1650. */
+.k-backdrop,
+.k-scene,
+.k-rail {
+  --k-pass: 1650ms;
+  --k-chop: 900ms;
+  --k-chop-out: 1250ms;
+}
+
+/* ---------- 2. Backdrop (KitchenBackdrop, D.2) ---------- */
+.k-backdrop {
+  position: relative;
+  height: 100%;
+  background: var(--k-wall);
+}
+/* Wide: one sticky room the height of the stage holds everything on the bench line, so it
+   stays aligned with the sticky workbench while a long prep card scrolls. Compact: wall only
+   (the band draws its own dado and counter). */
+.k-backdrop__room {
+  display: none;
+}
+.k-backdrop__dado {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(var(--k-bench-y) - 24px);
+  height: 24px;
+  background-image: var(--k-art-dado);
+  background-repeat: repeat-x;
+  background-size: 320px 24px;
+}
+.k-backdrop__counter {
+  position: absolute;
+  inset-inline: 0;
+  top: var(--k-bench-y);
+  bottom: 0;
+  background-color: var(--color-bg-inset);
+  background-image: var(--k-art-counter);
+  background-size: 320px 320px;
+  border-top: 2px solid var(--color-border-strong);
+}
+.k-backdrop__sign,
+.k-backdrop__hatch,
+.k-backdrop__shelf,
+.k-backdrop__plate {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .k-backdrop__room {
+    display: block;
+    position: sticky;
+    top: 0;
+    height: var(--k-stage-h);
+  }
+}
+/* ≥ 1280: the pass in the rail column, behind the ticket rail (the slip covers the hatch
+   until it unclips in the pass). */
+@media (min-width: 1280px) {
+  .k-backdrop__sign {
+    display: flex;
+    justify-content: center;
+    position: absolute;
+    top: var(--k-pad);
+    right: var(--k-inline-pad);
+    width: var(--k-rail-w);
+  }
+  .k-backdrop__hatch {
+    display: block;
+    position: absolute;
+    right: var(--k-inline-pad);
+    width: var(--k-rail-w);
+    top: calc(var(--k-pad) + 38px);
+    height: calc(var(--k-bench-y) - var(--k-pad) - 38px);
+    overflow: hidden;
+    background: var(--color-bg-inset);
+    border: 8px solid var(--color-bg-inverse);
+    border-radius: var(--radius-sm);
+  }
+  .k-backdrop__shelf {
+    display: block;
+    position: absolute;
+    right: calc(var(--k-inline-pad) - 8px);
+    width: calc(var(--k-rail-w) + 16px);
+    top: var(--k-bench-y);
+    height: 12px;
+    background: color-mix(in srgb, var(--color-bg-white) 70%, var(--color-bg-inset));
+    border-top: 2px solid var(--color-border-strong);
+  }
+  /* the plate on the shelf: its rim's lowest point (y 92 of 96) on the bench line */
+  .k-backdrop__plate {
+    display: block;
+    position: absolute;
+    width: 220px;
+    height: 96px;
+    top: calc(var(--k-bench-y) - 94px);
+    right: calc(var(--k-inline-pad) + (var(--k-rail-w) - 220px) / 2);
+  }
+}
+.k-backdrop__hatch img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+/* The narrow hatch (< 1280) crops the view as Figma P6a/P6b do: the image box is 160 wide,
+   centred on the 104 px opening and clipped by the frame. On compact (opening 104 × 111–184)
+   cover draws the view at 160 / 344 ≈ 0.465×, so the lattice fills the opening and the table
+   rim (view y 416–440 → 193 px and down) falls below the shelf; where the opening is tall
+   (1024–1279, 305 px and up) cover scales by height, the same crop as before. */
+.k-hatch__view {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 80px);
+  display: block;
+  width: 160px;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+/* the hatch's 2 px inner keyline (white 40 %) */
+.k-backdrop__hatch::after,
+.k-hatch::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid color-mix(in srgb, var(--color-bg-white) 40%, transparent);
+  pointer-events: none;
+}
+
+/* The sign plates (Kitchen/Sign plate 242:1772): the hero's h2 and the pass signs. Live text,
+   label-plate look; the Cantonese is Noto Sans HK Medium 13. */
+.k-sign,
+.k-plate-sign {
+  margin: 0;
+  padding: 6px 12px;
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-heading);
+  white-space: nowrap;
+}
+.k-plate-sign {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-4);
+}
+.k-sign__yue,
+.k-plate-sign__yue,
+.k-pass__kicker-yue {
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+/* the narrow hatch's two-line plate (Stacked) */
+.k-plate-sign--stacked {
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  padding: 4px 8px;
+}
+
+/* ---------- 3. The workbench (KitchenScene) ---------- */
+.k-scene {
+  position: relative;
+  isolation: isolate;
+  container: k-scene / inline-size;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.k-sign {
+  position: relative;
+  z-index: 1;
+  align-self: flex-start;
+}
+.k-voice {
+  position: relative;
+  z-index: 1;
+  align-self: flex-start;
+  width: 100%;
+  max-width: 420px;
+  margin-top: var(--space-8);
+}
+/* the paper-cut 窗花, top right of the hero; only where it clears the voice line
+   (420 + 20 + 96 + 8 = 544, C.2) and only on wide screens (.lab-wide-only).
+   window-flower-sage.svg is a 179-unit canvas whose paper spans x 9–167.2, y 4–162.2 (158.2
+   units) and which carries its own paper shadow (the --drop-paper recipe), so: no CSS filter
+   (one shadow, as in K1–K5), and the img is sized so the paper itself is 96 × 96 at top 8 /
+   right 8, as in the K frames (img ≈ 108.6 px at top ≈ 5.6 / right ≈ 0.8). */
+.k-flower {
+  --k-flower-u: calc(96px / 158.2);
+  position: absolute;
+  top: calc(8px - 4 * var(--k-flower-u));
+  right: calc(8px - 11.8 * var(--k-flower-u));
+  z-index: 0;
+  display: none;
+  width: calc(179 * var(--k-flower-u));
+  max-width: none;
+  height: calc(179 * var(--k-flower-u));
+  pointer-events: none;
+}
+@container k-scene (min-width: 544px) {
+  .k-flower {
+    display: block;
+  }
+}
+.k-wrap {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  margin-top: var(--space-16);
+  container: k-wrap / size;
+}
+/* The bench box: one 560-unit square. Wide: as big as the column allows (≤ 600 px) while box
+   y 160 stays below the top of .k-wrap, with box y 360 on the bench line (--k-below above the
+   bottom of the hero's content box). 0.3571 = 200 / 560. */
+.k-room {
+  --k-size: min(100cqw, 600px, calc((100cqh - var(--k-below)) / 0.3571));
+  position: absolute;
+  inset: 0;
+}
+.k-bench {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--k-below) - 0.3571 * var(--k-size));
+  width: var(--k-size);
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.k-bench > img,
+.k-bench > svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+}
+.k-bench > svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* the station behind the bench: x 0–560, y 0–360 of the box (D.7) */
+.k-station {
+  width: 100%;
+  height: 64.2857%;
+}
+/* The band's own dado and counter (compact only; on wide the backdrop room draws them). */
+.k-dado,
+.k-counter {
+  display: none;
+  position: absolute;
+  inset-inline: 0;
+}
+.k-dado {
+  /* box y 336–360 */
+  top: calc(50cqh + 0.0286 * var(--k-size));
+  height: calc(0.0429 * var(--k-size));
+  background-image: var(--k-art-dado);
+  background-repeat: repeat-x;
+  background-size: auto 100%;
+}
+.k-counter {
+  /* box y 360 down */
+  top: calc(50cqh + 0.0714 * var(--k-size));
+  bottom: 0;
+  background-color: var(--color-bg-inset);
+  background-image: var(--k-art-counter);
+  background-size: calc(0.5714 * var(--k-size)) auto;
+  border-top: 2px solid var(--color-border-strong);
+}
+
+/* The narrow pass hatch (pass, below 1280): 120 px at the right edge of the room, down to the
+   bench line (wide) or the band's full height (compact), with its sign and shelf. */
+.k-hatch {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: var(--k-below);
+  width: 120px;
+  overflow: hidden;
+  background: var(--color-bg-inset);
+  border: 8px solid var(--color-bg-inverse);
+  border-radius: var(--radius-sm);
+}
+.k-hatch__sign {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  z-index: 1;
+  transform: translateX(-50%);
+}
+.k-hatch__shelf {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 12px;
+  background: color-mix(in srgb, var(--color-bg-white) 70%, var(--color-bg-inset));
+  border-top: 2px solid var(--color-border-strong);
+}
+.k-hatch__plate {
+  position: absolute;
+  left: calc(50% - 52px);
+  bottom: 10px;
+  width: 104px;
+  height: 45px;
+}
+.k-backdrop__plate svg,
+.k-hatch__plate svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@media (min-width: 1280px) {
+  .k-hatch {
+    display: none;
+  }
+}
+/* Below 1280 in the pass the bench slides left so the piece clears the narrow hatch
+   (at most 60 px, as in Figma P6). */
+@media (max-width: 1279.98px) {
+  .k-scene[data-mode='pass'] .k-bench {
+    transform: translateX(calc(-50% + clamp(-60px, 50cqw - 120px - 0.357 * var(--k-size), 0px)));
+  }
+  /* the narrow hatch takes the flower's corner */
+  .k-scene[data-mode='pass'] .k-flower {
+    display: none;
+  }
+}
+
+/* Compact (C.3): the hero is the sticky band. The h2 is read, not shown; there is no voice
+   line (RecipeLab's caption follows the prep card) and no 窗花, so .k-wrap fills the band.
+   Contain sizing: the box never overflows the band, so box y 200–441 always shows. */
+@media (max-width: 1023.98px) {
+  .k-sign {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+  .k-wrap {
+    margin-top: 0;
+  }
+  .k-room {
+    --k-size: min(100cqw, calc(100cqh * 560 / 241), 600px);
+  }
+  .k-bench {
+    /* 0.5714 = 320 / 560: the window's centre on the band's centre */
+    top: calc(50cqh - 0.5714 * var(--k-size));
+    bottom: auto;
+  }
+  .k-dado,
+  .k-counter {
+    display: block;
+  }
+  .k-hatch {
+    bottom: 0;
+  }
+}
+
+/* ---------- 4. The board, the pork, the props, the clock, the plate (D.3–D.5) ---------- */
+/* The chopping block (Kitchen/Board 238:1835, box x 30–530, y 320–490). */
+.k-board__shadow {
+  fill: rgb(var(--shadow-ink) / 0.18);
+}
+.k-board__under {
+  fill: var(--color-bg-inverse);
+}
+.k-board__grain {
+  fill: none;
+  stroke: var(--color-bg-decor);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  opacity: 0.5;
+}
+.k-board__top {
+  fill: var(--color-bg-inset);
+  stroke: var(--color-bg-inverse);
+  stroke-width: 2;
+}
+.k-board__rings {
+  fill: none;
+  stroke: var(--color-border-strong);
+  stroke-width: 1;
+  opacity: 0.4;
+}
+/* the assemble line's roast-shop paper under the piece */
+.k-roast-paper__sheet {
+  fill: var(--color-bg-surface);
+  stroke: var(--color-border-subtle);
+  stroke-linejoin: round;
+}
+.k-roast-paper__fold {
+  fill: var(--color-bg-inset);
+  stroke: var(--color-border-subtle);
+  stroke-linejoin: round;
+}
+
+/* The pork (D.4): every state is a layer whose opacity comes from porkVars(). */
+.k-pork__shadow {
+  fill: rgb(var(--shadow-ink) / 0.22);
+}
+.k-pork__front-face,
+.k-pork-mini__front {
+  fill: var(--color-food-raw-edge);
+  stroke: var(--color-food-raw-edge);
+  stroke-linejoin: round;
+}
+.k-pork__top-face,
+.k-pork-mini__top {
+  fill: var(--color-food-raw);
+  stroke: var(--color-food-raw-edge);
+  stroke-linejoin: round;
+}
+.k-pork__front-face,
+.k-pork__top-face {
+  stroke-width: 2;
+}
+.k-pork-mini__front,
+.k-pork-mini__top {
+  stroke-width: 1.5;
+}
+.k-pork__tint {
+  fill: var(--k-meat, var(--color-food-lacquer));
+  opacity: var(--k-tint, 0);
+}
+/* the front band darkens with the tint (Figma fix layer 'front': char 25 % × tint) */
+.k-pork__front {
+  fill: var(--color-food-char);
+  opacity: calc(0.25 * var(--k-tint, 0));
+}
+.k-pork__dark {
+  fill: var(--color-food-char);
+  opacity: var(--k-dark, 0);
+}
+.k-pork__fat {
+  opacity: calc(1 - 0.3 * var(--k-tint, 0));
+}
+.k-fat__key,
+.k-fat__fat {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.k-fat__key {
+  stroke: var(--color-food-raw-edge);
+}
+.k-fat__fat {
+  stroke: var(--color-food-fat);
+}
+.k-pork__sheen {
+  fill: var(--color-food-shine);
+  opacity: var(--k-sheen, 0);
+}
+.k-pork__crust {
+  opacity: var(--k-crust, 0);
+}
+.k-pork__crust-band {
+  fill: var(--color-food-char);
+  opacity: 0.4;
+}
+.k-pork__crust-line {
+  fill: none;
+  stroke: var(--color-food-char);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.k-pork__shine {
+  fill: var(--color-food-shine);
+  opacity: var(--lab-shine, 0);
+}
+.k-pork__gloss {
+  fill: var(--color-food-shine);
+  opacity: var(--k-gloss, 0);
+}
+/* Annatto tints the meat --color-food-glaze, a colour close to the shine's: its sheen and
+   highlights are drawn in the fat's cream instead, so a coat still shows (B.1.8, K). */
+[data-k-pork][data-red='annatto'] :is(.k-pork__sheen, .k-pork__shine, .k-pork__gloss) {
+  fill: var(--color-food-fat);
+}
+.k-pork__char {
+  opacity: var(--lab-char, 0);
+}
+.k-pork__char-line {
+  fill: none;
+  stroke: var(--color-food-char);
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+.k-pork__char-dot {
+  fill: var(--color-food-char);
+}
+.k-pork__hook {
+  fill: none;
+  stroke: var(--color-bg-inverse);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.k-pork__slices {
+  fill: none;
+  stroke: var(--color-food-char);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0;
+}
+.k-pork__placeholder {
+  fill: none;
+  stroke: var(--color-border-strong);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 6 6;
+}
+.k-pork__brush-band {
+  fill: var(--color-food-shine);
+  opacity: 0;
+}
+/* Keylines, fat, seams, slices and outlines keep their CSS width at every scale (D.4). */
+.k-pork :is(.k-pork__front-face, .k-pork__top-face, .k-fat__key, .k-fat__fat, .k-pork__hook path, .k-pork__slices path, .k-pork__placeholder path) {
+  vector-effect: non-scaling-stroke;
+}
+/* M3: picks recolour the piece (selection-state colour transitions). */
+.k-pork :is(.k-pork__tint, .k-pork__front, .k-pork__dark, .k-pork__fat, .k-pork__sheen, .k-pork__crust),
+.k-bowl__liquid {
+  transition:
+    opacity var(--dur-base) var(--ease-out),
+    fill var(--dur-base) var(--ease-out);
+}
+/* M4: a coat eases the shine in over the brush's 250 ms. */
+.k-pork :is(.k-pork__shine, .k-pork__gloss, .k-pork__char) {
+  transition: opacity var(--lab-dur-brush) var(--ease-out);
+}
+
+/* The line props: the marinade follows the meat colour (80 %), or is plain (shine 40 %)
+   while no red is written. */
+.k-bowl__liquid {
+  fill: var(--k-meat, var(--color-food-lacquer));
+  opacity: 0.8;
+}
+.k-bowl__liquid.is-plain {
+  fill: var(--color-food-shine);
+  opacity: 0.4;
+}
+
+/* The marinating clock (Kitchen/Clock 241:2027): static; the wedge is the time chosen. */
+.k-clock__tag-blank {
+  fill: none;
+  stroke: var(--color-bg-decor);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+.k-clock__tag-card {
+  fill: var(--color-bg-surface);
+  stroke: var(--color-border-subtle);
+  stroke-width: 1;
+  filter: var(--drop-paper);
+}
+.k-clock__tag-text {
+  fill: var(--lab-pen);
+  font-size: 20px;
+  text-anchor: middle;
+}
+.k-clock__tag-text--two {
+  font-size: 15px;
+}
+.k-clock__string {
+  fill: none;
+  stroke: var(--color-bg-inverse);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.k-clock__rim {
+  fill: var(--color-bg-surface);
+  stroke: var(--color-bg-inverse);
+  stroke-width: 4;
+}
+.k-clock__wash {
+  fill: var(--color-bg-decor);
+}
+.k-clock__wedge,
+.k-clock__hub {
+  fill: var(--color-border-strong);
+}
+.k-clock__ticks {
+  fill: none;
+  stroke: var(--color-border-strong);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.k-clock__moon,
+.k-clock__pin,
+.k-clock__pip {
+  fill: var(--color-bg-inverse);
+}
+.k-clock__hands {
+  fill: none;
+  stroke: var(--color-bg-inverse);
+  stroke-linecap: round;
+}
+/* over the full wedge (24 h, 48 h) the hands are drawn in the face colour */
+.k-clock__hands.is-light {
+  stroke: var(--color-bg-surface);
+}
+.k-clock__minute {
+  stroke-width: 3;
+}
+.k-clock__hour {
+  stroke-width: 4;
+}
+/* the tag is handwriting at 20 box units: too small to read below 1024 (D.5) */
+@media (max-width: 1023.98px) {
+  .k-clock__tag {
+    display: none;
+  }
+}
+
+/* The plate of sliced char siu on rice (Kitchen/Pass plate 241:2119; ServePlate's structure). */
+.k-plate__dish {
+  fill: var(--color-bg-white);
+  stroke: var(--color-bg-inverse);
+  stroke-width: 2;
+}
+.k-plate__well {
+  fill: none;
+  stroke: var(--color-bg-inverse);
+  opacity: 0.25;
+}
+.k-plate__rice {
+  fill: var(--color-bg-surface);
+  stroke: var(--color-border-subtle);
+}
+.k-plate__grain {
+  fill: var(--color-border-subtle);
+}
+.k-plate__slice {
+  fill: var(--k-meat, var(--color-food-lacquer));
+  stroke: var(--color-food-char);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.k-plate__inside {
+  fill: var(--color-food-glaze);
+  opacity: 0.85;
+}
+.k-plate__crust {
+  fill: var(--color-food-char);
+  opacity: 0.4;
+}
+.k-plate__shine {
+  fill: var(--color-food-shine);
+  opacity: var(--lab-shine, 0);
+}
+.k-plate__char {
+  fill: none;
+  stroke: var(--color-food-char);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  opacity: var(--lab-char, 0);
+}
+
+/* ---------- 5. Option art (OptionArt) and the dial (MarinateDial), D.6 ---------- */
+.k-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 48px;
+  max-width: 100%;
+  max-height: 100%;
+}
+.k-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.k-art svg {
+  display: block;
+  flex: none;
+  max-width: 100%;
+}
+.k-dial {
+  display: block;
+  flex: none;
+}
+.k-dial__ring {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.k-dial__dot {
+  fill: currentColor;
+}
+.k-dial__fill {
+  fill: currentColor;
+  opacity: 0.5;
+}
+
+/* ---------- 6. Ticket rail (KitchenRail) and the pass card (KitchenPass) ---------- */
+/* From the slip region's content top (y --k-pad): the hatch frame starts 38 down, the bar 16
+   below that (54), the slip 16 below the bar's top (70), the clip's jaw over the join. */
+.k-rail {
+  position: relative;
+  height: 100%;
+}
+.k-rail__bar {
+  position: absolute;
+  top: 54px;
+  inset-inline: 12px;
+  height: 6px;
+  border-radius: 3px;
+  background:
+    linear-gradient(transparent 1px, var(--color-bg-white) 1px 2px, transparent 2px),
+    var(--color-bg-inverse);
+}
+.k-rail__slip {
+  position: relative;
+  margin: 70px 12px 0;
+  transform-origin: 50% 0;
+}
+.k-rail__clip {
+  position: absolute;
+  top: 42px;
+  left: calc(50% - 20px);
+  display: block;
+  width: 40px;
+  height: 56px;
+  pointer-events: none;
+}
+
+/* The pass card (Kitchen/Pass card 245:2886): the prep card's chrome, no band, no footer. */
+.k-pass {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-24);
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-mounted);
+}
+.k-pass__kicker {
+  margin: 0;
+  color: var(--color-text-heading);
+}
+/* the two kitchen lines lie flat in the card */
+.k-pass .k-pass__line {
+  max-width: none;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+.k-pass .k-pass__line--ready {
+  margin-top: var(--space-4);
+  padding-top: var(--space-16);
+  border-top: 1px dashed var(--color-border-subtle);
+}
+
+/* ---------- 7. Motion (H.1) ---------- */
+@keyframes k-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes k-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+/* M3: a new cut, a new station, a new red source, a new clock face. Opacity only, filled
+   backwards, so nothing keeps a stacking context after the fade. */
+.k-pork__piece.is-swapped,
+.k-station.is-swapped,
+.k-tools__set {
+  animation: k-fade-in var(--dur-base) var(--ease-out) backwards;
+}
+.k-prop--rise {
+  animation: k-rise var(--dur-base) var(--ease-out) backwards;
+}
+.k-clock__face {
+  animation: k-fade-in var(--dur-fast) var(--ease-out) backwards;
+}
+.k-tools[data-mode='pass'] .k-tools__set {
+  animation: none;
+}
+
+/* M4: one brush coat sweeps a band of maltose across the piece (the element exists only while
+   coats > 0 and is keyed by the coat, so each coat plays it once; at rest it is invisible). */
+@keyframes k-brush {
+  from {
+    opacity: 1;
+    transform: translateX(-200px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(180px);
+  }
+}
+.k-pork__brush-band {
+  animation: k-brush var(--lab-dur-brush) var(--ease-out);
+}
+
+/* M1: the slip comes down onto the rail from the table (≥ 1280). */
+@keyframes k-clip-in {
+  from {
+    opacity: 0;
+    transform: translateY(-40px) rotate(-2deg);
+  }
+}
+.k-rail.is-arriving .k-rail__slip {
+  animation: k-clip-in var(--lab-dur-clip) var(--ease-out) 100ms backwards;
+}
+
+/* M5: the pass. Resting styles are the end of the beat (piece gone, plate in the hatch, slip
+   unclipped), so a skip (Element.finish(), or data-skipped) lands there. */
+@keyframes k-shake {
+  0%,
+  13.33% {
+    transform: none;
+  }
+  15% {
+    transform: translateY(var(--lab-shake));
+  }
+  20%,
+  46.67% {
+    transform: none;
+  }
+  48.33% {
+    transform: translateY(var(--lab-shake));
+  }
+  53.33%,
+  80% {
+    transform: none;
+  }
+  81.67% {
+    transform: translateY(var(--lab-shake));
+  }
+  86.67%,
+  100% {
+    transform: none;
+  }
+}
+/* the cleaver (1250 ms): three chops of 300 (down 120, up 180), then it fades out */
+@keyframes k-cleaver {
+  0% {
+    opacity: 1;
+    transform: none;
+    animation-timing-function: ease-in;
+  }
+  9.6% {
+    transform: translateY(56px);
+    animation-timing-function: ease-out;
+  }
+  24% {
+    transform: none;
+    animation-timing-function: ease-in;
+  }
+  33.6% {
+    transform: translateY(56px);
+    animation-timing-function: ease-out;
+  }
+  48% {
+    transform: none;
+    animation-timing-function: ease-in;
+  }
+  57.6% {
+    transform: translateY(56px);
+    animation-timing-function: ease-out;
+  }
+  72% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+/* the slice lines appear with the hits: 1–2 at 120 ms, 3–4 at 420, 5 at 720 (of 900) */
+@keyframes k-slice-a {
+  0%,
+  13.32% {
+    opacity: 0;
+  }
+  13.34%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes k-slice-b {
+  0%,
+  46.66% {
+    opacity: 0;
+  }
+  46.68%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes k-slice-c {
+  0%,
+  79.99% {
+    opacity: 0;
+  }
+  80.01%,
+  100% {
+    opacity: 1;
+  }
+}
+/* the sliced piece fades out 900–1250 */
+@keyframes k-piece-out {
+  0%,
+  54.55% {
+    opacity: 1;
+  }
+  75.76%,
+  100% {
+    opacity: 0;
+  }
+}
+/* the board's plate drops on 900–1250 (24 px), fades out 1250–1650 */
+@keyframes k-board-plate {
+  0%,
+  54.55% {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--lab-drop)));
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  75.76% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+/* the hatch plate slides in from the board's side 1250–1650 */
+@keyframes k-hatch-in {
+  0%,
+  75.76% {
+    opacity: 0;
+    transform: translateX(-120px);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* the rail slip unclips 1250–1650 and ends hidden */
+@keyframes k-unclip {
+  0%,
+  75.76% {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    animation-timing-function: ease-in;
+  }
+  100% {
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+.k-pork[data-mode='pass'] .k-pork__stage {
+  animation: k-shake var(--k-chop) linear both;
+}
+.k-pork[data-mode='pass'] .k-pork__slices {
+  opacity: 1;
+}
+.k-pork[data-mode='pass'] .k-pork__slice--a {
+  animation: k-slice-a var(--k-chop) linear both;
+}
+.k-pork[data-mode='pass'] .k-pork__slice--b {
+  animation: k-slice-b var(--k-chop) linear both;
+}
+.k-pork[data-mode='pass'] .k-pork__slice--c {
+  animation: k-slice-c var(--k-chop) linear both;
+}
+.k-pork[data-mode='pass'] .k-pork__piece {
+  opacity: 0;
+  animation: k-piece-out var(--k-pass) linear both;
+}
+.k-tools--front .k-cleaver {
+  opacity: 0;
+  animation: k-cleaver var(--k-chop-out) linear both;
+}
+.k-tools--front .k-board-plate {
+  opacity: 0;
+  animation: k-board-plate var(--k-pass) linear both;
+}
+.k-backdrop__plate,
+.k-hatch__plate {
+  animation: k-hatch-in var(--k-pass) linear both;
+}
+.k-rail[data-mode='pass'] .k-rail__slip {
+  visibility: hidden;
+  opacity: 0;
+  animation: k-unclip var(--k-pass) linear both;
+}
+/* A skip in the pass (a changed skipToken) drops every beat to its end state. */
+:is(.k-pork, .k-tools)[data-skipped] * {
+  animation: none !important;
+}
+
+/* Reduced motion (H.1): picks and coats are instant (global.css), no sweep; the pass is one
+   200 ms crossfade from the whole pork to the plate in the hatch, the rail slip just goes.
+   global.css cuts every animation to 0.01 ms; these re-declare the doc's fades. */
+@keyframes k-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .k-pork__brush,
+  .k-pork[data-mode='pass'] .k-pork__slices,
+  .k-tools--front {
+    display: none;
+  }
+  .k-pork[data-mode='pass'] .k-pork__stage,
+  .k-rail .k-rail__slip {
+    animation: none !important;
+  }
+  .k-pork[data-mode='pass'] .k-pork__piece {
+    animation: k-out 200ms var(--ease-out) both !important;
+  }
+  .k-backdrop__plate,
+  .k-hatch__plate {
+    animation: k-fade-in 200ms var(--ease-out) both !important;
+  }
+}
+
+/* ---------- 8. Forced colours (H.4) ---------- */
+@media (forced-colors: active) {
+  /* .k-bench > .k-station (0,2,0) beats `.k-bench > img { display: block }` (0,1,1) */
+  .k-bench > .k-station,
+  .k-hatch,
+  .k-dado,
+  .k-counter,
+  .k-flower,
+  .k-rail__bar,
+  .k-rail__clip {
+    display: none;
+  }
+  /* the pork keeps its drawing, framed */
+  .k-bench svg {
+    forced-color-adjust: none;
+  }
+  .k-bench {
+    outline: 1px solid CanvasText;
+  }
+  .k-sign,
+  .k-plate-sign,
+  .k-pass {
+    border: 1px solid CanvasText;
+  }
+}

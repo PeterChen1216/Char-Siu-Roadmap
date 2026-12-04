@@ -1,0 +1,53 @@
+---
+/**
+ * UnderGlassMenu (table group) — the menu under the table glass (doc 入座: 玻璃下压着我们
+ * 自己写的菜单，真实 HTML，无价格), design spec (b) and (c) U1–U3. Contract: contracts.md.
+ *
+ * Props
+ * - variant?: 'table' | 'dialog'   'table' (default): rendered by the page in GlassTable's
+ *                                  `under` slot; the sheets lie rotated at the (c) positions
+ *                                  (U1 Lunch 3°, U2 Tea set −2°, U3 the small note slip −4°,
+ *                                  anchored to the centre column so they follow the grid);
+ *                                  wide screens only; a <section> with a visually hidden h2
+ *                                  (MENU.heading, id "lab-menu-title").
+ *                                  'dialog': rendered by the page into the island's `menu` slot
+ *                                  for MenuDialog; unrotated, stacked, no h2 and no ids of its
+ *                                  own (the dialog has the heading; both variants are on the
+ *                                  page at once).
+ *
+ * Content comes only from MENU (lab-copy). The glass over it is aria-hidden; the menu text is
+ * not (it stays selectable, zoomable and translatable). MENU.note ("Our own menu, made for
+ * this game. No prices.") is printed on the small slip where Figma's promo slip lies (U3); the
+ * promo's dish and its old "STOP 12" are not used. At the share table, serve and the bill a slip
+ * lies over that spot, so table.css moves the note below the Lunch sheet.
+ * The table hides this whole layer in the back kitchen (data-phase kitchen | pass).
+ */
+import { MENU } from './lab-copy.ts';
+import MenuSheet from './MenuSheet.astro';
+
+interface Props {
+  variant?: 'table' | 'dialog';
+}
+const { variant = 'table' } = Astro.props;
+---
+
+{
+  variant === 'table' ? (
+    <section class="lab-menu lab-menu--table" aria-labelledby="lab-menu-title">
+      <h2 id="lab-menu-title" class="sr-only">
+        {MENU.heading}
+      </h2>
+      {MENU.sheets.map((sheet) => (
+        <MenuSheet sheet={sheet} class="lab-menu__sheet" />
+      ))}
+      <p class="lab-menu__note t-small">{MENU.note}</p>
+    </section>
+  ) : (
+    <div class="lab-menu lab-menu--dialog">
+      {MENU.sheets.map((sheet) => (
+        <MenuSheet sheet={sheet} class="lab-menu__sheet" />
+      ))}
+      <p class="lab-menu__note t-small">{MENU.note}</p>
+    </div>
+  )
+}

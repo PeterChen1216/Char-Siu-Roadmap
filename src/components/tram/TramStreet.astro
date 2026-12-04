@@ -1,0 +1,248 @@
+---
+/**
+ * Home hero street: a Hong Kong tram street drawn as a paper cut along the
+ * bottom of the hero. A siu mei shop window with char siu hanging (the only
+ * red in the first screen), overhead wires on scroll-bracket poles, the
+ * rails, one double-deck tram and its 叮叮 bell.
+ *
+ * Full-bleed (100vw) with everything placed against the content column, so
+ * the shop lines up with the hero text at every width. Purely decorative:
+ * aria-hidden, no text for screen readers.
+ *
+ * Motion: the tram drives in from the left once, when the street is mostly on
+ * screen, and stops by the first pole; nothing loops. Without JS it drives in
+ * on load; with prefers-reduced-motion it is just there. Use it once per page
+ * (its pattern ids are fixed).
+ *
+ * Props: class (optional, for the parent's grid placement).
+ */
+import { TRAM, SHOP, DING_ARCS, WIRES_WIDE, TRACK, POLE_WIDE } from './tram-art';
+import './tram.css';
+
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<div class:list={['tram-street', className]} aria-hidden="true" lang="zh-HK">
+  <div class="tram-street__ground"></div>
+  <svg class="tram-street__wires" focusable="false">
+    <defs>
+      <pattern id="tram-street-wires" width="480" height="30" patternUnits="userSpaceOnUse">
+        <Fragment set:html={WIRES_WIDE} />
+      </pattern>
+    </defs>
+    <rect width="100%" height="30" fill="url(#tram-street-wires)"></rect>
+  </svg>
+  <svg class="tram-street__track" focusable="false">
+    <defs>
+      <pattern id="tram-street-track" width="480" height="12" patternUnits="userSpaceOnUse">
+        <g transform="translate(0 1.2)" set:html={TRACK} />
+      </pattern>
+    </defs>
+    <rect width="100%" height="12" fill="url(#tram-street-track)"></rect>
+  </svg>
+  <svg class="tram-street__shop" viewBox="0 0 120 96" focusable="false" set:html={SHOP} />
+  {
+    [1, 2, 3].map((n) => (
+      <svg
+        class={`tram-street__pole tram-street__pole--${n}`}
+        viewBox="-14 0 58 133"
+        preserveAspectRatio="xMinYMax meet"
+        focusable="false"
+        set:html={POLE_WIDE}
+      />
+    ))
+  }
+  <svg
+    class="tram-street__tram"
+    viewBox="0 0 400 204"
+    preserveAspectRatio="xMinYMax meet"
+    focusable="false"
+    set:html={TRAM}
+  />
+  <span class="tram-street__ding">
+    <svg viewBox="0 0 16 28" focusable="false" set:html={DING_ARCS} /><span lang="zh-HK">叮叮</span>
+  </span>
+</div>
+
+<style>
+  .tram-street {
+    /* geometry (desktop): street height, contact wire, top rail, shop width,
+       pole scale (pole art is drawn 133 tall = rail + 8) */
+    --st-h: 140px;
+    --st-wire: 15px;
+    --st-rail: 125px;
+    --st-shop: 120px;
+    --st-k: 1;
+    /* left edge of the content column, measured inside this 100vw band */
+    --st-l: max(var(--gutter), calc(50vw - var(--content-max) / 2));
+    --st-tram-x: calc(var(--st-l) + 196px);
+    --st-tram-w: calc((var(--st-rail) - var(--st-wire)) * 400 / 204);
+    --st-p1: calc(var(--st-l) + 150px);
+    --st-p2: calc(50% + 140px);
+    --st-p3: calc(100% - var(--st-l));
+
+    position: relative;
+    width: 100vw;
+    height: var(--st-h);
+    margin-left: calc(50% - 50vw);
+    overflow: hidden;
+    color: var(--color-text-heading);
+    pointer-events: none;
+    /* decorative art: keep its own colours in Windows high-contrast mode */
+    forced-color-adjust: none;
+  }
+  .tram-street > svg {
+    position: absolute;
+    overflow: visible;
+  }
+  .tram-street__ground {
+    position: absolute;
+    inset: calc(var(--st-rail) + 4px) 0 0;
+    background: color-mix(in srgb, var(--cream-200) 70%, transparent);
+  }
+  .tram-street__wires {
+    left: 0;
+    top: calc(var(--st-wire) - 15px);
+    width: 100%;
+    height: 30px;
+  }
+  .tram-street__track {
+    left: 0;
+    top: calc(var(--st-rail) - 1.2px);
+    width: 100%;
+    height: 12px;
+  }
+  .tram-street__shop {
+    left: var(--st-l);
+    top: calc(var(--st-rail) - var(--st-shop) * 0.8);
+    width: var(--st-shop);
+    height: calc(var(--st-shop) * 0.8);
+  }
+  .tram-street__pole {
+    top: 0;
+    width: calc(58px * var(--st-k));
+    height: calc(133px * var(--st-k));
+  }
+  /* the pole's centre line is 54 units from the left of its drawing */
+  .tram-street__pole--1 {
+    left: calc(var(--st-p1) - 54px * var(--st-k));
+  }
+  .tram-street__pole--2 {
+    left: calc(var(--st-p2) - 54px * var(--st-k));
+  }
+  .tram-street__pole--3 {
+    left: calc(var(--st-p3) - 54px * var(--st-k));
+  }
+  .tram-street__tram {
+    left: var(--st-tram-x);
+    top: var(--st-wire);
+    width: var(--st-tram-w);
+    height: calc(var(--st-rail) - var(--st-wire));
+  }
+  .tram-street__ding {
+    position: absolute;
+    left: calc(var(--st-tram-x) + var(--st-tram-w) + 12px);
+    top: calc(var(--st-wire) + 34px);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    font: 700 24px/1 var(--font-yue-wall);
+    letter-spacing: 0.06em;
+  }
+  .tram-street__ding svg {
+    width: 0.6em;
+    height: 1.05em;
+    overflow: visible;
+  }
+
+  @media (max-width: 1023.98px) {
+    .tram-street {
+      --st-h: 112px;
+      --st-wire: 14px;
+      --st-rail: 100px;
+      --st-shop: 90px;
+      --st-k: 0.812; /* 108 / 133 */
+      --st-tram-x: calc(var(--st-l) + 124px);
+      --st-p1: calc(var(--st-l) + 108px);
+      --st-p2: calc(100% - var(--st-l));
+    }
+    .tram-street__pole--3 {
+      display: none;
+    }
+    .tram-street__ding {
+      left: calc(var(--st-tram-x) + var(--st-tram-w) + 8px);
+      top: calc(var(--st-wire) + 28px);
+      font-size: 20px;
+    }
+  }
+  @media (max-width: 599.98px) {
+    .tram-street__pole--2 {
+      display: none;
+    }
+  }
+  /* small phones: the tram moves closer to the shop so the bell still fits */
+  @media (max-width: 399.98px) {
+    .tram-street {
+      --st-tram-x: calc(var(--st-l) + 104px);
+      --st-p1: calc(var(--st-l) + 97px);
+    }
+    .tram-street__ding {
+      font-size: 16px;
+    }
+  }
+  /* under 360px the bell no longer fits beside the tram (it would run off the screen) */
+  @media (max-width: 359.98px) {
+    .tram-street__ding {
+      display: none;
+    }
+  }
+
+  /* the tram drives in once and stops by the first pole; the bell rings as it stops */
+  @media (prefers-reduced-motion: no-preference) {
+    .tram-street__tram {
+      animation: tram-drive-in 3.6s var(--ease-out) 0.3s both;
+    }
+    .tram-street__ding {
+      animation: tram-ding 0.6s var(--ease-out) 3.3s both;
+    }
+    /* with JS, wait (parked off-screen) until the street is in view; the script below starts it */
+    :global(.js) .tram-street:not(.is-in) :is(.tram-street__tram, .tram-street__ding) {
+      animation-play-state: paused;
+    }
+  }
+  @keyframes tram-drive-in {
+    from {
+      transform: translateX(calc(-1 * (var(--st-tram-x) + var(--st-tram-w) + 24px)));
+    }
+  }
+  @keyframes tram-ding {
+    from {
+      opacity: 0;
+      transform: translateX(-6px);
+    }
+  }
+</style>
+
+<script>
+  // Start the drive-in once the street is mostly on screen (it is below the fold on many screens).
+  for (const street of document.querySelectorAll<HTMLElement>('.tram-street')) {
+    if (!('IntersectionObserver' in window)) {
+      street.classList.add('is-in');
+      continue;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          street.classList.add('is-in');
+          io.disconnect();
+        }
+      },
+      { threshold: 0.6 },
+    );
+    io.observe(street);
+  }
+</script>

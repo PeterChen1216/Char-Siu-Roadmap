@@ -13,6 +13,8 @@ import { getOrderedStops, numberWord } from '../../components/stop/stops';
 const stops = await getOrderedStops();
 const origin = stops.find((s) => s.data.route === 'origin');
 const hasMedia = stops.some((s) => s.data.route === 'media');
+// a stop other than the origin still marked `todo`: its plate has a dashed frame (GlobeMap's Badge)
+const hasUnstarted = stops.some((s) => s.data.status === 'todo' && s.data.route !== 'origin');
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const places = stops.length - (origin ? 1 : 0);
@@ -30,18 +32,18 @@ const notes = [
     title: hasMedia ? 'Solid and dotted' : 'Every arc is migration',
     body: hasMedia
       ? 'Solid arcs are migration: cooks, workers and families who brought the dish with them. Dotted arcs are media routes, where film, TV or social video carried it instead.'
-      : 'Every arc is a migration route: cooks, workers and families who brought the dish with them. Media routes (film, TV, social video) will be drawn dotted.',
+      : 'Every arc is a migration route: cooks, workers and families who brought the dish with them.',
   },
   {
     title: 'One pin per place',
-    body: 'A pin marks one city in each place and stands on a short stem above the real spot. Where two places are close together, their pins lean apart. The square seal is the origin; a hollow pin means our research there has not started yet.',
+    body: `A pin marks one city in each place and stands on a short stem above the real spot. Where two places are close together, their pins lean apart. Each pin is a numbered plate, like a tram stop. 00, the origin, is the bigger reversed plate (cream number on green).${hasUnstarted ? ' A plate with a dashed frame means our research there is still in progress.' : ''}`,
   },
 ];
 ---
 
 <Base
   title="Map"
-  description="An interactive globe of where Cantonese char siu travelled, from Guangdong to Hong Kong, Southeast Asia, Japan, Hawaiʻi and North America."
+  description="An interactive globe of where Cantonese char siu travelled, from Guangdong to Hong Kong, Southeast Asia, Taiwan, Japan, Hawaiʻi and North America."
   wrap={false}
   flushTop
 >

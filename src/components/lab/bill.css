@@ -1,0 +1,1023 @@
+/*
+ * Recipe Lab · Table 13 — bill group: ReadBack, ServeBeat (+ ServePlate), BillClipboard, Bill,
+ * BillActions, ShareButton, MarksDetails. Design spec a.13, a.14, a.18, a.19, c.6, c.7, c.8 and
+ * (d); kitchen spec C.6, D.9, H.1 (M6–M8), B.1.9; Figma K7 / K8 and Game/Result scene 64:2099.
+ *
+ * Contents
+ *   1. Keyframes (prefixed lab-b-, so they never clash with another group's)
+ *   2. Read-back (c.6, K7): waiter line, enlarged slip, 啱晒 press, the bar (sticky on wide)
+ *   3. Serve (K8, a.18): waiter line, the plate dropping onto the glass, tea, chopsticks;
+ *      the food colours (ServePlate, and any other food art that uses the .lab-food-* classes)
+ *   4. Clipboard (a.13): board, wire clip, PLAY AGAIN stub, drop and lift; the bill's tea set
+ *   5. Bill (a.14): the printed receipt
+ *   6. Action card (a.19) and "Why this stop?"
+ *   7. Share button and its fallbacks
+ *   8. Marks panel (read-back card / action card)
+ *   9. Reduced motion (global.css cuts every animation to 0.01ms; the doc's fades come back here)
+ *  10. Forced colours
+ *
+ * Colours: tokens only; food colours (--color-food-*) only inside the food art. No score, price
+ * or percentage is ever drawn. Never put translate / rotate / scale properties in a rule that
+ * also sets transform. Motion: transform and opacity only (no box-shadow transition).
+ * The chop (board, cleaver, slices) is no longer here: it happens in the back kitchen at the
+ * pass (kitchen.css); the table only gets the plate, once, at serve.
+ */
+
+/* ---------- 1. Keyframes ---------- */
+@keyframes lab-b-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes lab-b-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+/* Clipboard and plate arrive from 24 px above. */
+@keyframes lab-b-drop {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--lab-drop)));
+  }
+}
+/* 啱晒: the slip slides away under the glass edge; its destination is --lab-press-to. */
+@keyframes lab-b-press {
+  70% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: var(--lab-press-to);
+  }
+}
+
+/* ---------- 2. Read-back (design spec c.6, Figma K7) ---------- */
+.lab-readback {
+  /* where 啱晒 sends the slip: phones slide it down out of view (no slip at serve) */
+  --lab-press-to: translateY(var(--space-24)) scale(0.96);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+}
+.lab-readback__slip {
+  display: flex;
+  justify-content: center;
+}
+.lab-readback.is-pressing .lab-readback__slip {
+  animation: lab-b-press var(--lab-dur-press) var(--ease-out) forwards;
+}
+/* The shadow tightens as the slip goes under the glass (doc: 阴影收紧). It switches at the start
+   of the press, with no transition: the slide and the fade carry the motion. */
+.lab-readback.is-pressing .lab-readback__slip > * {
+  box-shadow: var(--lab-shadow-pressed);
+}
+/* Fact cards that lie straight on the glass get a paper tag, so the menu under the glass
+   never shows through their text. */
+.lab-readback__why,
+.lab-serve__why {
+  align-self: flex-start;
+  max-width: 100%;
+  margin: 0;
+  padding: var(--space-4) var(--space-16);
+  background: var(--lab-paper);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-paper);
+}
+.lab-readback__why[open],
+.lab-serve__why[open] {
+  padding-bottom: var(--space-16);
+}
+@media (min-width: 1024px) {
+  /* Wide (Figma K7): towards its under-glass spot on the left, turning to the pressed slip's −3°. */
+  .lab-readback {
+    --lab-press-to: translate(-45%, 12%) rotate(-3deg) scale(0.84);
+    gap: var(--space-16);
+  }
+  /* The waiter line is at least 186 tall (bottom at y 232 at 1440 × 789), so it covers the whole
+     hours line of the tea-set sheet under the glass: no half-cut glyphs under its edge. */
+  .lab-readback__waiter {
+    min-height: 186px;
+  }
+  /* The enlarged slip lies over the line's bottom 4 px (K7: the slip at y 228). Its wrapper is
+     only as wide as the slip, so the line's corners stay uncovered. */
+  .lab-readback__slip {
+    align-self: center;
+    margin-top: -20px;
+  }
+  /* "That's right" sticks to the bottom of the viewport, on a surface strip as wide as the slip
+     plus 16 px each side (B.1.9, K7): on arrival the waiter line, all five Change rows and the
+     button are on screen together, and the button never falls below the fold. */
+  /* On a window tall enough that the bar is not stuck (1440 × 900 and up), its strip starts flush
+     at the slip's bottom edge (no flex gap), so no line of the menu under the glass shows between
+     the slip and the bar. Stuck, the bar sits at the viewport bottom either way. */
+  .lab-readback__bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    display: flex;
+    justify-content: center;
+    box-sizing: border-box;
+    width: calc(384px + 2 * var(--space-16));
+    max-width: 100%;
+    margin-top: calc(-1 * var(--space-16));
+    margin-inline: auto;
+    padding: var(--space-12) var(--space-16);
+    background: var(--color-bg-surface);
+    border-top: 1px solid var(--color-border-subtle);
+  }
+  .lab-readback__confirm {
+    max-width: 384px;
+    min-height: 48px;
+  }
+  /* Scroll room: a focused Change row (or the Why? summary below the bar) scrolls clear of the
+     sticky bar, so its label is never read under it (48 button + 2 × 12 padding, + 16). The
+     bar's own button is always on screen and takes no room: a margin on it would scroll the page
+     for nothing. The waiter line (the arrival focus target, focused with preventScroll) is not a
+     match, so the arrival alignment is unchanged. */
+  .lab-readback :is(a[href], button, summary):not(.lab-readback__bar *) {
+    scroll-margin-bottom: calc(48px + 2 * var(--space-12) + var(--space-16));
+  }
+}
+/* Tall wide windows (1440 × 900 and up: 830 px of page or more): the bar is not stuck, so it lies
+   flush under the slip. Its strip is 20 px taller so it also covers the tea-set sheet's last printed
+   line ("Hot / iced") under it, instead of cutting that line in half; a focused row keeps clear
+   of the taller strip if 200 % text makes it stick after all. */
+@media (min-width: 1024px) and (min-height: 830px) {
+  .lab-readback__bar {
+    padding-block: 20px;
+  }
+  .lab-readback :is(a[href], button, summary):not(.lab-readback__bar *) {
+    scroll-margin-bottom: calc(48px + 2 * 20px + var(--space-16));
+  }
+}
+/* Shorter wide windows (a 1280 × 800 or 1024 × 768 screen: 689 / 657 px of page): the slip
+   prints at its own size (384 wide, rows 56) instead of ×1.2, and lies further over the waiter
+   line's empty lower edge (8 px under its last text line), so the five rows still clear the
+   sticky bar (B.1.9). */
+@media (min-width: 1024px) and (max-height: 779.98px) {
+  .lab-readback__slip {
+    margin-top: -46px;
+  }
+  .lab-readback__slip > .lab-slip--readback {
+    --slip-w: 384px;
+    zoom: 1;
+  }
+}
+@media (min-width: 1024px) and (max-height: 679.98px) {
+  .lab-readback__waiter {
+    padding-block: var(--space-12);
+  }
+  .lab-readback__slip {
+    margin-top: -52px;
+  }
+  .lab-readback__bar {
+    padding-block: var(--space-8);
+  }
+}
+/* Below 650 px of page (a 1280 × 720 projector: 610) the five rows would still run 40 px under
+   the bar on arrival. The read-back slip rules its lines 48 apart instead of 56 (the two-line
+   label is 42 tall, so the Change buttons keep 3 px above and below it; hit areas stay ≥ 44),
+   and the bar is 61 tall: the fifth row ends 4 px above it. */
+@media (min-width: 1024px) and (max-height: 649.98px) {
+  .lab-readback__slip > .lab-slip--readback {
+    --slip-row-h: 48px;
+  }
+  .lab-readback__slip .lab-slip__button {
+    padding-block: 3px;
+  }
+  .lab-readback__bar {
+    padding-block: 6px;
+  }
+}
+
+/* ---------- 3. Serve (Figma K8, design spec a.18) ---------- */
+.lab-serve {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+}
+.lab-serve__stage {
+  display: flex;
+  justify-content: center;
+}
+/* The plate drops onto the glass from 24 px above (350 ms), once, with "Char siu's here!". */
+.lab-serve-plate {
+  display: block;
+  width: min(100%, 200px);
+  height: auto;
+  aspect-ratio: 1;
+  filter: var(--drop-paper);
+}
+.lab-serve-plate.is-arriving {
+  animation: lab-b-drop var(--lab-dur-drop) var(--ease-out) backwards;
+}
+/* Decoration for the wide table only (hidden on phones and tablets, design spec a.15). */
+.lab-serve__tea,
+.lab-serve__sticks {
+  display: none;
+}
+.lab-serve__aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.lab-serve__check {
+  width: 100%;
+  white-space: normal;
+}
+
+/* Food and plate paint (inline SVG, so the CSS variables apply). --lab-meat, --lab-shine and
+   --lab-char come from trayVars() on the art's root; the fallbacks are "no answer". */
+.lab-food-meat {
+  fill: var(--lab-meat, var(--color-food-lacquer));
+  stroke: var(--color-food-char);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.lab-food-inside {
+  fill: var(--color-food-glaze);
+  opacity: 0.85;
+}
+.lab-food-fat {
+  fill: none;
+  stroke: var(--color-food-fat);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.lab-food-fat--plate {
+  stroke-width: 2;
+}
+.lab-food-shine {
+  fill: none;
+  stroke: var(--color-food-shine);
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: var(--lab-shine, 0);
+}
+.lab-food-shine--plate {
+  fill: var(--color-food-shine);
+  stroke: none;
+}
+.lab-food-char {
+  fill: none;
+  stroke: var(--color-food-char);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+  opacity: var(--lab-char, 0);
+}
+.lab-plate {
+  fill: var(--color-bg-white);
+  stroke: var(--color-bg-inverse);
+  stroke-width: 2;
+}
+.lab-plate__rim {
+  fill: none;
+  stroke: var(--color-bg-inverse);
+  stroke-width: 1;
+  stroke-opacity: 0.25;
+}
+.lab-plate__rice {
+  fill: var(--color-bg-surface);
+  stroke: var(--color-border-subtle);
+  stroke-width: 1;
+}
+.lab-plate__grain {
+  fill: var(--color-border-subtle);
+}
+
+/* After a skip: every part at its end state. */
+.lab .lab-serve.is-done * {
+  animation: none !important;
+}
+
+@media (min-width: 1024px) {
+  /* The panel spans the centre and right columns (Figma K8, 1440 × 789, stage top y 48): the
+     waiter line at the top of the centre column; the plate centred under it at y 236; the cup
+     and the chopsticks below it, to the right; "Check, please!" and the fact in the right
+     column at y 352, level with the plate, where the bill will land (x 1104). */
+  .lab-serve {
+    display: grid;
+    grid-template-columns: var(--lab-col-centre) minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-items: start;
+    column-gap: 0;
+    row-gap: var(--space-24);
+  }
+  .lab-serve__line {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  /* Box from y 180 (line 108 tall + gap 24): plate top 236 → 56; tea 825 / 517 → 265 / 337;
+     chopsticks 999 / 487 → 439 / 307 (they reach past the column into the right one). */
+  .lab-serve__stage {
+    position: relative;
+    display: block;
+    grid-column: 1;
+    grid-row: 2;
+    height: 610px;
+  }
+  .lab-serve__plate {
+    position: absolute;
+    top: 56px;
+    left: calc(50% - 130px);
+    width: 260px;
+  }
+  .lab-serve__tea {
+    position: absolute;
+    top: 337px;
+    left: 265px;
+    display: block;
+    width: 242px;
+    height: 242px;
+  }
+  .lab-serve__sticks {
+    position: absolute;
+    top: 307px;
+    left: 439px;
+    display: block;
+    width: 186px;
+    height: 302px;
+  }
+  /* Positioned, so the chopsticks (positioned art) never paint over an open fact card. */
+  .lab-serve__aside {
+    position: relative;
+    z-index: 1;
+    grid-column: 2;
+    grid-row: 2;
+    align-self: start;
+    align-items: flex-start;
+    margin-top: 172px;
+    padding-inline-start: var(--space-64);
+  }
+  .lab-serve__check {
+    width: auto;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  /* The right column narrows to 352: the button and the fact keep a 32 px inset. */
+  .lab-serve__aside {
+    padding-inline-start: var(--space-32);
+  }
+}
+
+/* ---------- 4. Clipboard (design spec a.13) ---------- */
+.lab-clipboard {
+  width: 100%;
+  max-width: 380px;
+  margin-inline: auto;
+  animation: lab-b-drop var(--lab-dur-drop) var(--ease-out) backwards;
+}
+.lab-clipboard__board {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-48) clamp(var(--space-16), 5vw, var(--space-24)) var(--space-96);
+  background: var(--lab-board);
+  border-radius: var(--lab-radius-board);
+  box-shadow:
+    var(--shadow-object),
+    inset 0 0 0 1px color-mix(in srgb, var(--color-text-secondary) 60%, transparent);
+  transform-origin: 50% 0;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.lab-clipboard--no-stub .lab-clipboard__board {
+  padding-bottom: var(--space-48);
+}
+.lab-clipboard__clip {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 2;
+  display: block;
+  width: 240px;
+  height: 72px;
+  margin-left: -120px;
+  pointer-events: none;
+}
+.lab-clipboard__paper {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 320px;
+}
+/* The PLAY AGAIN stub lies behind the bill; about 70 px shows under the torn edge. */
+.lab-clipboard__stub {
+  --focus-ring: var(--color-text-on-inverse);
+  position: absolute;
+  bottom: var(--space-16);
+  left: calc(50% + 6px);
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-8);
+  width: min(300px, calc(100% - 2 * var(--space-24)));
+  height: 120px;
+  margin: 0;
+  margin-left: calc(-1 * min(150px, 50% - var(--space-24)));
+  padding: var(--space-12) var(--space-16);
+  background: var(--lab-receipt);
+  border: 0;
+  border-radius: 0;
+  box-shadow: var(--shadow-paper);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+.lab-clipboard__stub-code {
+  display: block;
+  width: 160px;
+  height: 16px;
+}
+.lab-clipboard__stub-label {
+  white-space: nowrap;
+}
+.lab-clipboard__stub-en {
+  text-transform: uppercase;
+}
+.lab-clipboard__stub:hover .lab-clipboard__stub-en {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (min-width: 1024px) {
+  /* Result scene: rotate(4deg) scale(.92) from origin 50% 0; the layout box sits at
+     1035.8 / 53.1 in the 1440 frame (design spec c.8 C1). */
+  .lab-clipboard {
+    width: 380px;
+    max-width: none;
+    margin: 5px 0 0 -4px;
+  }
+  .lab-clipboard__board {
+    padding-inline: var(--space-24);
+    transform: rotate(4deg) scale(0.92);
+  }
+  .lab-clipboard:hover,
+  .lab-clipboard:focus-within {
+    z-index: var(--lab-z-lift);
+  }
+  .lab-clipboard:hover .lab-clipboard__board,
+  .lab-clipboard:focus-within .lab-clipboard__board {
+    transform: rotate(4deg) scale(1);
+  }
+}
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  /* The right column narrows to 352: keep the board inside it. */
+  .lab-clipboard {
+    width: 352px;
+    margin-inline-start: 0;
+  }
+  .lab-clipboard__board {
+    padding-inline: var(--space-16);
+  }
+}
+
+/* The bill's tea set (Figma Game/Result scene 64:2099; design spec c.8 T1 milk tea at 719 / 639,
+   C2 chopsticks at 960 / 560 in the 1440 frame). One aria-hidden piece of
+   the bill region, before the clipboard (so the clipboard is drawn over the chopsticks), laid
+   over the whole stage (.lab-play) and click-through. Both are placed from the centre column (the
+   cup 159 px in, the chopsticks 400 px in). The cup is anchored to the stage bottom: the
+   clipboard and an open Change list make the stage taller than the 900 frame, and the cup stays
+   below the action card. The chopsticks keep the frame's y 560, beside the clipboard. Wide only. */
+.lab-bill-table {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .lab-play .lab-bill-table {
+    position: absolute;
+    inset: 0;
+    display: block;
+    pointer-events: none;
+  }
+  .lab-bill-table__tea,
+  .lab-bill-table__sticks {
+    position: absolute;
+    display: block;
+  }
+  .lab-bill-table__tea {
+    right: calc(var(--lab-frame-side) + var(--lab-rim-w) + var(--lab-col-right) + var(--lab-col-centre) - 401px);
+    bottom: 19px;
+    width: 242px;
+    height: 242px;
+  }
+  .lab-bill-table__sticks {
+    right: calc(var(--lab-frame-side) + var(--lab-rim-w) + var(--lab-col-right) - 106px);
+    top: 560px;
+    width: 186px;
+    height: 302px;
+  }
+}
+
+/* ---------- 5. Bill (design spec a.14) ---------- */
+.lab-bill {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  width: 100%;
+  padding: var(--space-16) 20px;
+  background: var(--lab-receipt);
+  color: var(--color-text-primary);
+  filter: var(--drop-paper);
+}
+.lab-bill p {
+  margin: 0;
+}
+.lab-bill__torn {
+  position: absolute;
+  bottom: -11px;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: 12px;
+}
+
+/* 1 · header */
+.lab-bill__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+.lab-bill__cafe {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.lab-bill__table {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+}
+.lab-bill__table-no {
+  font-family: var(--font-mono);
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 600;
+}
+
+/* 2, 4, 7, 9, 14 · rules */
+.lab-bill__rule {
+  flex-shrink: 0;
+  width: 100%;
+  height: 1px;
+  margin-block: var(--space-4);
+  background: var(--lab-ink);
+}
+.lab-bill__rule--dashed {
+  background: repeating-linear-gradient(90deg, var(--lab-ink) 0 4px, transparent 4px 7px);
+}
+.lab-bill__rule--double {
+  height: 4px;
+  margin-block: 0 var(--space-4);
+  background: linear-gradient(var(--lab-ink) 0 1px, transparent 1px 3px, var(--lab-ink) 3px 4px);
+}
+
+/* 3 · meta and the pencilled × 例牌 */
+.lab-bill__regular {
+  align-self: flex-end;
+  margin-block: calc(-1 * var(--space-4)) 0;
+  color: var(--lab-pencil);
+  font-size: 22px;
+  line-height: 28px;
+  transform: rotate(-3deg);
+}
+
+/* 5–6 · the five lines */
+.lab-bill__cols {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-8);
+  color: var(--color-text-secondary);
+}
+.lab-bill__lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lab-bill__line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: var(--space-8);
+}
+.lab-bill__item {
+  min-width: 0;
+}
+.lab-bill__field {
+  margin-inline-end: var(--space-8);
+  color: var(--color-text-secondary);
+}
+.lab-bill__stop {
+  min-width: 2ch;
+  text-align: end;
+}
+
+/* 9–12b · TOTAL, next table, ties */
+.lab-bill__total {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  animation: lab-b-fade var(--dur-crossfade) var(--ease-out) var(--lab-dur-drop) backwards;
+}
+.lab-bill__total-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+/* 32/40 on the 320 px receipt; a little smaller when a phone narrows the receipt, so
+   "02 馬來西亞" stays on one line. */
+.lab-bill__total-row {
+  --lab-total-size: clamp(26px, 8vw, 32px);
+}
+.lab-bill__total-label {
+  flex-shrink: 0;
+  font-size: var(--lab-total-size);
+  line-height: 1.25;
+  font-weight: 500;
+}
+.lab-bill__place {
+  --ff-en: var(--font-mono);
+  --ff-yue: var(--font-yue-sans);
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-end;
+  column-gap: 0.4em;
+  font-family: var(--font-mono);
+  text-align: end;
+}
+.lab-bill__region {
+  white-space: nowrap;
+}
+.lab-bill__place .lab-bill__region:lang(zh-HK) {
+  font-weight: 500;
+}
+.lab-bill__total-place {
+  font-size: var(--lab-total-size);
+  line-height: 1.25;
+  font-weight: 600;
+}
+/* A region without a Chinese name (North America) prints smaller so it fits the receipt. */
+.lab-bill__total-place.is-latin .lab-bill__region {
+  font-size: 18px;
+  line-height: 28px;
+}
+.lab-bill__dish,
+.lab-bill__next,
+.lab-bill__ties {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  --ff-en: var(--font-mono);
+  --ff-yue: var(--font-yue-mono);
+  font-family: var(--font-mono);
+  font-size: var(--t-mono-caption-size);
+  line-height: var(--t-mono-caption-line);
+  letter-spacing: 0.02em;
+  text-align: end;
+}
+.lab-bill__next,
+.lab-bill__ties {
+  color: var(--color-text-secondary);
+}
+/* Cantonese lines break only at their punctuation, never inside a word. */
+.lab-bill__dish-yue,
+.lab-actions__yue {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+/* The next table's printed place keeps its number on its line ("01 North America"). */
+.lab-bill__next-place {
+  flex-wrap: nowrap;
+}
+.lab-bill__next {
+  padding-top: var(--space-4);
+}
+
+/* 15 · share block */
+.lab-bill__share {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  text-align: center;
+}
+.lab-bill__barcode {
+  display: block;
+  width: 200px;
+  max-width: 100%;
+  height: 40px;
+}
+.lab-bill__url {
+  --ff-en: var(--font-mono);
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+/* 16 · footer */
+.lab-bill__thanks {
+  padding-top: var(--space-4);
+  text-align: center;
+}
+
+/* ---------- 6. Action card (design spec a.19) ---------- */
+.lab-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  max-width: 400px;
+  padding: 28px;
+  background: var(--color-bg-surface);
+  border: 2px solid var(--color-border-inverse);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-mounted);
+}
+.lab-actions p {
+  margin: 0;
+}
+.lab-actions__kicker,
+.lab-actions__title {
+  margin: 0;
+  color: var(--color-text-heading);
+}
+.lab-actions .lab-actions__yue {
+  margin-top: calc(-1 * var(--space-8));
+  color: var(--color-text-secondary);
+}
+.lab-actions__primary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.lab-actions__cta {
+  flex-wrap: wrap;
+  width: 100%;
+  white-space: normal;
+}
+/* The Cantonese line and the arrow wrap as one, so the arrow never sits alone on a line. */
+.lab-actions__cta .lab-btn__tail {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  white-space: nowrap;
+}
+.lab-actions__zaam,
+.lab-actions__marks {
+  margin: 0;
+}
+.lab-actions__links,
+.lab-actions__rows {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lab-actions__links {
+  gap: 0;
+}
+.lab-actions__links > li {
+  max-width: 100%;
+}
+.lab-actions__links .lab-btn {
+  justify-content: flex-start;
+  max-width: 100%;
+  white-space: normal;
+  text-align: start;
+}
+.lab-actions__rows {
+  align-items: stretch;
+  margin-top: var(--space-4);
+  padding-inline-start: var(--space-16);
+}
+.lab-actions__rows[hidden] {
+  display: none;
+}
+.lab-actions .lab-actions__row {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: start;
+}
+.lab-actions__chevron,
+.lab-whystop__chevron {
+  flex: none;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.lab-actions__toggle[aria-expanded='true'] .lab-actions__chevron,
+.lab-whystop[open] .lab-whystop__chevron {
+  transform: rotate(90deg);
+}
+
+/* "Why this stop?" (a.9 look): only the matching known fields, in words */
+.lab-whystop {
+  margin: 0;
+}
+.lab-whystop__summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 44px;
+  color: var(--color-text-link);
+  list-style: none;
+  cursor: pointer;
+}
+/* Phones: every control is at least 48 px tall (doc 手机流程). */
+@media (max-width: 1023.98px) {
+  .lab-whystop__summary {
+    min-height: 48px;
+  }
+}
+.lab-whystop__summary::-webkit-details-marker {
+  display: none;
+}
+.lab-whystop__label {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+.lab-whystop__summary:hover .lab-whystop__label {
+  text-decoration-thickness: 2px;
+}
+.lab-whystop__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  margin-top: var(--space-4);
+  padding: var(--space-16) 20px;
+  background: var(--color-bg-inset);
+  border-radius: var(--radius-md);
+}
+.lab-whystop__list {
+  margin: 0;
+  padding-inline-start: 1.25em;
+}
+.lab-whystop__rule {
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 1023.98px) {
+  /* Phones and tablets: the card's content without its chrome, buttons full width (c.8 A1). */
+  .lab-actions {
+    max-width: none;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .lab-actions .lab-actions__cta,
+  .lab-actions .lab-share__button {
+    width: 100%;
+    min-height: 56px;
+  }
+}
+
+/* ---------- 7. Share ---------- */
+.lab-share {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.lab-share__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8) var(--space-12);
+}
+.lab-share__note {
+  color: var(--color-text-secondary);
+}
+.lab-share__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+}
+.lab-share__field label {
+  color: var(--color-text-secondary);
+}
+.lab-share__field input {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-8) var(--space-12);
+  background: var(--color-bg-surface);
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-primary);
+}
+
+/* ---------- 8. Marks panel ---------- */
+.lab-marks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.lab-marks__card {
+  margin: 0;
+}
+/* The doc's Cantonese line for the nicknames, shown with the open panel. */
+.lab-marks__yue {
+  display: none;
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+.lab-marks:has(details[open]) .lab-marks__yue {
+  display: block;
+}
+/* Read-back: a paper card on the glass (design spec c.6 M1). */
+.lab-region--bill .lab-marks {
+  width: 100%;
+  max-width: 320px;
+  padding: var(--space-8) var(--space-16) var(--space-16);
+  background: var(--lab-paper);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-paper);
+}
+@media (max-width: 1023.98px) {
+  .lab-region--bill .lab-marks {
+    max-width: none;
+  }
+}
+
+/* ---------- 9. Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  /* 啱晒: a 150 ms fade at its place (doc: 150 ms 淡入). */
+  .lab .lab-readback.is-pressing .lab-readback__slip {
+    animation: lab-b-out var(--dur-crossfade) linear forwards !important;
+  }
+  /* Serve: no drop; the plate just appears with the scene's 150 ms fade (H.1 M7). */
+  .lab .lab-serve-plate.is-arriving {
+    animation: none !important;
+  }
+  /* Clipboard: a 150 ms fade, the total at once; no lift. */
+  .lab .lab-clipboard {
+    animation: lab-b-fade var(--dur-crossfade) var(--ease-out) backwards !important;
+  }
+  .lab .lab-bill__total {
+    animation: none !important;
+  }
+  .lab .lab-serve.is-done * {
+    animation: none !important;
+  }
+}
+
+/* ---------- 10. Forced colours ---------- */
+@media (forced-colors: active) {
+  .lab-bill,
+  .lab-clipboard__board,
+  .lab-clipboard__stub,
+  .lab-actions,
+  .lab-region--bill .lab-marks {
+    border: 1px solid CanvasText;
+  }
+  .lab-bill {
+    filter: none;
+  }
+  .lab-bill__torn,
+  .lab-serve__tea,
+  .lab-serve__sticks,
+  .lab-bill-table {
+    display: none !important;
+  }
+  /* The plate keeps its drawing (decoration, like the kitchen's pork, kitchen spec H.4). */
+  .lab-serve-plate {
+    filter: none;
+    forced-color-adjust: none;
+  }
+  .lab-readback__bar {
+    border-top-color: CanvasText;
+  }
+  .lab-bill__rule {
+    height: 0;
+    background: none;
+    border-top: 1px solid CanvasText;
+  }
+  .lab-bill__rule--dashed {
+    border-top-style: dashed;
+  }
+  .lab-bill__rule--double {
+    height: 3px;
+    border-bottom: 1px solid CanvasText;
+  }
+  .lab-whystop__panel {
+    border: 1px solid CanvasText;
+  }
+}

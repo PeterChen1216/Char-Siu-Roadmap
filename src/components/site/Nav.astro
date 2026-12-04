@@ -1,9 +1,12 @@
 ---
 /**
  * Global header (Figma: Nav/Global 55:593, Peter's instance 62:1215).
- * Seal mark (Logo/B/Mark Size=Small, 32px) + live wordmark, six section
- * links and the EN / 简 / 粵 switch. Below 1180px the links and the switch
- * collapse into a "Menu" disclosure (works without JS: the panel just stays open).
+ * Seal mark (Logo/B/Mark Size=Small, 32px) + live wordmark, seven section
+ * links (Peter's six plus "Recipe Lab" after "Recipes", which the Figma nav does
+ * not show yet) and the EN / 简 / 粵 switch. The link gap is 32px from 1366px up
+ * and eases to 16px at 1180px. With enlarged browser text the links wrap onto a second
+ * row rather than push the switch off-screen. Below 1180px the links and the switch collapse
+ * into a "Menu" disclosure (works without JS: the panel just stays open).
  * The current page's link gets aria-current="page".
  *
  * Props: none (reads Astro.url).
@@ -146,7 +149,9 @@ const current = currentNavHref(Astro.url.pathname);
   .nav-links {
     display: flex;
     align-items: center;
-    gap: var(--space-32);
+    /* 32px from 1366px up, as in Peter's Figma nav at 1440. Seven links only fit the narrow
+       desktop range if the gap closes, so it eases down to 16px at the 1180px collapse point. */
+    gap: clamp(var(--space-16), var(--space-16) + (100vw - 1180px) * 16 / 186, var(--space-32));
     margin: 0;
     padding: 0;
     list-style: none;
@@ -171,6 +176,8 @@ const current = currentNavHref(Astro.url.pathname);
     color: var(--color-text-heading);
     text-decoration: underline;
     text-decoration-thickness: 2px;
+    /* the one char siu red in the nav: marks where you are */
+    text-decoration-color: var(--color-accent-lacquer);
   }
 
   /* Menu toggle (phones / tablets) */
@@ -225,6 +232,31 @@ const current = currentNavHref(Astro.url.pathname);
   }
   .nav-toggle[aria-expanded='true'] .nav-toggle-icon::after {
     transform: translateY(-5px) rotate(-45deg);
+  }
+
+  /* Desktop with enlarged text (a larger browser default font size, "zoom text only"): the links
+     are in rem but the collapse point is in px, so seven links can outgrow the bar. They wrap onto
+     a second centred row and the bar grows, instead of pushing the language switch past the edge
+     (body clips overflow-x, so it could not be scrolled to). At the default text size they fit on
+     one row from 1180px up, so nothing moves. */
+  @media (min-width: 1180px) {
+    .nav-main {
+      min-width: 0;
+    }
+    .nav-links {
+      flex-wrap: wrap;
+      justify-content: center;
+      row-gap: 0;
+    }
+  }
+
+  /* Narrow desktop: the free space is shared out on both sides of the links, so these smaller
+     minimums only show when it runs out (fallback fonts, a classic scrollbar). */
+  @media (min-width: 1180px) and (max-width: 1365.98px) {
+    .nav-bar,
+    .nav-panel {
+      gap: var(--space-24);
+    }
   }
 
   @media (max-width: 1179.98px) {

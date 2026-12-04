@@ -1,0 +1,145 @@
+---
+/**
+ * Type layer of Gallery/Cover · 04 Hawaiʻi (Figma component 172:615, "Type" frame 195:1854).
+ * Bakery-box lid: the place name sits on the dark ribbon across the scalloped seal (ribbon and
+ * seal are in the Art), and the Foot holds the dish name with its Hawaiian gloss under it and the
+ * publisher seal, on the darker band at the bottom of the lid. Dark ground: cream type.
+ *
+ * Figma Type frame: padding 16 / 12, Head (Mono/Label), Title zone (flex 1, 24 top padding,
+ * title block 192 wide, centred), Foot (two-line dish block + 24px seal, centred). Every size
+ * is in cover units (--cu = 1 Figma px).
+ *
+ * Props: CoverTypeProps { cover, no } — see the contract at the top of ../CoverFront.astro.
+ */
+import type { CoverTypeProps } from '../gallery-data';
+import MarkSmall from '../../../../assets/logo/mark-small.svg';
+
+type Props = CoverTypeProps;
+const { cover, no } = Astro.props;
+const t = cover.type;
+---
+
+<span class="type">
+  <span class="head ff-mono">
+    <span class="series">{t.series}</span>
+    <span class="no">{`NO. ${no}`}</span>
+  </span>
+  <span class="zone">
+    <span class="title ff-serif">
+      <span class="place">{t.place}</span>
+    </span>
+  </span>
+  <span class="foot">
+    <span class="dish-line ff-serif">
+      <span class="dish" lang={t.dish.lang}>{t.dish.text}</span>
+      {t.gloss && <span class="gloss" lang={t.gloss.lang}>{t.gloss.text}</span>}
+    </span>
+    <MarkSmall class="seal" aria-hidden="true" focusable="false" />
+  </span>
+</span>
+
+<style>
+  .type {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: calc(16 * var(--cu)) calc(12 * var(--cu));
+  }
+
+  /* Head: Mono/Label 12/16, +8%, uppercase, white on the olive lid; series wraps at 150 */
+  .head {
+    display: flex;
+    flex: none;
+    align-items: flex-start;
+    justify-content: space-between;
+    overflow: clip;
+    font-size: calc(12 * var(--cu));
+    line-height: calc(16 * var(--cu));
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-on-accent);
+    /* Plex Mono sits 1px lower in its 16px line in Figma than in browsers (measured) */
+    translate: 0 calc(1 * var(--cu));
+  }
+  .series {
+    flex: none;
+    width: calc(150 * var(--cu));
+  }
+  .no {
+    flex: none;
+    /* Figma puts no tracking after the last letter, so the right edge lines up */
+    margin-inline-end: -0.08em;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  /* Title zone: fills the space between Head and Foot; 24 top padding drops the title onto
+     the ribbon */
+  .zone {
+    display: flex;
+    flex: 1 0 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    padding-top: calc(24 * var(--cu));
+    overflow: clip;
+  }
+  .title {
+    display: flex;
+    flex-direction: column;
+    gap: calc(4 * var(--cu));
+    align-items: center;
+    width: calc(192 * var(--cu));
+    text-align: center;
+    overflow-wrap: break-word;
+  }
+  .title > span {
+    display: block;
+    width: 100%;
+  }
+  /* EN/H1: Source Serif 4 Bold 48/56, -0.5%; optical size held at the Figma size */
+  .place {
+    font-size: calc(48 * var(--cu));
+    line-height: calc(56 * var(--cu));
+    font-weight: 700;
+    letter-spacing: -0.005em;
+    font-variation-settings: 'opsz' 48;
+    color: var(--color-text-on-inverse);
+  }
+
+  /* Foot: two-line dish block on the left, publisher seal centred on the right */
+  .foot {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    overflow: clip;
+  }
+  /* EN/Dictionary: Source Serif 4 Italic 20/28; the Hawaiian gloss at 75% */
+  .dish-line {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    overflow: clip;
+    font-size: calc(20 * var(--cu));
+    line-height: calc(28 * var(--cu));
+    font-weight: 400;
+    font-style: italic;
+    font-variation-settings: 'opsz' 20;
+    white-space: nowrap;
+    color: var(--color-text-on-inverse);
+  }
+  .gloss {
+    opacity: 0.75;
+  }
+  /* Publisher seal: Logo/B/Mark Size=Small, cream on the dark band */
+  .seal {
+    flex: none;
+    width: calc(24 * var(--cu));
+    height: calc(24 * var(--cu));
+    color: var(--color-text-on-inverse);
+  }
+</style>
