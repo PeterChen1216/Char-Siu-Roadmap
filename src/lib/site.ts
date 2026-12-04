@@ -29,7 +29,6 @@ export const navLinks: NavLink[] = [
   { label: 'Names', href: '/names/' },
   { label: 'Recipes', href: '/recipes/' },
   { label: 'Recipe Lab', href: '/lab/' },
-  { label: 'How to make your Char Siu', href: '/recipes/original-char-siu/' },
   { label: 'Immigrant stories', href: '/#three-waves' },
   { label: 'About', href: '/about/' },
 ];
@@ -59,7 +58,7 @@ export const footerColumns: { heading: string; links: NavLink[] }[] = [
 
 /**
  * Which nav href is the current page? Returns the matching href or null.
- * The longest matching href wins, so "How to make your Char Siu" beats "Recipes" on its own page;
+ * The longest matching href wins, so a more specific link would beat "Recipes" on its own page;
  * "Recipe Lab" (/lab/) never matches a /recipes/ page or the reverse. Any ?query or #hash on the
  * input is ignored (so /lab/?v=1&… is Recipe Lab), and hash links in the nav never match.
  */

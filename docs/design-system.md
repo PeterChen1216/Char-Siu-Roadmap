@@ -198,11 +198,13 @@ Not loaded yet:
     TC 700 as a subset of exactly these (see Fonts).
 
   Use `<Fragment slot="head">` to add tags to `<head>`.
-- `src/components/site/Nav.astro` is Nav/Global. It has seven links: Map, Names, Recipes,
-  Recipe Lab (`/lab/`), How to make your Char Siu, Immigrant stories, About (`/about/`). Changes made
+- `src/components/site/Nav.astro` is Nav/Global. It has six links: Map, Names, Recipes,
+  Recipe Lab (`/lab/`), Immigrant stories, About (`/about/`). Changes made
   in code at Peter's request on 2026-12-02: Recipe Lab was added as an ordinary link; Stops left
   the top nav (the map and the name board are the two ways in; `/stops/` and the stop pages stay,
-  and the footer keeps the link); About was added last so the team page is easy to find. His Figma
+  and the footer keeps the link); About was added last so the team page is easy to find. On
+  2026-12-04 "How to make your Char Siu" left the top nav at Peter's request, as it overlapped
+  Recipe Lab; the footer keeps it. His Figma
   nav (62:1215) does not show these changes yet. On 2026-12-04 three labels were corrected in
   code: the nav's "Immigrant stories" (was "Immigrants Story") and the footer's "Creator team" and
   "Corrections" (were "Creator Team" and "Corrections Submission"); the Figma nav and footer still

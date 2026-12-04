@@ -33,7 +33,7 @@ The UI follows the team's [Figma file](https://www.figma.com/design/7nrJBfjlZZ5u
 | `/stops/<id>/` | One stop: name, story timeline, comparison, kitchen swaps, recipes, sources | one stop YAML |
 | `/names/` | Name board: the local names of char siu | stops (`localName`) |
 | `/recipes/` | Recipe gallery | recipes |
-| `/recipes/<id>/` | One recipe (the nav's "How to make your Char Siu" is `/recipes/original-char-siu/`) | one recipe YAML |
+| `/recipes/<id>/` | One recipe (the footer's "How to make your Char Siu" is `/recipes/original-char-siu/`) | one recipe YAML |
 | `/lab/` | Recipe Lab · Table 13: order char siu at a cha chaan teng; the bill names the stop whose char siu you made | `src/components/lab/`, recipes, stops |
 | `/about/` | Creator team, sources & credits, corrections | stops, recipes |
 | `/404` | Not-found page (Vercel serves `404.html`) | |
