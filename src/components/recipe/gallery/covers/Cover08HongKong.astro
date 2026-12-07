@@ -1,0 +1,180 @@
+---
+/**
+ * Type layer of Gallery/Cover · 08 Hong Kong (Figma component 172:468, "Type" frame 198:2172).
+ * Dark olive roast-shop ground: cream Mono/Label head, a white enamel street sign (white plate,
+ * 1px sage edge, 4px inset to a 3px ink border) with 香港 in yue/Wall subtitle (Chiron Hei HK) over
+ * "Hong Kong" in EN/H2, and a cream foot "char siu · 叉燒" next to the publisher seal
+ * (Logo/B/Mark Size=Small, cream on olive). The shop window, hooks and chopping block are art.
+ *
+ * Layout = the Figma auto-layout: column, space-between, padding 16. With a 32px head and a
+ * 28px foot that puts the 106px sign at y = 149 of the 400px cover, as in Figma.
+ * Every length is in cover units (--cu = 1 Figma px, set on .cover__type by CoverFront.astro).
+ * 香港 is in the Chiron Hei HK subset (WALL_ZH in Base.astro, through allRegionZh()).
+ *
+ * Props: CoverTypeProps { cover, no } — see the contract at the top of ../CoverFront.astro.
+ */
+import type { CoverTypeProps } from '../gallery-data';
+import MarkSmall from '../../../../assets/logo/mark-small.svg';
+
+type Props = CoverTypeProps;
+const { cover, no } = Astro.props;
+const t = cover.type;
+---
+
+<span class="c08">
+  <span class="c08__head">
+    <span class="c08__series">{t.series}</span>
+    <span class="c08__no">{`NO. ${no}`}</span>
+  </span>
+
+  <span class="c08__plate">
+    <span class="c08__ink">
+      {t.placeLocal && <span class="c08__place-local" lang={t.placeLocal.lang}>{t.placeLocal.text}</span>}
+      <span class="c08__place">{t.place}</span>
+    </span>
+  </span>
+
+  <span class="c08__foot">
+    <span class="c08__dishes">
+      <span class="c08__dish" lang={t.dish.lang}>{t.dish.text}</span>
+      {
+        t.dishLocal && (
+          <>
+            <span class="c08__sep">·</span>
+            <span class="c08__dish-local" lang={t.dishLocal.lang}>
+              {t.dishLocal.text}
+            </span>
+          </>
+        )
+      }
+    </span>
+    <MarkSmall class="c08__seal" aria-hidden="true" focusable="false" />
+  </span>
+</span>
+
+<style>
+  .c08 {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    height: 100%;
+    padding: calc(16 * var(--cu));
+    color: var(--color-text-on-inverse);
+  }
+
+  /* Header: Mono/Label 12/16, +8%, uppercase; the series wraps at 140 */
+  .c08__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: calc(12 * var(--cu));
+    width: 100%;
+    font-family: var(--font-mono);
+    font-size: calc(12 * var(--cu));
+    line-height: calc(16 * var(--cu));
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .c08__series {
+    flex: none;
+    width: calc(140 * var(--cu));
+  }
+  .c08__no {
+    flex: none;
+    white-space: nowrap;
+    margin-inline-end: -0.08em; /* drop the tracking after the last letter, as Figma does */
+  }
+
+  /* Plate · enamel street sign: white plate, 1px sage edge, radius/sm, 4px to the ink border */
+  .c08__plate {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    padding: calc(4 * var(--cu));
+    overflow: clip;
+    border: calc(1 * var(--cu)) solid var(--color-border-subtle);
+    border-radius: calc(4 * var(--cu));
+    background: var(--color-bg-white);
+  }
+  /* Plate / ink border: 3px ink, radius/sm, padding 4 / 12 / 8 */
+  .c08__ink {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    padding: calc(4 * var(--cu)) calc(12 * var(--cu)) calc(8 * var(--cu));
+    overflow: clip;
+    /* rounded, not floored by the browser: 3px at 270, 2px at 156 */
+    border: max(1px, round(nearest, calc(3 * var(--cu)), 1px)) solid var(--color-border-ink);
+    border-radius: calc(4 * var(--cu));
+    color: var(--color-text-primary);
+    text-align: center;
+  }
+  /* yue/Wall subtitle: Chiron Hei HK Bold 30/38, +2% */
+  .c08__place-local {
+    --ff-yue: var(--font-yue-wall);
+    width: 100%;
+    font-family: var(--font-yue-wall);
+    font-size: calc(30 * var(--cu));
+    line-height: calc(38 * var(--cu));
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  /* EN/H2: Source Serif 4 SemiBold 32/40; opsz pinned to the design size so it scales as one */
+  .c08__place {
+    width: 100%;
+    font-family: var(--font-serif);
+    font-size: calc(32 * var(--cu));
+    line-height: calc(40 * var(--cu));
+    font-weight: 600;
+    font-variation-settings: 'opsz' 32;
+  }
+
+  /* Footer: dish line (baseline-aligned runs, gap 8) + 24px seal */
+  .c08__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(12 * var(--cu));
+    width: 100%;
+  }
+  .c08__dishes {
+    display: flex;
+    align-items: baseline;
+    gap: calc(8 * var(--cu));
+    white-space: nowrap;
+  }
+  /* EN/Dictionary: Source Serif 4 Italic 20/28 */
+  .c08__dish {
+    font-family: var(--font-serif);
+    font-size: calc(20 * var(--cu));
+    line-height: calc(28 * var(--cu));
+    font-style: italic;
+    font-weight: 400;
+    font-variation-settings: 'opsz' 20;
+  }
+  /* EN/Small: Inter Regular 15/24 */
+  .c08__sep {
+    font-family: var(--font-sans);
+    font-size: calc(15 * var(--cu));
+    line-height: calc(24 * var(--cu));
+    font-weight: 400;
+  }
+  /* yue/Small: Noto Sans HK Regular 15/26 */
+  .c08__dish-local {
+    --ff-yue: var(--font-yue-sans);
+    font-family: var(--font-yue-sans);
+    font-size: calc(15 * var(--cu));
+    line-height: calc(26 * var(--cu));
+    font-weight: 400;
+  }
+  .c08__seal {
+    flex: none;
+    width: calc(24 * var(--cu));
+    height: calc(24 * var(--cu));
+    color: var(--color-text-on-inverse);
+  }
+</style>

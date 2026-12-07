@@ -1,0 +1,86 @@
+---
+/**
+ * Hong Kong street-name plate used as the stop's location label
+ * (Figma: Sign/Street sign 58:5842): Chinese over letterspaced English inside a
+ * 3px ink border. 420 x 140 in Figma; here it hugs its text and never grows
+ * wider than its container.
+ *
+ * Props
+ * - en: string            English line (rendered uppercase)
+ * - zh?: string           Chinese line (Traditional)
+ * - zhLang?: string       lang of the Chinese line (default 'zh-HK')
+ * - class?: string
+ *
+ * Font note: Figma sets the Chinese in Noto Sans HK Bold, but Base.astro only
+ * loads Noto Sans HK 400-500, so the plate uses Chiron Hei HK 700 (the loaded
+ * bold HK sans) rather than a faux-bold.
+ */
+interface Props {
+  en: string;
+  zh?: string;
+  zhLang?: string;
+  class?: string;
+}
+const { en, zh, zhLang = 'zh-HK', class: className } = Astro.props;
+---
+
+<p class:list={['street-sign', className]}>
+  {
+    zh && (
+      <span class="street-sign__zh" lang={zhLang}>
+        {zh}
+      </span>
+    )
+  }
+  <span class="street-sign__en">{en}</span>
+</p>
+
+<style>
+  .street-sign {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-4);
+    width: fit-content;
+    min-width: min(100%, 280px);
+    max-width: 100%;
+    margin: 0;
+    padding: 28px var(--space-32);
+    border-radius: 6px;
+    background: var(--color-bg-surface);
+    color: var(--color-text-primary);
+    box-shadow: var(--shadow-paper);
+    text-align: center;
+  }
+  /* Border / Inner: 3px ink rule 8px inside the plate */
+  .street-sign::before {
+    content: '';
+    position: absolute;
+    inset: var(--space-8);
+    border: 3px solid var(--color-border-ink);
+    border-radius: 3px;
+    pointer-events: none;
+  }
+  .street-sign__zh {
+    --ff-yue: var(--font-yue-wall);
+    --ff-hans: var(--font-hans-sans);
+    font-family: var(--font-yue-wall);
+    font-size: clamp(1.875rem, 1.5rem + 1.2vw, 2.5rem); /* 30 -> 40 */
+    line-height: 1.2; /* 48/40 */
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  .street-sign__en {
+    --ff-en: var(--font-sans);
+    font-family: var(--font-sans);
+    font-size: clamp(1rem, 0.9rem + 0.4vw, 1.25rem); /* 16 -> 20 */
+    line-height: 1.4; /* 28/20 */
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+</style>

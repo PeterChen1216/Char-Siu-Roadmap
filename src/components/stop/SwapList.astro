@@ -1,0 +1,93 @@
+---
+/**
+ * Ingredient and technique swaps (stop.data.swaps) as "from → to" chips
+ * (Figma: Chip 43:12, static span form) with the reason beside them. The
+ * original is the plain outlined chip; the local replacement is filled dark
+ * olive, without the ✓ (it is not a selection).
+ *
+ * Props
+ * - swaps: { from: string; to: string; why?: string }[]
+ */
+import Card from '../ui/Card.astro';
+import Chip from '../ui/Chip.astro';
+
+interface Props {
+  swaps: { from: string; to: string; why?: string }[];
+}
+const { swaps } = Astro.props;
+---
+
+<Card as="div" padding="none" class="swaps-panel">
+  <ul class="swaps">
+    {
+      swaps.map((swap) => (
+        <li class="swap">
+          <p class="swap__pair">
+            <span class="sr-only">Swapped </span>
+            <Chip as="span" class="swap__chip swap__from">
+              {swap.from}
+            </Chip>
+            <span class="swap__arrow" aria-hidden="true">
+              →
+            </span>
+            <span class="sr-only"> for </span>
+            <Chip as="span" class="swap__chip swap__to">
+              {swap.to}
+            </Chip>
+          </p>
+          {swap.why && <p class="swap__why t-small">{swap.why}</p>}
+        </li>
+      ))
+    }
+  </ul>
+</Card>
+
+<style>
+  .swaps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .swap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-12) var(--space-24);
+    padding: var(--space-16) var(--space-24);
+  }
+  .swap + .swap {
+    border-top: 1px solid var(--color-border-subtle);
+  }
+  .swap__pair {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-8) var(--space-12);
+    margin: 0;
+  }
+  .swap__pair :global(.swap__chip) {
+    white-space: normal;
+    text-align: left;
+  }
+  .swap__pair :global(.swap__to) {
+    background: var(--color-bg-inverse);
+    border-color: var(--color-bg-inverse);
+    color: var(--color-text-on-inverse);
+  }
+  .swap__arrow {
+    color: var(--color-text-heading);
+    font-size: var(--t-h3-size);
+    line-height: 1;
+  }
+  .swap__why {
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
+
+  @media (max-width: 720px) {
+    .swap {
+      grid-template-columns: minmax(0, 1fr);
+      padding: var(--space-16);
+    }
+  }
+</style>

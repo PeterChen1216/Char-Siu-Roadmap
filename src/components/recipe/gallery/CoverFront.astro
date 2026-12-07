@@ -1,0 +1,134 @@
+---
+/**
+ * Front face of a gallery cookbook (Figma: Gallery/Cover · NN, 300×400, page 07 Recipe gallery).
+ * Two layers, exactly as in Figma:
+ *   1. "Art"  — the exported SVG in public/art/gallery/cover-NN-<stop id>-art.svg (an <img> with alt)
+ *   2. "Type" — live HTML text, one component per cover in ./covers/CoverNN<Place>.astro
+ *
+ * ─────────────────────────── Contract for cover type components ───────────────────────────
+ * Props (type CoverTypeProps in ./gallery-data.ts):
+ *   cover: GalleryCover                 this cover's entry in GALLERY_COVERS: cover.type has the
+ *                                       Figma strings (series, place, placeLocal {text, lang},
+ *                                       dish {text, lang?}, dishLocal, tag, cities, gloss, dishNote),
+ *                                       cover.ground is 'light' | 'dark'
+ *   no:    string                       catalogue number from route order ("04"); letter the
+ *                                       volume line as `NO. ${no}` (never type the number)
+ *
+ * Box: the component renders INTO .cover__type, which is the Figma "Type" frame: x = 18, 282 × 400
+ * of the 300 × 400 cover (left: 6%, full height). Fill it (height: 100%) and lay out Head /
+ * Title block / Foot inside it. The component's root must not set a background over the art.
+ * Markup: the cover sits inside the front <button>, which only allows phrasing content, so use
+ * <span>s (with display set in CSS), never <div>, <p> or headings.
+ *
+ * Scale: the cover is drawn at 300 design px but shows at any width (270px on the desktop wall,
+ * ~156px on phones). .cover is a size container, so size EVERYTHING in cover units:
+ *   --cu = 1 Figma px of the cover = calc(100cqw / 300)     (defined on .cover__type)
+ *   e.g. font-size: calc(12 * var(--cu)); padding: calc(16 * var(--cu));
+ * Do not set container-type on anything inside the type layer (it would re-base cqw).
+ *
+ * Type: use the project faces through tokens and the :lang() switch — mark every non-English
+ * run with its `lang` (cover.type.*.lang). Colours: tokens only (--color-text-*, --color-bg-*;
+ * --color-neon-* only for a lit neon sign, --color-food-* only in food art). Chinese set in the
+ * wall face (Chiron Hei HK, --font-yue-wall) must be listed in WALL_ZH in src/layouts/Base.astro
+ * (香港 already is, through allRegionZh()).
+ *
+ * Accessibility: the whole type layer is aria-hidden; the cover button is named by
+ * HangingCover.astro ("No. 04, Hawaiʻi cookbook") and described by the art's alt text.
+ * Interaction (flip, swing, focus ring, hint pill) is handled outside the type layer — do not add
+ * buttons, links or hover effects inside it.
+ * ────────────────────────────────────────────────────────────────────────────────────────────
+ *
+ * Props
+ * - cover: GalleryCover
+ * - no: string                        catalogue number ("04"), passed on to the type layer
+ * - artId: string                     id on the art <img> (the cover button's aria-describedby)
+ * - eager?: boolean                   load the art eagerly (first string); default lazy
+ */
+import type { GalleryCover } from './gallery-data';
+import { withBase } from '../../../lib/site';
+import Cover00Guangdong from './covers/Cover00Guangdong.astro';
+import Cover01NorthAmerica from './covers/Cover01NorthAmerica.astro';
+import Cover02Malaysia from './covers/Cover02Malaysia.astro';
+import Cover03Vietnam from './covers/Cover03Vietnam.astro';
+import Cover04Hawaii from './covers/Cover04Hawaii.astro';
+import Cover05Japan from './covers/Cover05Japan.astro';
+import Cover06Philippines from './covers/Cover06Philippines.astro';
+import Cover07Taiwan from './covers/Cover07Taiwan.astro';
+import Cover08HongKong from './covers/Cover08HongKong.astro';
+
+interface Props {
+  cover: GalleryCover;
+  no: string;
+  artId: string;
+  eager?: boolean;
+}
+const { cover, no, artId, eager = false } = Astro.props;
+
+const TYPE_LAYERS = {
+  guangdong: Cover00Guangdong,
+  'north-america': Cover01NorthAmerica,
+  malaysia: Cover02Malaysia,
+  vietnam: Cover03Vietnam,
+  hawaii: Cover04Hawaii,
+  japan: Cover05Japan,
+  philippines: Cover06Philippines,
+  taiwan: Cover07Taiwan,
+  'hong-kong': Cover08HongKong,
+} as const;
+const TypeLayer = TYPE_LAYERS[cover.stopId as keyof typeof TYPE_LAYERS];
+---
+
+<span class:list={['cover', `cover--${cover.ground}`]} data-cover={cover.stopId}>
+  <img
+    class="cover__art"
+    id={artId}
+    src={withBase(cover.art)}
+    alt={cover.alt}
+    width="300"
+    height="400"
+    loading={eager ? 'eager' : 'lazy'}
+    decoding="async"
+    draggable="false"
+  />
+  {
+    TypeLayer && (
+      <span class="cover__type" aria-hidden="true">
+        <TypeLayer cover={cover} no={no} />
+      </span>
+    )
+  }
+</span>
+
+<style>
+  .cover {
+    container-type: inline-size;
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    /* Figma: 2px on the spine side, radius/sm on the fore-edge */
+    border-radius: 2px var(--radius-sm) var(--radius-sm) 2px;
+    background: var(--color-bg-inset);
+    box-shadow: var(--shadow-mounted);
+    text-align: start;
+  }
+  .cover__art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    user-select: none;
+  }
+  .cover__type {
+    --cu: calc(100cqw / 300);
+    position: absolute;
+    inset: 0 0 0 6%;
+    display: flex;
+    flex-direction: column;
+  }
+  .cover__type > :global(*) {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+</style>

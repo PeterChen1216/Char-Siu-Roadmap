@@ -1,0 +1,64 @@
+---
+/**
+ * Footer depot band (home page only): a low tram depot with three arched bays,
+ * a lit tram parked in each, and the line running on past a 總站 TERMINUS
+ * sign. The walk through the stops ends here. Sits at the top of the dark
+ * footer band; decorative only.
+ *
+ * Two drawings: wide (1080px and up) fills the content column; narrow (one
+ * bay, bigger sign) is used below that, at most 400px wide so the sign never
+ * grows past the wide drawing's scale. The wire and rails are drawn far past
+ * both ends and run out to the edges of the band.
+ */
+import { DEPOT_WIDE, DEPOT_NARROW } from './tram-art';
+import './tram.css';
+---
+
+<div class="depot-band" aria-hidden="true">
+  <!-- viewBoxes are cropped to the drawing, so it lines up with the footer's content column -->
+  <svg
+    class="depot-band__wide"
+    viewBox="112 0 1208 132"
+    lang="zh-HK"
+    focusable="false"
+    set:html={DEPOT_WIDE}
+  />
+  <svg
+    class="depot-band__narrow"
+    viewBox="-4 0 504 170"
+    lang="zh-HK"
+    focusable="false"
+    set:html={DEPOT_NARROW}
+  />
+</div>
+
+<style>
+  .depot-band {
+    /* the drawing spans the content column (same edges as .wrap); the wire and
+       rails run on past it to both edges of the band */
+    padding-inline: max(var(--gutter), calc(50% - var(--content-max) / 2));
+    margin-bottom: var(--space-32);
+    overflow: hidden;
+    /* decorative art: keep its own colours in Windows high-contrast mode */
+    forced-color-adjust: none;
+  }
+  .depot-band svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .depot-band .depot-band__narrow {
+    display: none;
+  }
+  /* below 1080px the three bays would shrink too far, so switch to one bay */
+  @media (max-width: 1079.98px) {
+    .depot-band .depot-band__wide {
+      display: none;
+    }
+    .depot-band .depot-band__narrow {
+      display: block;
+      max-width: 400px;
+    }
+  }
+</style>

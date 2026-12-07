@@ -1,0 +1,180 @@
+---
+/**
+ * Type layer of Gallery/Cover · 03 Vietnam (Figma component 170:578, "Type" frame 194:1801).
+ * Bánh mì wrapper paper: the Head sits on the cream top above the perforation, the place name
+ * is centred on the notched, stamped ticket plate and the Foot (dish line + publisher seal) sits
+ * on the cream stub under the wrapper. The ticket plate, the rubber stamp and the paper are all
+ * in the Art; this layer only sets the text (light ground: olive and ink).
+ *
+ * Figma Type frame: padding 16 / 12, Head (Mono/Label), Title zone (flex 1, title block 188 wide,
+ * centred), Foot (dish line + 24px seal). Every size is in cover units (--cu = 1 Figma px).
+ *
+ * Props: CoverTypeProps { cover, no } — see the contract at the top of ../CoverFront.astro.
+ */
+import type { CoverTypeProps } from '../gallery-data';
+import MarkSmall from '../../../../assets/logo/mark-small.svg';
+
+type Props = CoverTypeProps;
+const { cover, no } = Astro.props;
+const t = cover.type;
+---
+
+<span class="type">
+  <span class="head ff-mono">
+    <span class="series">{t.series}</span>
+    <span class="no">{`NO. ${no}`}</span>
+  </span>
+  <span class="zone">
+    <span class="title ff-serif">
+      <span class="place">{t.place}</span>
+      {t.placeLocal && <span class="place-local" lang={t.placeLocal.lang}>{t.placeLocal.text}</span>}
+    </span>
+  </span>
+  <span class="foot">
+    <span class="dish-line">
+      <span class="dish ff-serif" lang={t.dish.lang}>{t.dish.text}</span>
+      {
+        t.dishLocal && (
+          <>
+            <span class="sep ff-sans">·</span>
+            <span class="dish-local ff-sans" lang={t.dishLocal.lang}>
+              {t.dishLocal.text}
+            </span>
+          </>
+        )
+      }
+    </span>
+    <MarkSmall class="seal" aria-hidden="true" focusable="false" />
+  </span>
+</span>
+
+<style>
+  .type {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: calc(16 * var(--cu)) calc(12 * var(--cu));
+  }
+
+  /* Head: Mono/Label 12/16, +8%, uppercase; series wraps at 150 */
+  .head {
+    display: flex;
+    flex: none;
+    align-items: flex-start;
+    justify-content: space-between;
+    overflow: clip;
+    font-size: calc(12 * var(--cu));
+    line-height: calc(16 * var(--cu));
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    /* Plex Mono sits 1px lower in its 16px line in Figma than in browsers (measured) */
+    translate: 0 calc(1 * var(--cu));
+  }
+  .series {
+    flex: none;
+    width: calc(150 * var(--cu));
+    color: var(--color-text-secondary);
+  }
+  .no {
+    flex: none;
+    /* Figma puts no tracking after the last letter, so the right edge lines up */
+    margin-inline-end: -0.08em;
+    text-align: right;
+    white-space: nowrap;
+    color: var(--color-text-heading);
+  }
+
+  /* Title zone: fills the space between Head and Foot, title block centred in it */
+  .zone {
+    display: flex;
+    flex: 1 0 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    overflow: clip;
+  }
+  .title {
+    display: flex;
+    flex-direction: column;
+    gap: calc(4 * var(--cu));
+    align-items: center;
+    width: calc(188 * var(--cu));
+    text-align: center;
+    overflow-wrap: break-word;
+  }
+  .title > span {
+    display: block;
+    width: 100%;
+  }
+  /* EN/H1: Source Serif 4 Bold 48/56, -0.5%; the optical size is held at the Figma size so the
+     word keeps its proportions at every cover width */
+  .place {
+    font-size: calc(48 * var(--cu));
+    line-height: calc(56 * var(--cu));
+    font-weight: 700;
+    letter-spacing: -0.005em;
+    font-variation-settings: 'opsz' 48;
+    color: var(--color-text-heading);
+  }
+  /* EN/H3: Source Serif 4 SemiBold 22/30 */
+  .place-local {
+    font-size: calc(22 * var(--cu));
+    line-height: calc(30 * var(--cu));
+    font-weight: 600;
+    font-variation-settings: 'opsz' 22;
+    color: var(--color-text-secondary);
+  }
+
+  /* Foot: dish line on the left, publisher seal on the right */
+  .foot {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    overflow: clip;
+  }
+  .dish-line {
+    display: flex;
+    gap: calc(8 * var(--cu));
+    align-items: baseline;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: clip;
+  }
+  .dish-line > span {
+    flex: none;
+  }
+  /* EN/Dictionary: Source Serif 4 Italic 20/28 */
+  .dish {
+    font-size: calc(20 * var(--cu));
+    line-height: calc(28 * var(--cu));
+    font-weight: 400;
+    font-style: italic;
+    font-variation-settings: 'opsz' 20;
+    color: var(--color-text-primary);
+  }
+  /* EN/Small (Inter 15/24) for the dot, yue/Small (Noto Sans HK 15/26) for 叉燒 */
+  .sep,
+  .dish-local {
+    font-size: calc(15 * var(--cu));
+    line-height: calc(24 * var(--cu));
+    font-weight: 400;
+    color: var(--color-text-secondary);
+  }
+  .dish-local {
+    line-height: calc(26 * var(--cu));
+  }
+  /* the Figma Separator box is 5 wide (its Inter has a wider middle dot than the web font) */
+  .sep {
+    min-width: calc(5 * var(--cu));
+  }
+  /* Publisher seal: Logo/B/Mark Size=Small, olive on the light stub */
+  .seal {
+    flex: none;
+    width: calc(24 * var(--cu));
+    height: calc(24 * var(--cu));
+    color: var(--color-text-heading);
+  }
+</style>

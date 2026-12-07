@@ -1,0 +1,167 @@
+---
+/**
+ * Type layer of Gallery/Cover · 07 Taiwan (Figma component 171:464, "Type" frame 197:2262).
+ * Sage lunchbox-lid ground: olive Mono/Label head, the pasted lid label (cream card, 2px olive-700
+ * edge, 4px inset to a 1px inner rule) with "Taiwan" in EN/H1 and 台灣 in Deco/Newsprint headline 中
+ * (Noto Serif HK Black), and a foot with 港式叉燒 (yue/Small) over the dish in EN/Dictionary,
+ * next to the publisher seal (Logo/B/Mark Size=Small, olive on a light ground).
+ * The printed double border, lunchbox photo, band and chopsticks are in the exported art.
+ *
+ * Layout = the Figma auto-layout: column, space-between, padding 24; the head keeps 48px of
+ * bottom padding, so the 120px label sits at y = 153 of the 400px cover, as in Figma.
+ * Every length is in cover units (--cu = 1 Figma px, set on .cover__type by CoverFront.astro).
+ *
+ * Props: CoverTypeProps { cover, no } — see the contract at the top of ../CoverFront.astro.
+ */
+import type { CoverTypeProps } from '../gallery-data';
+import MarkSmall from '../../../../assets/logo/mark-small.svg';
+
+type Props = CoverTypeProps;
+const { cover, no } = Astro.props;
+const t = cover.type;
+---
+
+<span class="c07">
+  <span class="c07__head">
+    <span class="c07__series">{t.series}</span>
+    <span class="c07__no">{`NO. ${no}`}</span>
+  </span>
+
+  <span class="c07__plate">
+    <span class="c07__rule">
+      <span class="c07__place">{t.place}</span>
+      {t.placeLocal && <span class="c07__place-local" lang={t.placeLocal.lang}>{t.placeLocal.text}</span>}
+    </span>
+  </span>
+
+  <span class="c07__foot">
+    <span class="c07__dishes">
+      {t.dishLocal && <span class="c07__dish-local" lang={t.dishLocal.lang}>{t.dishLocal.text}</span>}
+      <span class="c07__dish" lang={t.dish.lang}>{t.dish.text}</span>
+    </span>
+    <MarkSmall class="c07__seal" aria-hidden="true" focusable="false" />
+  </span>
+</span>
+
+<style>
+  .c07 {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    height: 100%;
+    padding: calc(24 * var(--cu));
+    color: var(--color-text-heading);
+  }
+
+  /* Header: Mono/Label 12/16, +8%, uppercase; the series wraps at 140; 48px bottom padding */
+  .c07__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: calc(12 * var(--cu));
+    width: 100%;
+    padding-bottom: calc(48 * var(--cu));
+    font-family: var(--font-mono);
+    font-size: calc(12 * var(--cu));
+    line-height: calc(16 * var(--cu));
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .c07__series {
+    flex: none;
+    width: calc(140 * var(--cu));
+  }
+  .c07__no {
+    flex: none;
+    white-space: nowrap;
+    margin-inline-end: -0.08em; /* drop the tracking after the last letter, as Figma does */
+  }
+
+  /* Plate · lid label: cream card, 2px olive-700 edge, radius/sm, 4px to the inner rule */
+  .c07__plate {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    padding: calc(4 * var(--cu));
+    overflow: clip;
+    /* Chrome floors a border to whole device px (1.8px → 1px on the 270px covers), so round
+       to the nearest px instead: 2px at 270, 1px at 156 */
+    border: max(1px, round(nearest, calc(2 * var(--cu)), 1px)) solid var(--color-border-inverse);
+    border-radius: calc(4 * var(--cu));
+    background: var(--color-bg-surface);
+  }
+  /* Plate / inner rule: 1px olive-700, radius 2, padding 8 / 12 */
+  .c07__rule {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    padding: calc(8 * var(--cu)) calc(12 * var(--cu));
+    overflow: clip;
+    border: calc(1 * var(--cu)) solid var(--color-border-inverse);
+    border-radius: calc(2 * var(--cu));
+    color: var(--color-text-heading);
+    text-align: center;
+  }
+  /* EN/H1: Source Serif 4 Bold 48/56, -0.5%; opsz pinned to the design size so it scales as one */
+  .c07__place {
+    width: 100%;
+    font-family: var(--font-serif);
+    font-size: calc(48 * var(--cu));
+    line-height: calc(56 * var(--cu));
+    font-weight: 700;
+    font-variation-settings: 'opsz' 48;
+    letter-spacing: -0.005em;
+  }
+  /* Deco/Newsprint headline 中: Noto Serif HK Black 28/34 */
+  .c07__place-local {
+    --ff-yue: var(--font-film-zh);
+    width: 100%;
+    font-family: var(--font-film-zh);
+    font-size: calc(28 * var(--cu));
+    line-height: calc(34 * var(--cu));
+    font-weight: 900;
+  }
+
+  /* Footer: dish lines (bottom-aligned) + 24px seal */
+  .c07__foot {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: calc(12 * var(--cu));
+    width: 100%;
+  }
+  .c07__dishes {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    white-space: nowrap;
+  }
+  /* yue/Small: Noto Sans HK Regular 15/26, heading green (secondary grey is under 7:1 on this sage) */
+  .c07__dish-local {
+    --ff-yue: var(--font-yue-sans);
+    font-family: var(--font-yue-sans);
+    font-size: calc(15 * var(--cu));
+    line-height: calc(26 * var(--cu));
+    font-weight: 400;
+    color: var(--color-text-heading);
+  }
+  /* EN/Dictionary: Source Serif 4 Italic 20/28 */
+  .c07__dish {
+    font-family: var(--font-serif);
+    font-size: calc(20 * var(--cu));
+    line-height: calc(28 * var(--cu));
+    font-style: italic;
+    font-weight: 400;
+    font-variation-settings: 'opsz' 20;
+  }
+  .c07__seal {
+    flex: none;
+    width: calc(24 * var(--cu));
+    height: calc(24 * var(--cu));
+    color: var(--color-text-heading);
+  }
+</style>

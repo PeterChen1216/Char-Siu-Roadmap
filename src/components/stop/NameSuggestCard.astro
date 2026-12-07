@@ -1,0 +1,55 @@
+---
+/**
+ * Dashed invitation card that closes the Name board grid (Figma: Card/Name
+ * suggest 55:172, 282 wide). The button goes to the project's GitHub issues
+ * (no e-mail or form, so no personal data is collected on the site).
+ *
+ * Props
+ * - href: string
+ * - title?: string
+ * - text?: string
+ */
+import Button from '../ui/Button.astro';
+
+interface Props {
+  href: string;
+  title?: string;
+  text?: string;
+}
+const {
+  href,
+  title = 'Know another name?',
+  text = 'Tell us where you ate it and what it was called.',
+} = Astro.props;
+---
+
+<aside class="name-suggest" aria-labelledby="name-suggest-title">
+  <h2 class="name-suggest__title t-h3" id="name-suggest-title">{title}</h2>
+  <p class="name-suggest__text t-small">{text}</p>
+  <Button variant="secondary" size="sm" href={href} rel="noopener">
+    Suggest a name<span class="sr-only"> (opens GitHub issues)</span>
+  </Button>
+</aside>
+
+<style>
+  .name-suggest {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-12);
+    height: 100%;
+    padding: 20px;
+    border: 1.5px dashed var(--color-border-strong);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-page);
+    box-shadow: var(--shadow-mounted);
+  }
+  .name-suggest__title {
+    margin: 0;
+    color: var(--color-text-heading);
+  }
+  .name-suggest__text {
+    margin: 0;
+    color: var(--color-text-primary);
+  }
+</style>

@@ -1,0 +1,56 @@
+---
+/**
+ * Badge (Figma: Badge 44:33): compact mono pill for catalogue metadata such as
+ * wave numbers, eras, regions or counts. Text renders uppercase.
+ * Olive = current / highlighted item, Sage = neutral metadata, Outline = secondary tag.
+ *
+ * Props
+ * - tone?: 'olive' | 'sage' | 'outline'   (default 'olive')
+ * - as?: 'span' | 'li' | 'p'              (default 'span')
+ * - class?: string
+ * Slot: the label.
+ */
+interface Props {
+  tone?: 'olive' | 'sage' | 'outline';
+  as?: 'span' | 'li' | 'p';
+  class?: string;
+}
+const { tone = 'olive', as: Tag = 'span', class: className } = Astro.props;
+---
+
+<Tag class:list={['badge-ui', `badge-ui--${tone}`, className]}><slot /></Tag>
+
+<style>
+  .badge-ui {
+    width: fit-content; /* never stretch inside flex/grid columns (cards) */
+    --ff-en: var(--font-mono);
+    --ff-yue: var(--font-yue-mono);
+    --ff-hans: var(--font-hans-mono);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: var(--space-4) 10px;
+    border-radius: var(--radius-full);
+    font-family: var(--font-mono);
+    font-size: var(--t-mono-label-size);
+    line-height: var(--t-mono-label-line);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .badge-ui--olive {
+    background: var(--color-bg-accent);
+    color: var(--color-text-on-accent);
+  }
+  .badge-ui--sage {
+    background: var(--color-bg-selected);
+    color: var(--color-text-heading);
+  }
+  .badge-ui--outline {
+    padding: calc(var(--space-4) - 1px) 9px;
+    border: 1px solid var(--color-border-strong);
+    color: var(--color-text-heading);
+  }
+</style>

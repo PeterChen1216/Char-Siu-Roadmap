@@ -1,0 +1,21 @@
+---
+/**
+ * Renders teammate-written text with every non-Latin run wrapped in a span
+ * with the right lang, so :lang() picks the matching font (Chiron Sung HK in
+ * headings, Noto Sans HK in body text, Noto Sans JP for kana ...).
+ *
+ * Props
+ * - text: string
+ * - lang?: string   lang for Han runs (default 'zh-HK'); kana and Thai are detected
+ */
+import { scriptRuns } from './recipe-utils';
+
+interface Props {
+  text: string;
+  lang?: string;
+}
+const { text, lang = 'zh-HK' } = Astro.props;
+const runs = scriptRuns(text, lang);
+---
+
+{runs.map((run) => (run.lang ? <span lang={run.lang}>{run.text}</span> : run.text))}

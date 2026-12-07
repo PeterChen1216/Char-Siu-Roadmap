@@ -1,0 +1,174 @@
+---
+/**
+ * Home · Three waves (Figma 149:405): section header, three minibus placards,
+ * the wave timeline and three Card/Wave (55:479) summaries.
+ * The nav's "Immigrant stories" link points here (#three-waves).
+ */
+import SectionHeader from '../ui/SectionHeader.astro';
+import Card from '../ui/Card.astro';
+import Badge from '../ui/Badge.astro';
+import EvidenceStamp from '../ui/EvidenceStamp.astro';
+import MinibusPlacard from './MinibusPlacard.astro';
+import WaveTimeline from './WaveTimeline.astro';
+import { getOrderedStops, catalogueNos } from '../stop/stops';
+
+const stops = await getOrderedStops();
+
+/** "Seeded stops 01 · 02 · 04", numbered like the map and the stop pages (from the stops collection). */
+function seededLine(ids: string[]): string {
+  const nos = catalogueNos(stops, ids);
+  if (nos.length === 0) return 'No stop in this atlas';
+  return `${nos.length === 1 ? 'Seeded stop' : 'Seeded stops'} ${nos.join(' · ')}`;
+}
+
+const placards = [
+  { destination: '往 檀香山', english: 'Honolulu', years: 'Late 1800s' },
+  { destination: '往 溫哥華', english: 'Vancouver', years: '1984–1997' },
+  { destination: '往 倫敦', english: 'London', years: '2021–' },
+];
+
+interface WaveCard {
+  badge: string;
+  years: string;
+  text: string;
+  seeded: string;
+  evidence?: 'documented' | 'reported' | 'story';
+  source?: { label: string; href: string };
+}
+const waves: WaveCard[] = [
+  {
+    badge: 'Wave 1',
+    years: '1850s–1930s',
+    text: "Chinese workers to California's gold mines from the 1850s and to Hawaiʻi's plantations in the late 1800s; Cantonese settlers were the dominant Chinese group in Kuala Lumpur until the 1930s.",
+    seeded: seededLine(['north-america', 'malaysia', 'hawaii']),
+    // California: the Office of the Historian page below; Hawaiʻi and Kuala Lumpur: the sources on those two stops.
+    // Reported, not documented: the Hawaiʻi part rests on a PBS Hawaiʻi programme.
+    evidence: 'reported',
+    source: {
+      label: 'US Office of the Historian; Hawaiʻi and Malaysia stop sources',
+      href: 'https://history.state.gov/milestones/1866-1898/chinese-immigration',
+    },
+  },
+  {
+    badge: 'Wave 2',
+    years: '1984–1997',
+    text: '335,646 Hongkongers moved to Canada between 1984 and 1997, according to the Canadian International Council (reported by Reuters).',
+    seeded: seededLine(['north-america']),
+    evidence: 'reported',
+    source: {
+      label: 'Reuters, in the Taipei Times, 12 Feb 2021',
+      href: 'https://www.taipeitimes.com/News/world/archives/2021/02/12/2003752184',
+    },
+  },
+  {
+    badge: 'Wave 3',
+    years: '2021–',
+    text: '189,347 BN(O) visas granted from outside the UK between the opening of the route in January 2021 and September 2026.',
+    // this atlas has no UK stop
+    seeded: seededLine(['united-kingdom', 'uk', 'london']),
+    evidence: 'documented',
+    source: {
+      label: 'UK Home Office, immigration statistics, year ending September 2026',
+      href: 'https://www.gov.uk/government/statistics/immigration-system-statistics-year-ending-september-2026/how-many-people-come-to-the-uk-via-safe-and-legal-humanitarian-routes',
+    },
+  },
+];
+---
+
+<section id="three-waves" class="waves wrap" aria-labelledby="three-waves-title">
+  <SectionHeader
+    id="three-waves-title"
+    kicker="Three waves"
+    title="Three waves carried it out"
+    intro="Cantonese migrants carried char siu abroad. Three waves stand out here; the other stops on the map were reached by other routes."
+  />
+
+  <ul class="waves__placards" aria-label="Destinations">
+    {placards.map((p) => <MinibusPlacard as="li" {...p} />)}
+  </ul>
+
+  <WaveTimeline />
+
+  <ul class="waves__cards">
+    {
+      waves.map((wave) => (
+        <Card as="li" padding="lg" class="wave-card">
+          <Badge>{wave.badge}</Badge>
+          <h3 class="wave-card__years t-h2">
+            <span class="sr-only">{wave.badge}: </span>
+            {wave.years}
+          </h3>
+          <p class="wave-card__text t-body">{wave.text}</p>
+          <p class="wave-card__seeded t-mono-caption">{wave.seeded}</p>
+          {wave.source && (
+            <p class="wave-card__source t-caption">
+              Source: <a href={wave.source.href} rel="noopener">{wave.source.label}</a>
+            </p>
+          )}
+          {wave.evidence && <EvidenceStamp type={wave.evidence} />}
+        </Card>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .waves {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-48);
+    padding-block: var(--section-gap);
+  }
+  .waves__placards,
+  .waves__cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-24);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .waves__cards {
+    align-items: stretch;
+  }
+  .wave-card {
+    align-items: flex-start;
+  }
+  .wave-card__years {
+    margin: 0;
+    color: var(--color-text-heading);
+  }
+  .wave-card__text {
+    margin: 0;
+    color: var(--color-text-primary);
+  }
+  .wave-card__seeded {
+    margin: 0;
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+  }
+  .wave-card__source {
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
+
+  @media (max-width: 1023.98px) {
+    .waves__cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 960px) {
+    .waves__placards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 680px) {
+    .waves__placards {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-16);
+    }
+    .waves__cards {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

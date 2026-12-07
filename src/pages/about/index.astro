@@ -1,0 +1,420 @@
+---
+/**
+ * /about/: the footer's About column lands here.
+ * - #team         Creator team
+ * - #sources      Sources & credits: every stop's sources (from the stop YAML),
+ *                 the recipe sources, and credits for art, map data, type and video
+ * - #corrections  Corrections: points to the project's GitHub issues
+ *                 (no form, so the site collects no personal data)
+ */
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import SectionHeader from '../../components/ui/SectionHeader.astro';
+import Button from '../../components/ui/Button.astro';
+import Card from '../../components/ui/Card.astro';
+import Badge from '../../components/ui/Badge.astro';
+import EvidenceStamp from '../../components/ui/EvidenceStamp.astro';
+import Ornament from '../../components/ui/Ornament.astro';
+import MixedText from '../../components/stop/MixedText.astro';
+import { getOrderedStops, catalogueNo } from '../../components/stop/stops';
+import { ISSUES_URL, withBase } from '../../lib/site';
+
+const team = ['Peter Chen', 'Dongjun Ma', 'Oscar Chao'];
+
+const stops = await getOrderedStops();
+const stopSources = stops
+  .map((stop, i) => ({ stop, no: catalogueNo(i) }))
+  .filter(({ stop }) => stop.data.sources.length > 0);
+// Sources cited on the home page (the wave cards, the media cards and the myth note); the four
+// books of Stop 00 are sources of the Guangdong stop and are listed there.
+const homeSources = [
+  {
+    title: 'Chinese Immigration and the Chinese Exclusion Acts — Office of the Historian, US Department of State',
+    url: 'https://history.state.gov/milestones/1866-1898/chinese-immigration',
+    type: 'article',
+  },
+  {
+    title: 'Hong Kongers finding refuge in Canada — Reuters, in the Taipei Times (12 Feb 2021)',
+    url: 'https://www.taipeitimes.com/News/world/archives/2021/02/12/2003752184',
+    type: 'article',
+  },
+  {
+    title:
+      'How many people come to the UK via safe and legal (humanitarian) routes? — UK Home Office, Immigration system statistics, year ending September 2026',
+    url: 'https://www.gov.uk/government/statistics/immigration-system-statistics-year-ending-september-2026/how-many-people-come-to-the-uk-via-safe-and-legal-humanitarian-routes',
+    type: 'statistics',
+  },
+  {
+    title: "Char Siu (叉燒) - My dad's recipe for Chinese BBQ Pork! — Made With Lau, YouTube (2021)",
+    url: 'https://www.youtube.com/watch?v=zkCoAKTbHpQ',
+    type: 'video',
+  },
+  {
+    title: 'Extreme BBQ in Hong Kong!! Juiciest Char Siu + Michelin Star Roast Goose! — Mark Wiens, YouTube (2024)',
+    url: 'https://www.youtube.com/watch?v=kJDehF9Ovig',
+    type: 'video',
+  },
+  {
+    title: 'The Evolution of Char Siu: A Timeless Delicacy Across Generations — MICHELIN Guide (2024)',
+    url: 'https://guide.michelin.com/en/article/features/iconic-dish-char-siu-history-recommendation',
+    type: 'article',
+  },
+];
+// unique by URL: a source cited on two stops, or on a stop and the home page, counts once
+const sourceCount = new Set([...stopSources.flatMap(({ stop }) => stop.data.sources.map((s) => s.url)), ...homeSources.map((s) => s.url)]).size;
+const imageCredits = stops.flatMap((stop) =>
+  stop.data.media.image ? [{ region: stop.data.region, credit: stop.data.media.image.credit }] : [],
+);
+// "Bon Appétit (Hong Kong)" for each stop video whose YAML names its channel (media.video.source)
+const videoCredits = stops.flatMap((stop) =>
+  stop.data.media.video?.source ? [`${stop.data.media.video.source} (${stop.data.region})`] : [],
+);
+const recipes = await getCollection('recipes');
+
+const stamps = [
+  { type: 'documented', text: 'A primary source or scholarship we opened ourselves.' },
+  { type: 'reported', text: 'Journalism or a secondary source, without primary evidence.' },
+  { type: 'story', text: 'Widely repeated, but we found no source.' },
+] as const;
+---
+
+<Base
+  title="About"
+  description="Who made the Char Siu Atlas, the sources behind every stop, and how to send a correction."
+>
+  <SectionHeader
+    as="h1"
+    kicker="About the atlas"
+    title="Who made it, and what it stands on"
+    intro="Char Siu Atlas is a food-history project from a University of Washington course. Every stop is built from sources the team read; this page lists them, credits the art and data, and explains how to tell us when we got something wrong."
+  />
+
+  <Ornament name="divider" class="about-divider" />
+
+  <section id="team" class="about-section" aria-labelledby="team-title">
+    <SectionHeader as="h2" size="h2" id="team-title" kicker="Creator team" title="Three students, one dish">
+      <p>
+        The atlas is the team's Final Food Media Project for INFO 358 at the University of Washington, 2026. Together
+        they researched the stops, drew the art and built the site.
+      </p>
+    </SectionHeader>
+    <ul class="team" role="list">
+      {
+        team.map((name) => (
+          <Card as="li" class="team__card">
+            <Ornament name="window-flower" tone="sage" size={48} lifted={false} class="team__flower" />
+            <p class="team__name t-h3">{name}</p>
+            <p class="team__role t-mono-label">INFO 358 · UW</p>
+          </Card>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section id="sources" class="about-section" aria-labelledby="sources-title">
+    <SectionHeader
+      as="h2"
+      size="h2"
+      id="sources-title"
+      kicker={`Sources & credits · ${sourceCount} sources`}
+      title="Where it comes from"
+      intro="Each stop page numbers its sources next to the story. Here they are in one place, stop by stop, followed by the credits for the recipes, the art, the map and the type."
+    />
+
+    <div class="stamps" role="group" aria-labelledby="stamps-title">
+      <h3 id="stamps-title" class="stamps__title t-mono-label">How we mark evidence</h3>
+      <ul class="stamps__list" role="list">
+        {
+          stamps.map((s) => (
+            <li class="stamps__item">
+              <EvidenceStamp type={s.type} />
+              <span class="t-small">{s.text}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="source-groups">
+      {
+        stopSources.map(({ stop, no }) => (
+          <section class="source-group" aria-labelledby={`sg-${stop.id}`}>
+            <h3 class="source-group__title t-h3" id={`sg-${stop.id}`}>
+              <span class="source-group__no t-mono-label">{no}</span>
+              <a href={withBase(`/stops/${stop.id}/#sources`)}>{stop.data.region}</a>
+            </h3>
+            <ol class="source-group__list">
+              {stop.data.sources.map((source) => (
+                <li class="t-small">
+                  {source.url ? (
+                    <a href={source.url} rel="noopener">
+                      <MixedText text={source.title} />
+                    </a>
+                  ) : (
+                    <MixedText text={source.title} />
+                  )}
+                  {source.type && (
+                    <span class="source-group__type">
+                      <Badge tone="outline">{source.type}</Badge>
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))
+      }
+      <section class="source-group" aria-labelledby="sg-home">
+        <h3 class="source-group__title t-h3" id="sg-home">
+          <a href={withBase('/')}>Home page</a>
+        </h3>
+        <ol class="source-group__list">
+          {
+            homeSources.map((source) => (
+              <li class="t-small">
+                <a href={source.url} rel="noopener">
+                  <MixedText text={source.title} />
+                </a>
+                <span class="source-group__type">
+                  <Badge tone="outline">{source.type}</Badge>
+                </span>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+    </div>
+
+    <div class="credits">
+      <section class="credits__block" aria-labelledby="credits-recipe">
+        <h3 id="credits-recipe" class="t-h3">Recipes</h3>
+        <ul class="t-small">
+          {
+            recipes.map((recipe) => (
+              <li>
+                <a href={withBase(`/recipes/${recipe.id}/`)}>{recipe.data.name}</a>, from{' '}
+                {recipe.data.origin.url ? (
+                  <a href={recipe.data.origin.url} rel="noopener">
+                    <MixedText text={recipe.data.origin.title} />
+                  </a>
+                ) : (
+                  <MixedText text={recipe.data.origin.title} />
+                )}
+                .
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="credits__block" aria-labelledby="credits-art">
+        <h3 id="credits-art" class="t-h3">Art, map and type</h3>
+        <ul class="t-small">
+          <li>
+            All illustrations were drawn by the team: the roast-shop window, the tram street, the nine recipe covers,
+            the Recipe Lab art, the paper-cut ornaments (<span lang="zh-HK">窗花</span>) and the logo.
+          </li>
+          <li>
+            Coastlines on the map: <a href="https://www.naturalearthdata.com/" rel="noopener">Natural Earth</a> (public
+            domain), via the world-atlas package.
+          </li>
+          <li>
+            Type: Source Serif 4, Inter, IBM Plex Mono, Barlow Condensed, Playfair Display, Chiron Sung HK, Chiron Hei
+            HK, the Noto families and LXGW WenKai TC (SIL Open Font License), and Permanent Marker (Apache License
+            2.0), served by Google Fonts.
+          </li>
+          <li>
+            Code and data that ship with the site: Astro, React, d3-geo, d3-array, topojson-client and world-atlas.
+            Their licence texts are in <a href={withBase('/licenses.txt')}>licenses.txt</a>.
+          </li>
+          <li>
+            Videos are embedded from YouTube (privacy-enhanced mode). The player loads only after you press play; the
+            preview image comes from YouTube's image server.
+          </li>
+          {
+            videoCredits.length > 0 && (
+              <li>
+                The videos on the stop pages were made by other creators and chosen by the team:{' '}
+                <MixedText text={videoCredits.join(', ')} />.
+              </li>
+            )
+          }
+          {
+            imageCredits.map((c) => (
+              <li>
+                Photo, {c.region}: <MixedText text={c.credit} />
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+    </div>
+  </section>
+
+  <section id="corrections" class="about-section" aria-labelledby="corrections-title">
+    <Card as="div" padding="lg" class="corrections">
+      <SectionHeader
+        as="h2"
+        size="h2"
+        id="corrections-title"
+        kicker="Corrections"
+        title="Spotted a mistake?"
+        intro="Open an issue on the project's GitHub page. Name the page, say what is wrong, and add a source if you have one. The team checks each report against a source before changing a page."
+      >
+        <Fragment slot="actions">
+          <Button href={ISSUES_URL} arrow>Open a GitHub issue</Button>
+          <Button href={withBase('/names/')} variant="secondary">Suggest a name</Button>
+        </Fragment>
+      </SectionHeader>
+      <p class="corrections__note t-caption">
+        You need a free GitHub account. The site itself has no forms, cookies or analytics; its fonts and video previews load from Google.
+      </p>
+    </Card>
+  </section>
+</Base>
+
+<style>
+  /* Ornament does not take the page scope, hence :global */
+  :global(.about-divider) {
+    margin-block: var(--space-48);
+  }
+  .about-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-32);
+    scroll-margin-top: var(--space-24);
+  }
+  .about-section + .about-section {
+    margin-top: var(--section-gap);
+  }
+
+  /* Creator team */
+  .team {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+    gap: var(--space-24);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  :global(.team__card) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+  :global(.team__flower) {
+    margin-bottom: var(--space-8);
+  }
+  .team__name {
+    margin: 0;
+    color: var(--color-text-heading);
+  }
+  .team__role {
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
+
+  /* Evidence key */
+  .stamps {
+    padding: var(--space-16) var(--space-24);
+    border: 1.5px dashed var(--color-border-ink);
+    border-radius: var(--radius-md);
+  }
+  .stamps__title {
+    margin: 0 0 var(--space-12);
+    color: var(--color-text-heading);
+  }
+  .stamps__list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-16) var(--space-24);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .stamps__item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-8);
+  }
+
+  /* Sources, stop by stop */
+  .source-groups {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-32) var(--space-48);
+  }
+  .source-group {
+    min-width: 0;
+    padding-top: var(--space-16);
+    border-top: 1px solid var(--color-border-default);
+  }
+  .source-group__title {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-12);
+    margin: 0 0 var(--space-12);
+  }
+  .source-group__no {
+    color: var(--color-text-secondary);
+  }
+  .source-group__title a {
+    color: inherit;
+  }
+  .source-group__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    margin: 0;
+    padding-left: 1.5em;
+  }
+  .source-group__list li {
+    overflow-wrap: anywhere;
+  }
+  .source-group__list li::marker {
+    font-family: var(--font-mono);
+    color: var(--color-text-secondary);
+  }
+  .source-group__type {
+    display: inline-block;
+    margin-left: var(--space-8);
+    vertical-align: 1px;
+  }
+
+  /* Other credits */
+  .credits {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-32) var(--space-48);
+  }
+  .credits__block {
+    min-width: 0;
+    padding-top: var(--space-16);
+    border-top: 1px solid var(--color-border-default);
+  }
+  .credits__block h3 {
+    margin: 0 0 var(--space-12);
+  }
+  .credits__block ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    margin: 0;
+    padding-left: 1.25em;
+  }
+
+  /* Corrections */
+  .corrections__note {
+    margin: var(--space-16) 0 0;
+    color: var(--color-text-secondary);
+  }
+
+  @media (max-width: 860px) {
+    .source-groups,
+    .credits,
+    .stamps__list {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

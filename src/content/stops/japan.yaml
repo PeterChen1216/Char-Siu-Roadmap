@@ -2,7 +2,7 @@ order: 50
 status: draft
 region: Japan
 title: From Char Siu to Chāshū
-coords: { lat: 35.44, lng: 139.65 } # Yokohama — confirm which city to pin
+coords: { lat: 35.44, lng: 139.65 } # Yokohama: Japan's first Chinese restaurant opened here in 1870 (maff-ramen)
 route: migration
 localName:
   script: チャーシュー（叉焼）
@@ -16,20 +16,25 @@ media:
   video:
     url: https://www.youtube.com/shorts/xv4ucBJS0S0
     caption: Japanese chāshū
+    source: Shaunson Explains
 timeline:
-  - period: Chinese culinary roots
-    heading: The starting point
+  - period: 1859–1910
+    heading: Chinese cooking reaches Yokohama
     body: >-
-      Japanese chāshū traces its roots to Chinese char siu. Its name reflects this
-      connection to the original pork dish.
-    sources: [tatler-ramen]
+      Japan opened its ports in 1859, and Chinese noodle dishes began to spread. In 1870 the
+      first Chinese restaurant opened in Yokohama, and in 1910 Rairaiken in Tokyo's Asakusa
+      served ramen as a fusion of Chinese noodles and Japanese cooking. The source lists
+      "roasted pork fillet" among standard ramen toppings but does not say when chāshū
+      arrived.
+    sources: [maff-ramen]
   - period: Adaptation over time
-    heading: Cooking methods change
+    heading: From roasting to braising
     body: >-
-      As the dish developed in Japan, cooks adapted its preparation and seasoning. Braised
-      versions became distinct from Cantonese roasted char siu. Research using Chinese
-      cookbooks published in Japan traces this culinary transformation.
-    sources: [jstage-cookbooks]
+      Just One Cookbook describes chāshū as a Japanese braised pork dish adapted from Chinese
+      char siu (叉燒): the Chinese original is roasted over fire or in a hot oven, while
+      Japanese chāshū is braised low and slow. It is also called nibuta (煮豚), "simmered
+      pork".
+    sources: [justonecookbook]
   - period: Today
     heading: A familiar ramen topping
     body: >-
@@ -43,30 +48,24 @@ comparison:
   rows:
     - { feature: Main cooking method, reference: Roasted or barbecued, local: Slowly braised }
     - { feature: Seasoning, reference: "Often includes honey or sugar, soy-based sauces, and spices", local: "Often includes soy sauce, sake, sugar, and aromatics" }
-    - { feature: Exterior, reference: "Glazed, often with caramelized edges", local: Usually brown from the braising sauce }
+    - { feature: Exterior, reference: "Glazed, often with caramelised edges", local: Usually brown from the braising sauce }
     - { feature: Texture, reference: Firmer bite with a roasted exterior, local: "Soft and tender, with softened layers of fat" }
     - { feature: Shape, reference: Commonly roasted in strips and sliced, local: "Cooked as a block or rolled into a cylinder, then sliced" }
     - { feature: Serving style, reference: "Served with rice, noodles, or in buns", local: Commonly served over ramen or rice }
     - { feature: Main transformation, reference: The reference dish, local: "A shift in cooking method, texture, and seasoning" }
-  note: This comparison focuses on the common braised style of Japanese chāshū; other preparations also exist.
+  note: This comparison focuses on the common braised style of Japanese chāshū (Just One Cookbook); other preparations also exist. The Cantonese column summarises the Guangdong and Hong Kong stops' sources.
 swaps:
-  - { from: Hoisin sauce, to: Soy sauce }
-  - { from: Rice wine, to: Sake }
+  - { from: White spirit, to: Sake, why: our comparison with the 1959 Guangzhou recipe }
   - { from: Roasting over high heat, to: Gentle braising, why: technique-level change }
 sources:
-  - id: tatler-ramen
-    title: "“Japanese Ramen Influenced by China” — Tatler Asia"
-    url: https://www.tatlerasia.com/dining/food/japanese-ramen-influenced-by-china
+  - id: maff-ramen
+    title: "The Roots of Ramen — Ministry of Agriculture, Forestry and Fisheries of Japan, with the Shin-Yokohama Raumen Museum, Google Arts & Culture"
+    url: https://artsandculture.google.com/story/CAVxS5QL1jNFKw
     type: article
-    note: Clearest example of a technique-level change — same name, different cooking method.
-  - id: jstage-cookbooks
-    title: Study of Chinese cookbooks published in Japan (J-STAGE)
-    type: academic
-    note: Exact article and URL still to be filled in.
   - id: justonecookbook
-    title: Chashu recipe — Just One Cookbook
+    title: "Chashu (Japanese Braised Pork Belly) チャーシュー — Namiko Hirasawa Chen, Just One Cookbook"
+    url: https://www.justonecookbook.com/homemade-chashu/
     type: recipe
-    note: Exact page URL still to be filled in.
+    note: Describes the common braised preparation and both the rolled and non-rolled versions.
 todo:
-  - When did chāshū enter Japan, and through which port city? (decides map pin)
-  - Fill exact URLs for jstage-cookbooks and justonecookbook
+  - When did chāshū itself enter Japan? The pin marks Yokohama, where the first Chinese restaurant opened (1870); no source yet ties chāshū to one city

@@ -1,0 +1,113 @@
+---
+/**
+ * Evidence stamp (Figma: Evidence stamp 44:23): rubber-stamp label placed next
+ * to every claim, quote or date. Filled / outline / dashed shapes keep the
+ * meaning readable in greyscale; the label text is fixed per type.
+ * - documented: a primary source or scholarship we actually opened
+ * - reported:   journalism or a secondary source without primary evidence
+ * - story:      widely repeated, but no source found ("Story people tell")
+ *
+ * Props
+ * - type?: 'documented' | 'reported' | 'story'   (default 'documented')
+ * - class?: string
+ */
+interface Props {
+  type?: 'documented' | 'reported' | 'story';
+  class?: string;
+}
+const { type = 'documented', class: className } = Astro.props;
+
+const LABELS = {
+  documented: 'Documented',
+  reported: 'Reported',
+  story: 'Story people tell',
+} as const;
+const MEANINGS = {
+  documented: 'A primary source or scholarship we opened ourselves',
+  reported: 'Journalism or a secondary source, without primary evidence',
+  story: 'Widely repeated, but we found no source',
+} as const;
+---
+
+<span class:list={['stamp', `stamp--${type}`, className]} title={MEANINGS[type]}>
+  <span class="stamp__inner">
+    <svg class="stamp__dot" width="8" height="8" viewBox="0 0 8 8" aria-hidden="true" focusable="false">
+      {
+        type === 'documented' && (
+          <path d="M4 7.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" fill="currentColor" />
+        )
+      }
+      {
+        type !== 'documented' && (
+          <path
+            d="M7.25 4a3.25 3.25 0 1 1-6.5 0 3.25 3.25 0 0 1 6.5 0Z"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+          />
+        )
+      }
+      {type === 'reported' && <path d="M4 .75a3.25 3.25 0 0 0 0 6.5V.75Z" fill="currentColor" />}
+    </svg>
+    <span class="sr-only">Evidence: </span>{LABELS[type]}
+  </span>
+</span>
+
+<style>
+  .stamp {
+    width: fit-content; /* never stretch inside flex/grid columns (cards) */
+    --ff-en: var(--font-mono);
+    display: inline-flex;
+    align-items: center;
+    padding: 2px;
+    border: 1.5px solid;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: var(--t-mono-label-size);
+    line-height: var(--t-mono-label-line);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+  .stamp__inner {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-8);
+    padding: calc(var(--space-4) - 1px) calc(var(--space-8) - 1px);
+    border: 1px solid transparent;
+    border-radius: 2px;
+  }
+  .stamp__dot {
+    flex-shrink: 0;
+  }
+
+  .stamp--documented {
+    background: var(--color-bg-inverse);
+    border-color: var(--color-border-inverse);
+    color: var(--color-text-on-inverse);
+  }
+  .stamp--documented .stamp__inner {
+    border-color: color-mix(in srgb, var(--color-text-on-inverse) 60%, transparent);
+  }
+
+  .stamp--reported {
+    border-color: var(--color-border-strong);
+    color: var(--color-text-heading);
+  }
+  .stamp--reported .stamp__inner {
+    border-color: var(--color-border-strong);
+  }
+
+  .stamp--story {
+    border-style: dashed;
+    border-color: var(--color-border-ink);
+    color: var(--color-text-primary);
+  }
+  .stamp--story .stamp__inner {
+    padding-inline: var(--space-8);
+    border: 0;
+    padding-block: var(--space-4);
+  }
+</style>

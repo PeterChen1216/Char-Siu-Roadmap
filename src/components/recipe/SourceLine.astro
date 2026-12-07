@@ -1,0 +1,39 @@
+---
+/**
+ * Source credit line (Figma: Recipe/Source line 55:850): a mono kicker plus a
+ * caption that wraps.
+ *
+ * Props
+ * - label?: string   kicker (default 'Source', rendered uppercase)
+ * - class?: string
+ * Slot: the credit, e.g. Adapted from <a href="…">Title</a>.
+ */
+interface Props {
+  label?: string;
+  class?: string;
+}
+const { label = 'Source', class: className } = Astro.props;
+---
+
+<p class:list={['source-line', className]}>
+  <span class="source-line__label t-mono-label">{label}</span>
+  <span class="source-line__text t-caption"><slot /></span>
+</p>
+
+<style>
+  .source-line {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-8);
+    margin: 0;
+  }
+  .source-line__label {
+    flex: 0 0 auto;
+    color: var(--color-text-heading);
+  }
+  .source-line__text {
+    flex: 1 1 0;
+    min-width: 0;
+    color: var(--color-text-secondary);
+  }
+</style>

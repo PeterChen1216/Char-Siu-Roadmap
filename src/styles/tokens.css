@@ -1,0 +1,517 @@
+/*
+ * Char Siu Atlas design tokens
+ * Source of truth: Figma file 7nrJBfjlZZ5uHWBWk5pT9T, page "Library" (37:87),
+ * variable collections Primitives / Color / Spacing / Radius, the local text
+ * styles and the local effect styles. Names follow each variable's WEB code
+ * syntax, so `color/bg/page` in Figma is `--color-bg-page` here.
+ *
+ * Palette (2026-12-02): "tram green + char siu red". The greens and sages moved
+ * from olive to Hong Kong street green (trams, green minibuses, post boxes);
+ * the cream ground stays. Red is kept for char siu itself: the food art and
+ * one accent, --color-accent-lacquer. The primitive names (olive-*, sage-*)
+ * are kept so Figma and code stay in step; only their values changed. These
+ * values were set in code first and the Figma variables follow.
+ *
+ * Rules (see docs/design-system.md):
+ * - Components use the semantic --color-* tokens, never raw hex.
+ * - Body text = --color-text-primary; headings = --color-text-heading;
+ *   --color-text-accent-large (olive 500) only for text 24px+ or 19px bold+.
+ * - Sage (--color-bg-decor) is decoration only, never behind text.
+ * - --color-food-* only inside food illustrations, --color-neon-* only for neon.
+ *   The one red outside the food art is --color-accent-lacquer (map routes, the
+ *   current nav link's underline), never for body text.
+ * - --tram-* are fixed colours for the Ding Ding tram art; they do not follow the
+ *   UI palette.
+ * This is the one file allowed to contain hex values.
+ */
+
+:root {
+  /* ---------- Primitives (Figma collection "Primitives") ---------- */
+  --cream-50: #f6f6ec;
+  --cream-100: #ebebd8;
+  --cream-200: #dfe0c8;
+  --sage-100: #c9d9d0;
+  --sage-200: #b9cbc0;
+  --sage-400: #84ad97;
+  --olive-500: #2a624a; /* street green, after Hong Kong's trams, minibuses and post boxes */
+  --olive-700: #194331;
+  --olive-900: #0f241b;
+  --ink-600: #3f4742;
+  --ink-900: #1e1a16;
+  --white: #ffffff;
+  --neon-yellow: #ffd166;
+  --neon-pink: #ff7eb6;
+  --neon-core: #fff6dc;
+  --food-char: #4a1a12;
+  --food-lacquer: #8c3321;
+  --food-glaze: #c2603a;
+  --food-shine: #e9a276;
+  --food-fat: #f1dcc6;
+  --food-raw: #e3a196; /* raw lean pork (the back kitchen, before line 2) */
+  --food-raw-edge: #b5685b; /* raw pork outline, front face and fat keylines */
+  --food-soy: #6a4a2e; /* soy-only meat colour: a brown with little red */
+  /* Ding Ding tram art (TramStreet, depot band): fixed, see the rules above */
+  --tram-body: #2a624a; /* same green as olive-500 today, but fixed */
+  --tram-deep: #194331;
+  --tram-extrude: #122b21;
+  --tram-window: #f6f6ec;
+
+  /* ---------- Semantic colour (Figma collection "Color") ---------- */
+  --color-bg-page: var(--cream-100); /* page background */
+  --color-bg-surface: var(--cream-50); /* cards, popovers, inputs */
+  --color-bg-inset: var(--cream-200); /* insets, alt rows, image placeholders */
+  --color-bg-selected: var(--sage-100); /* selected chip / option / row */
+  --color-bg-accent: var(--olive-500); /* primary button, active pin, progress */
+  --color-bg-inverse: var(--olive-700); /* footer, dark bands, Documented stamp */
+  --color-bg-decor: var(--sage-400); /* decorative blocks only, never behind text */
+  --color-bg-night: var(--olive-900); /* night street / neon wall / film card */
+  --color-bg-white: var(--white); /* knobs, glass and glaze highlights */
+
+  /* ratios are on the page (cream 100) unless noted; AAA = 7:1 */
+  --color-text-primary: var(--ink-900); /* body text, 14.3:1 (AAA) */
+  --color-text-secondary: var(--ink-600); /* secondary text, 7.9:1 (AAA); 7.1:1 on insets; 6.5:1 on --color-bg-selected, so use primary there */
+  --color-text-heading: var(--olive-700); /* headings, 9.2:1 (AAA) */
+  --color-text-link: var(--olive-700); /* links (underlined), 9.2:1 (AAA) */
+  --color-text-accent-large: var(--olive-500); /* large text only, 5.9:1 (AAA for large text) */
+  --color-text-on-accent: var(--white); /* on olive 500, 7.1:1 (AAA) */
+  --color-text-on-inverse: var(--cream-50); /* on olive 700, 10.2:1 (AAA) */
+
+  --color-border-subtle: var(--sage-200); /* hairlines, dividers */
+  --color-border-default: var(--sage-400); /* card outlines */
+  --color-border-strong: var(--olive-500); /* inputs, outline buttons, Reported stamp */
+  --color-border-inverse: var(--olive-700); /* emphasis outlines, focus ring */
+  --color-border-ink: var(--ink-900); /* Story-people-tell dashed stamp */
+
+  /* char siu red as an accent: 6.7:1 on page, 7.4:1 under cream text. Not for body text. */
+  --color-accent-lacquer: var(--food-lacquer);
+
+  --color-map-water: var(--cream-100);
+  --color-map-land: var(--sage-400);
+  --color-map-coast: var(--olive-500);
+  /* the route is red on a solid cream casing: 7.4:1 against the casing, 3.2:1 if it
+     touched bare land. The casing keeps it readable for red-green colour blindness. */
+  --color-map-route: var(--color-accent-lacquer);
+  --color-map-route-hi: var(--food-char); /* hovered / selected route */
+  --color-map-route-casing: var(--cream-50);
+  --color-map-route-trail: var(--food-glaze); /* tail of the light travelling along a route */
+  --color-map-pin: var(--olive-700);
+
+  --color-neon-yellow: var(--neon-yellow); /* NEON ONLY */
+  --color-neon-pink: var(--neon-pink); /* NEON ONLY */
+  --color-neon-core: var(--neon-core); /* lit tube core; pair with --glow-neon-* */
+
+  --color-food-char: var(--food-char); /* FOOD ILLUSTRATION ONLY */
+  --color-food-lacquer: var(--food-lacquer);
+  --color-food-glaze: var(--food-glaze);
+  --color-food-shine: var(--food-shine);
+  --color-food-fat: var(--food-fat);
+  --color-food-raw: var(--food-raw); /* FOOD ILLUSTRATION ONLY */
+  --color-food-raw-edge: var(--food-raw-edge); /* FOOD ILLUSTRATION ONLY */
+  --color-food-soy: var(--food-soy); /* FOOD ILLUSTRATION ONLY */
+
+  /* ---------- Spacing (Figma collection "Spacing") ---------- */
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --space-64: 64px;
+  --space-96: 96px;
+  --space-120: 120px;
+
+  /* ---------- Radius (Figma collection "Radius") ---------- */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 999px;
+
+  /* ---------- Layout ---------- */
+  --content-max: 1200px; /* 1440 frame - 2 x 120 margins */
+  --gutter: clamp(16px, 5vw, 120px); /* 16px on phones, 120px at 1440 */
+  --nav-height: 72px;
+  /* section rhythm: 96px between home sections on desktop, 64px on phones */
+  --section-gap: clamp(var(--space-64), 8vw, var(--space-96));
+
+  /* ---------- Effects (Figma effect styles) ---------- */
+  --shadow-ink: 30 26 22; /* ink/900 as RGB channels for rgb(var(--shadow-ink) / a) */
+
+  /* Elevation/Popover */
+  --shadow-popover: 0 8px 24px rgb(var(--shadow-ink) / 0.1), 0 1px 2px rgb(var(--shadow-ink) / 0.08);
+  /* Depth/Mounted panel: a panel standing off the wall (cards) */
+  --shadow-mounted: 0 2px 0 rgb(var(--shadow-ink) / 0.1), 0 12px 24px rgb(var(--shadow-ink) / 0.12),
+    0 2px 4px rgb(var(--shadow-ink) / 0.08);
+  /* Depth/Object: a physical object lifted off the panel (photo, tag, label plate, video poster) */
+  --shadow-object: 3px 3px 0 rgb(var(--shadow-ink) / 0.16), 0 18px 32px rgb(var(--shadow-ink) / 0.18),
+    0 4px 8px rgb(var(--shadow-ink) / 0.1);
+  /* Depth/Paper lifted: paper-cut pinned a few mm off the wall (box-shadow for rectangles) */
+  --shadow-paper: 0 2px 2px rgb(var(--shadow-ink) / 0.24), 1px 6px 10px rgb(var(--shadow-ink) / 0.12);
+  /* same as a filter, for cut shapes (window flowers, corners, borders, the seal) */
+  --drop-paper: drop-shadow(0 2px 2px rgb(var(--shadow-ink) / 0.24)) drop-shadow(1px 6px 10px rgb(var(--shadow-ink) / 0.12));
+
+  /* Depth/Raised letters: 6px hard extrusion + soft cast (text-shadow) */
+  --raised-extrude-on-cream: #122b21; /* deep green, only used inside the extrusion */
+  --raised-extrude-on-olive: #0c1d16; /* deeper green, inside the extrusion only */
+  --raised-on-cream: 1px 1px 0 var(--raised-extrude-on-cream), 2px 2px 0 var(--raised-extrude-on-cream),
+    3px 3px 0 var(--raised-extrude-on-cream), 4px 4px 0 var(--raised-extrude-on-cream),
+    5px 5px 0 var(--raised-extrude-on-cream), 6px 6px 0 var(--raised-extrude-on-cream),
+    10px 14px 18px rgb(var(--shadow-ink) / 0.2);
+  --raised-on-olive: 1px 1px 0 var(--raised-extrude-on-olive), 2px 2px 0 var(--raised-extrude-on-olive),
+    3px 3px 0 var(--raised-extrude-on-olive), 4px 4px 0 var(--raised-extrude-on-olive),
+    5px 5px 0 var(--raised-extrude-on-olive), 6px 6px 0 var(--raised-extrude-on-olive),
+    10px 14px 18px rgb(var(--shadow-ink) / 0.35);
+  /* half-depth version for phones (wall titles shrink, so does the extrusion) */
+  --raised-on-cream-sm: 1px 1px 0 var(--raised-extrude-on-cream), 2px 2px 0 var(--raised-extrude-on-cream),
+    3px 3px 0 var(--raised-extrude-on-cream), 6px 9px 12px rgb(var(--shadow-ink) / 0.2);
+  --raised-on-olive-sm: 1px 1px 0 var(--raised-extrude-on-olive), 2px 2px 0 var(--raised-extrude-on-olive),
+    3px 3px 0 var(--raised-extrude-on-olive), 6px 9px 12px rgb(var(--shadow-ink) / 0.35);
+
+  /* Glow/Neon: text-shadow for lit lettering; *-filter for SVG tubes */
+  --glow-neon-yellow: 0 0 2px var(--neon-yellow), 0 0 6px rgb(255 209 102 / 0.9), 0 0 16px rgb(255 209 102 / 0.6),
+    0 0 36px rgb(255 209 102 / 0.35);
+  --glow-neon-pink: 0 0 2px var(--neon-pink), 0 0 6px rgb(255 126 182 / 0.9), 0 0 16px rgb(255 126 182 / 0.6),
+    0 0 36px rgb(255 126 182 / 0.35);
+  --glow-neon-yellow-filter: drop-shadow(0 0 2px var(--neon-yellow)) drop-shadow(0 0 6px rgb(255 209 102 / 0.9))
+    drop-shadow(0 0 16px rgb(255 209 102 / 0.6)) drop-shadow(0 0 36px rgb(255 209 102 / 0.35));
+  --glow-neon-pink-filter: drop-shadow(0 0 2px var(--neon-pink)) drop-shadow(0 0 6px rgb(255 126 182 / 0.9))
+    drop-shadow(0 0 16px rgb(255 126 182 / 0.6)) drop-shadow(0 0 36px rgb(255 126 182 / 0.35));
+
+  /* Focus ring: olive 700 on light grounds; components on dark bands set it to cream */
+  --focus-ring: var(--color-border-inverse);
+
+  /* ---------- Motion ---------- */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 360ms;
+  /* Recipe gallery (Figma interaction notes 171:583) */
+  --dur-flip: 520ms; /* cookbook turns over (rotateY 180°) */
+  --dur-crossfade: 150ms; /* the flip under prefers-reduced-motion */
+  --dur-swing: 1200ms; /* cover swings on its twine (hover / focus) */
+  --dur-twinkle: 2400ms; /* fairy-light bulbs, idle */
+
+  /* ---------- Font families ---------- */
+  /* Latin-first stacks for English text. CJK glyphs that slip in without a
+     lang attribute fall through to the traditional (HK) faces.
+     'Source Serif 4 Fallback' is the metric-matched Georgia face in global.css. */
+  --font-serif: 'Source Serif 4', 'Source Serif 4 Fallback', 'Chiron Sung HK', 'Noto Serif SC', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter', 'Noto Sans HK', 'Noto Sans SC', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'Noto Sans HK', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --font-wall: 'Barlow Condensed', 'Chiron Hei HK', 'Arial Narrow', 'Helvetica Neue', sans-serif;
+  /* Cantonese / Traditional (lang="zh-HK") */
+  --font-yue-serif: 'Chiron Sung HK', 'Noto Serif HK', 'Source Serif 4', 'Songti TC', serif;
+  --font-yue-sans: 'Noto Sans HK', 'Inter', 'PingFang HK', 'Microsoft JhengHei', sans-serif;
+  --font-yue-mono: 'IBM Plex Mono', 'Noto Sans HK', monospace;
+  --font-yue-wall: 'Chiron Hei HK', 'Noto Sans HK', sans-serif;
+  /* Simplified Chinese (lang="zh-Hans") */
+  --font-hans-serif: 'Noto Serif SC', 'Source Serif 4', 'Songti SC', serif;
+  --font-hans-sans: 'Noto Sans SC', 'Inter', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-hans-mono: 'IBM Plex Mono', 'Noto Sans SC', monospace;
+  --font-hans-wall: 'Noto Sans SC', sans-serif;
+  /* Japanese kana (lang="ja") and Thai (lang="th") */
+  --font-ja-serif: 'Noto Serif JP', 'Source Serif 4', serif;
+  --font-ja-sans: 'Noto Sans JP', 'Inter', sans-serif;
+  --font-ja-mono: 'IBM Plex Mono', 'Noto Sans JP', monospace;
+  --font-thai: 'Noto Sans Thai', 'Inter', sans-serif;
+  --font-thai-serif: 'Noto Serif Thai', 'Noto Sans Thai', 'Source Serif 4', serif;
+  /* Decorative faces (Deco/* text styles) */
+  --font-neon: 'Tilt Neon', 'Inter', sans-serif;
+  --font-neon-zh: 'LXGW WenKai TC', 'Noto Sans HK', sans-serif;
+  --font-marker: 'Permanent Marker', 'Inter', cursive;
+  --font-marker-zh: 'LXGW WenKai TC', 'Noto Sans HK', cursive;
+  --font-film-zh: 'Noto Serif HK', 'Chiron Sung HK', serif;
+  --font-film-en: 'Playfair Display', 'Source Serif 4', Georgia, serif;
+}
+
+/* ---------- Text styles (Figma local text styles, EN/* + Mono/*) ----------
+ * Each style is a set of custom properties read by the .t-* classes and by
+ * the base h1-h3 / body rules in global.css. Sizes from Figma are the
+ * 1440 desktop values; the big ones clamp down for phones.
+ */
+:root,
+[lang|='en'] {
+  --t-display-size: clamp(2.75rem, 1.6rem + 4.6vw, 4.5rem); /* 44 -> 72 */
+  --t-display-line: 1.111; /* 80/72 */
+  --t-display-weight: 700;
+  --t-display-tracking: -0.01em;
+
+  --t-h1-size: clamp(2.125rem, 1.6rem + 2.2vw, 3rem); /* 34 -> 48 */
+  --t-h1-line: 1.1667; /* 56/48 */
+  --t-h1-weight: 700;
+  --t-h1-tracking: -0.005em;
+
+  --t-h2-size: clamp(1.625rem, 1.35rem + 1.1vw, 2rem); /* 26 -> 32 */
+  --t-h2-line: 1.25; /* 40/32 */
+  --t-h2-weight: 600;
+  --t-h2-tracking: 0;
+
+  --t-h3-size: clamp(1.25rem, 1.15rem + 0.4vw, 1.375rem); /* 20 -> 22 */
+  --t-h3-line: 1.3636; /* 30/22 */
+  --t-h3-weight: 600;
+  --t-h3-tracking: 0;
+
+  --t-dict-size: 1.25rem; /* 20, Source Serif 4 italic */
+  --t-dict-line: 1.4; /* 28/20 */
+
+  --t-body-size: 1.0625rem; /* 17 */
+  --t-body-line: 1.647; /* 28/17 */
+  --t-body-strong-weight: 600;
+
+  --t-small-size: 0.9375rem; /* 15 */
+  --t-small-line: 1.6; /* 24/15 */
+
+  --t-caption-size: 0.8125rem; /* 13 */
+  --t-caption-line: 1.538; /* 20/13 */
+
+  --t-ui-size: 0.9375rem; /* 15 */
+  --t-ui-line: 1.333; /* 20/15 */
+  --t-ui-weight: 600;
+
+  --t-mono-label-size: 0.75rem; /* 12, uppercase, +8% */
+  --t-mono-label-line: 1.333; /* 16/12 */
+  --t-mono-caption-size: 0.8125rem; /* 13, +2% */
+  --t-mono-caption-line: 1.538; /* 20/13 */
+
+  --t-wall-title-size: clamp(3.75rem, 1.5rem + 7.4vw, 8rem); /* 60 -> 128 */
+  --t-wall-title-line: 0.9375; /* 120/128 */
+  --t-wall-title-weight: 800;
+  --t-wall-title-tracking: 0;
+  --t-wall-title-case: uppercase;
+
+  --t-wall-subtitle-size: clamp(1.375rem, 1.1rem + 1vw, 2rem); /* 22 -> 32 */
+  --t-wall-subtitle-line: 1.125; /* 36/32 */
+  --t-wall-subtitle-weight: 600;
+  --t-wall-subtitle-tracking: 0.04em;
+  --t-wall-subtitle-case: uppercase;
+}
+
+/* yue/* text styles: Chiron Sung HK headings, Noto Sans HK body, Chiron Hei HK wall lettering */
+:lang(zh-HK),
+:lang(yue),
+:lang(zh-Hant) {
+  --t-display-size: clamp(2.5rem, 1.5rem + 4vw, 4rem); /* 64 */
+  --t-display-line: 1.25; /* 80/64 */
+  --t-display-tracking: 0;
+  --t-h1-size: clamp(2rem, 1.5rem + 2vw, 2.75rem); /* 44 */
+  --t-h1-line: 1.273; /* 56/44 */
+  --t-h1-tracking: 0;
+  --t-h2-size: clamp(1.5rem, 1.3rem + 0.9vw, 1.875rem); /* 30 */
+  --t-h2-line: 1.333; /* 40/30 */
+  --t-h3-size: 1.3125rem; /* 21 */
+  --t-h3-line: 1.4286; /* 30/21 */
+  --t-body-line: 1.765; /* 30/17 */
+  --t-body-strong-weight: 500;
+  --t-small-line: 1.733; /* 26/15 */
+  --t-caption-line: 1.692; /* 22/13 */
+  --t-ui-weight: 500;
+  --t-wall-title-size: clamp(3.5rem, 1.5rem + 6.4vw, 7rem); /* 112 */
+  --t-wall-title-line: 1.107; /* 124/112 */
+  --t-wall-title-weight: 900;
+  --t-wall-title-case: none;
+  --t-wall-subtitle-size: clamp(1.375rem, 1.1rem + 0.9vw, 1.875rem); /* 30 */
+  --t-wall-subtitle-line: 1.267; /* 38/30 */
+  --t-wall-subtitle-weight: 700;
+  --t-wall-subtitle-tracking: 0.02em;
+  --t-wall-subtitle-case: none;
+}
+
+/* zh-Hans/* text styles: Noto Serif SC headings, Noto Sans SC body and wall lettering */
+:lang(zh-Hans),
+:lang(zh-CN) {
+  --t-display-size: clamp(2.5rem, 1.5rem + 4vw, 4rem);
+  --t-display-line: 1.25;
+  --t-display-tracking: 0;
+  --t-h1-size: clamp(2rem, 1.5rem + 2vw, 2.75rem);
+  --t-h1-line: 1.273;
+  --t-h1-tracking: 0;
+  --t-h2-size: clamp(1.5rem, 1.3rem + 0.9vw, 1.875rem);
+  --t-h2-line: 1.333;
+  --t-h3-size: 1.3125rem;
+  --t-h3-line: 1.4286;
+  --t-body-line: 1.765;
+  --t-body-strong-weight: 500;
+  --t-small-line: 1.733;
+  --t-caption-line: 1.692;
+  --t-ui-weight: 500;
+  --t-wall-title-size: clamp(3.5rem, 1.5rem + 6.4vw, 7rem);
+  --t-wall-title-line: 1.107;
+  --t-wall-title-weight: 900;
+  --t-wall-title-case: none;
+  --t-wall-subtitle-size: clamp(1.375rem, 1.1rem + 0.9vw, 1.875rem);
+  --t-wall-subtitle-line: 1.267;
+  --t-wall-subtitle-weight: 700;
+  --t-wall-subtitle-tracking: 0.02em;
+  --t-wall-subtitle-case: none;
+}
+
+/* ---------- Script-aware font roles ----------
+ * Every typographic context declares which face each script should use
+ * (--ff-en / --ff-yue / --ff-hans / --ff-ja / --ff-th). The :lang() rules
+ * below then pick the right one for any element marked with a lang
+ * attribute, so `<span lang="zh-HK">叉燒</span>` inside a serif heading gets
+ * Chiron Sung HK and inside body text gets Noto Sans HK.
+ * Use .ff-serif / .ff-sans / .ff-mono / .ff-wall when you set a family on an
+ * element that has no .t-* class or heading tag.
+ */
+:root,
+.ff-sans,
+.t-body,
+.t-body-strong,
+.t-small,
+.t-caption,
+.t-ui {
+  --ff-en: var(--font-sans);
+  --ff-yue: var(--font-yue-sans);
+  --ff-hans: var(--font-hans-sans);
+  --ff-ja: var(--font-ja-sans);
+  --ff-th: var(--font-thai);
+  font-family: var(--font-sans);
+}
+
+.ff-serif,
+.t-display,
+.t-h1,
+.t-h2,
+.t-h3,
+.t-dict {
+  --ff-en: var(--font-serif);
+  --ff-yue: var(--font-yue-serif);
+  --ff-hans: var(--font-hans-serif);
+  --ff-ja: var(--font-ja-serif);
+  --ff-th: var(--font-thai-serif);
+  font-family: var(--font-serif);
+}
+
+.ff-mono,
+.t-mono-label,
+.t-mono-caption {
+  --ff-en: var(--font-mono);
+  --ff-yue: var(--font-yue-mono);
+  --ff-hans: var(--font-hans-mono);
+  --ff-ja: var(--font-ja-mono);
+  --ff-th: var(--font-thai);
+  font-family: var(--font-mono);
+}
+
+.ff-wall,
+.t-wall-title,
+.t-wall-subtitle {
+  --ff-en: var(--font-wall);
+  --ff-yue: var(--font-yue-wall);
+  --ff-hans: var(--font-hans-wall);
+  --ff-ja: var(--font-ja-sans);
+  --ff-th: var(--font-thai);
+  font-family: var(--font-wall);
+}
+
+/* ---------- Text style utility classes (no colour: pick a --color-text-* token) ---------- */
+.t-display {
+  font-size: var(--t-display-size);
+  line-height: var(--t-display-line);
+  font-weight: var(--t-display-weight);
+  letter-spacing: var(--t-display-tracking);
+}
+.t-h1 {
+  font-size: var(--t-h1-size);
+  line-height: var(--t-h1-line);
+  font-weight: var(--t-h1-weight);
+  letter-spacing: var(--t-h1-tracking);
+}
+.t-h2 {
+  font-size: var(--t-h2-size);
+  line-height: var(--t-h2-line);
+  font-weight: var(--t-h2-weight);
+  letter-spacing: var(--t-h2-tracking);
+}
+.t-h3 {
+  font-size: var(--t-h3-size);
+  line-height: var(--t-h3-line);
+  font-weight: var(--t-h3-weight);
+  letter-spacing: var(--t-h3-tracking);
+}
+.t-dict {
+  font-size: var(--t-dict-size);
+  line-height: var(--t-dict-line);
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: 0;
+}
+.t-body {
+  font-size: var(--t-body-size);
+  line-height: var(--t-body-line);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.t-body-strong {
+  font-size: var(--t-body-size);
+  line-height: var(--t-body-line);
+  font-weight: var(--t-body-strong-weight);
+  letter-spacing: 0;
+}
+.t-small {
+  font-size: var(--t-small-size);
+  line-height: var(--t-small-line);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.t-caption {
+  font-size: var(--t-caption-size);
+  line-height: var(--t-caption-line);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.t-ui {
+  font-size: var(--t-ui-size);
+  line-height: var(--t-ui-line);
+  font-weight: var(--t-ui-weight);
+  letter-spacing: 0;
+}
+.t-mono-label {
+  font-size: var(--t-mono-label-size);
+  line-height: var(--t-mono-label-line);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.t-mono-caption {
+  font-size: var(--t-mono-caption-size);
+  line-height: var(--t-mono-caption-line);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+.t-wall-title {
+  font-size: var(--t-wall-title-size);
+  line-height: var(--t-wall-title-line);
+  font-weight: var(--t-wall-title-weight);
+  letter-spacing: var(--t-wall-title-tracking);
+  text-transform: var(--t-wall-title-case);
+}
+.t-wall-subtitle {
+  font-size: var(--t-wall-subtitle-size);
+  line-height: var(--t-wall-subtitle-line);
+  font-weight: var(--t-wall-subtitle-weight);
+  letter-spacing: var(--t-wall-subtitle-tracking);
+  text-transform: var(--t-wall-subtitle-case);
+}
+
+/* ---------- Script switching (must stay after the role rules) ---------- */
+[lang|='en'] {
+  font-family: var(--ff-en);
+}
+:lang(zh-HK),
+:lang(yue),
+:lang(zh-Hant),
+:lang(zh-TW) {
+  font-family: var(--ff-yue);
+}
+:lang(zh-Hans),
+:lang(zh-CN) {
+  font-family: var(--ff-hans);
+}
+:lang(ja) {
+  font-family: var(--ff-ja);
+}
+:lang(th) {
+  font-family: var(--ff-th);
+}

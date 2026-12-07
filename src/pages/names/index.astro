@@ -1,0 +1,122 @@
+---
+/**
+ * /names/ (Name board): every local name of char siu from the stop YAML
+ * (localName), one Card/Name each. Stops that use the exact same written name
+ * (叉燒 in Guangdong and Hong Kong) share one card. Ends with the dashed
+ * "Know another name?" card, which points to the project's GitHub issues.
+ */
+import Base from '../../layouts/Base.astro';
+import SectionHeader from '../../components/ui/SectionHeader.astro';
+import Button from '../../components/ui/Button.astro';
+import Ornament from '../../components/ui/Ornament.astro';
+import NameCard from '../../components/stop/NameCard.astro';
+import NameSuggestCard from '../../components/stop/NameSuggestCard.astro';
+import { getOrderedStops, catalogueNo, type Route } from '../../components/stop/stops';
+import { ISSUES_URL, withBase } from '../../lib/site';
+
+/** Card/Name badge: how the name reached the place (from the stop's route). */
+const NAME_BADGES: Record<Route, string> = {
+  origin: 'The name at the origin',
+  migration: 'Carried by migrants',
+  media: 'Spread by media',
+};
+
+const stops = await getOrderedStops();
+
+interface NameGroup {
+  script: string;
+  language: string;
+  latin?: string;
+  nameLink?: string;
+  story?: string;
+  badge: string;
+  places: { region: string; no: string; href: string }[];
+}
+const groups = new Map<string, NameGroup>();
+stops.forEach((stop, i) => {
+  const { localName, region, route } = stop.data;
+  const key = localName.script.trim();
+  const place = { region, no: catalogueNo(i), href: withBase(`/stops/${stop.id}/`) };
+  const group = groups.get(key);
+  if (group) {
+    group.places.push(place);
+    group.latin ??= localName.latin;
+    group.nameLink ??= localName.nameLink;
+  } else {
+    groups.set(key, {
+      script: localName.script,
+      language: localName.language,
+      latin: localName.latin,
+      nameLink: localName.nameLink,
+      story: stop.data.title,
+      badge: NAME_BADGES[route],
+      places: [place],
+    });
+  }
+});
+const names = [...groups.values()];
+---
+
+<Base
+  title="Name board"
+  description="One meat, many names: what char siu, and the buns it travelled in, are called around the world, in each place's own script."
+>
+  <SectionHeader as="h1" kicker={`Name board · ${names.length} names`} title="One meat, many names">
+    <p class="names-zh t-h2" lang="zh-HK">一種肉，好多個名</p>
+    <p>
+      Wherever char siu travelled, it, or the bun it filled, picked up a local name. Each card shows the name in its own
+      script, its language and the stop where it is used. Where we have it, the card also shows how to read the name
+      and where it comes from.
+    </p>
+  </SectionHeader>
+
+  <Ornament name="divider" class="names-divider" />
+
+  <ul class="names-grid" role="list">
+    {
+      names.map((name) => (
+        <li>
+          <NameCard {...name} />
+        </li>
+      ))
+    }
+    <li>
+      <NameSuggestCard href={ISSUES_URL} />
+    </li>
+  </ul>
+
+  <div class="names-more">
+    <Button href={withBase('/stops/')} variant="secondary" arrow>See every stop</Button>
+  </div>
+</Base>
+
+<style>
+  .names-zh {
+    margin: 0 0 var(--space-8);
+    color: var(--color-text-heading);
+  }
+  /* Ornament does not take the page scope, hence :global */
+  :global(.names-divider) {
+    margin-block: var(--space-48) var(--space-32);
+  }
+  .names-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+    gap: var(--space-24);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .names-grid > li {
+    display: flex;
+    flex-direction: column;
+  }
+  .names-grid > li > :global(*) {
+    flex: 1 1 auto;
+  }
+  .names-more {
+    display: flex;
+    justify-content: center;
+    margin-top: var(--space-48);
+  }
+</style>

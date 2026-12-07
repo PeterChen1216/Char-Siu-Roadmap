@@ -1,0 +1,57 @@
+---
+/**
+ * Home · Map hand-off (Figma 149:407): centred section header, the
+ * interactive globe (compact variant, built from the stops collection)
+ * and the two exits: "Open the map" (primary) and "Try the Recipe Lab"
+ * (secondary).
+ */
+import SectionHeader from '../ui/SectionHeader.astro';
+import Button from '../ui/Button.astro';
+import AtlasGlobe from '../map/AtlasGlobe.astro';
+import { withBase } from '../../lib/site';
+import { getOrderedStops, numberWord } from '../stop/stops';
+
+// stop count from the collection (Figma's copy said "Thirteen places")
+const count = numberWord((await getOrderedStops()).length);
+const countLabel = count.charAt(0).toUpperCase() + count.slice(1);
+---
+
+<section id="the-map" class="handoff wrap" aria-labelledby="the-map-title">
+  <SectionHeader
+    id="the-map-title"
+    kicker="The map"
+    title="Now pick a place"
+    intro={`${countLabel} stops, three waves, one globe. Spin it, then pick a stop and it flies there.`}
+    align="center"
+  />
+
+  <div class="handoff__map">
+    <AtlasGlobe variant="compact" id="home-map" />
+  </div>
+
+  <div class="handoff__actions">
+    <Button href={withBase('/map/')} arrow>Open the map</Button>
+    <Button href={withBase('/lab/')} variant="secondary">Try the Recipe Lab</Button>
+  </div>
+</section>
+
+<style>
+  .handoff {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-48);
+    /* main already adds --section-gap under the last section */
+    padding-top: var(--section-gap);
+  }
+  .handoff__map {
+    width: 100%;
+    min-width: 0;
+  }
+  .handoff__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-16);
+  }
+</style>

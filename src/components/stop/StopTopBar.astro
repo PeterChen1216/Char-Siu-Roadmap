@@ -1,0 +1,94 @@
+---
+/**
+ * Bar above the stop hero: breadcrumb "Map / <region>" (Figma: Nav/Breadcrumb
+ * 55:118) on the left and the previous / next stepper (Nav/Stop counter 55:132)
+ * on the right. The counter reads "NN / MM" where 00 is the origin; screen
+ * readers hear "Stop NN, <position> of <count> stops" instead.
+ *
+ * Props
+ * - region: string
+ * - no: string                   this stop's catalogue number ("04")
+ * - last: string                 highest catalogue number ("08")
+ * - position: number             this stop's place in roadmap order, from 1 (origin = 1)
+ * - count: number                how many stops there are (9)
+ * - prev?: { href, label }       label is the accessible name, e.g. "03 · Vietnam"
+ * - next?: { href, label }
+ */
+import IconLink from './IconLink.astro';
+import { withBase } from '../../lib/site';
+
+interface Neighbour {
+  href: string;
+  label: string;
+}
+interface Props {
+  region: string;
+  no: string;
+  last: string;
+  position: number;
+  count: number;
+  prev?: Neighbour;
+  next?: Neighbour;
+}
+const { region, no, last, position, count, prev, next } = Astro.props;
+---
+
+<div class="stop-topbar">
+  <nav class="crumbs t-small" aria-label="Breadcrumb">
+    <ol>
+      <li><a href={withBase('/map/')}>Map</a></li>
+      <li aria-current="page">{region}</li>
+    </ol>
+  </nav>
+
+  <nav class="stepper" aria-label="Stops in order">
+    <IconLink
+      direction="previous"
+      href={prev?.href}
+      label={prev ? `Previous stop: ${prev.label}` : 'No previous stop'}
+    />
+    <p class="stepper__count t-mono-caption">
+      <span aria-hidden="true">{no} / {last}</span>
+      <span class="sr-only">Stop {no}, {position} of {count} stops</span>
+    </p>
+    <IconLink direction="next" href={next?.href} label={next ? `Next stop: ${next.label}` : 'No next stop'} />
+  </nav>
+</div>
+
+<style>
+  .stop-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-16) var(--space-24);
+  }
+  .crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .crumbs li {
+    display: inline-flex;
+    gap: var(--space-8);
+    color: var(--color-text-primary);
+  }
+  .crumbs li + li::before {
+    content: '/' / '';
+    color: var(--color-text-secondary);
+  }
+  .stepper {
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+  }
+  .stepper__count {
+    margin: 0;
+    color: var(--color-text-primary);
+    white-space: nowrap;
+  }
+</style>

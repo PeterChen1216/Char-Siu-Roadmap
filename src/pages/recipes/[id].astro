@@ -1,6 +1,38 @@
 ---
-import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
+/**
+ * /recipes/<id>/: one recipe, fed by src/content/recipes/<id>.yaml.
+ * Toolbar (breadcrumb + Print), header (kicker, dish name, local name, source
+ * line), Recipe/Key fact strip, ingredients (400) and method (752) columns,
+ * the Recipe Lab note, the source note (in paragraphs, its URLs linked) and a
+ * link to the recipe's stop.
+ * Prints as a plain black-on-white recipe (nav, footer and extras hidden).
+ */
+import { getCollection, type CollectionEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import Kicker from '../../components/ui/Kicker.astro';
+import Badge from '../../components/ui/Badge.astro';
+import Button from '../../components/ui/Button.astro';
+import Card from '../../components/ui/Card.astro';
+import Ornament from '../../components/ui/Ornament.astro';
+import RecipeToolbar from '../../components/recipe/RecipeToolbar.astro';
+import RecipeHeading from '../../components/recipe/RecipeHeading.astro';
+import KeyFacts from '../../components/recipe/KeyFacts.astro';
+import IngredientList from '../../components/recipe/IngredientList.astro';
+import StepList from '../../components/recipe/StepList.astro';
+import SourceLine from '../../components/recipe/SourceLine.astro';
+import ScriptText from '../../components/recipe/ScriptText.astro';
+import { withBase } from '../../lib/site';
+import { catalogueNo, getOrderedStops } from '../../components/stop/stops';
+import {
+  isLink,
+  langForLanguage,
+  noteParagraphs,
+  plural,
+  regionAfterThe,
+  servesParts,
+  servesText,
+  splitLocalName,
+} from '../../components/recipe/recipe-utils';
 
 export async function getStaticPaths() {
   const recipes = await getCollection('recipes');
@@ -9,43 +41,430 @@ export async function getStaticPaths() {
 
 const { recipe } = Astro.props as { recipe: CollectionEntry<'recipes'> };
 const d = recipe.data;
-const stop = await getEntry(d.stop);
-const base = import.meta.env.BASE_URL;
-const hasChanges = d.ingredients.some((ingredient) => ingredient.changed) || d.steps.some((step) => step.changed);
+
+const stops = await getOrderedStops();
+const index = stops.findIndex((s) => s.id === d.stop.id);
+const stop = index < 0 ? undefined : stops[index];
+const number = index < 0 ? undefined : catalogueNo(index);
+const region = stop?.data.region;
+const isReference = stop?.data.route === 'origin';
+const lang = langForLanguage(stop?.data.localName.language);
+const local = d.localName ? splitLocalName(d.localName) : undefined;
+
+const changedIngredients = d.ingredients.filter((i) => i.changed).length;
+const changedSteps = d.steps.filter((s) => s.changed).length;
+const hasChanges = changedIngredients + changedSteps > 0;
+const changedValue = isReference
+  ? 'None: this is the Cantonese reference'
+  : hasChanges
+    ? [changedIngredients && plural(changedIngredients, 'ingredient'), changedSteps && plural(changedSteps, 'step')]
+        .filter(Boolean)
+        .join(', ')
+    : 'None marked';
+
+const facts = [
+  ...(d.serves ? [servesParts(d.serves)] : []),
+  { label: 'Ingredients', value: String(d.ingredients.length) },
+  { label: 'Steps', value: String(d.steps.length) },
+  { label: 'Changed from Cantonese', value: changedValue },
+];
+
+// interactiveGame: a URL/path links out, "#anchor" is a placeholder for a game on this page
+const game = d.interactiveGame?.trim();
+const gameIsLink = game ? isLink(game) : false;
+const gameAnchor = game?.startsWith('#') ? game.slice(1) : undefined;
+
+const description = `${d.name}: ${plural(d.ingredients.length, 'ingredient')} and ${plural(d.steps.length, 'step')}, adapted from ${d.origin.title}.`;
 ---
 
-<Base title={d.name}>
-  <p><a href={`${base}recipes/`}>← All recipes</a></p>
-  <h1>{d.name}</h1>
-  {d.localName && <p style="font-size:20px">{d.localName}</p>}
-  {d.interactiveGame && <p><a href={d.interactiveGame}>Interactive cooking game (coming soon) →</a></p>}
-  {stop && <p>From the <a href={`${base}stops/${stop.id}/`}>{stop.data.region}</a> stop.</p>}
-  {d.serves && <p class="note">Serves {d.serves}</p>}
-  {hasChanges && <p class="note"><span class="badge route-migration">changed</span> = differs from the Cantonese original</p>}
+<Base title={d.name} description={description}>
+  <article class="recipe" aria-labelledby="recipe-title">
+    <RecipeToolbar current={d.name} parentHref={withBase('/recipes/')} lang={lang} class="recipe__toolbar" />
 
-  <h2>Ingredients</h2>
-  <ul>
-    {d.ingredients.map((i) => (
-      <li>
-        {i.amount && <strong>{i.amount} </strong>}{i.item}
-        {i.changed && <span class="badge route-migration">changed</span>}
-        {i.note && <span class="note"> — {i.note}</span>}
-      </li>
-    ))}
-  </ul>
+    <header class="recipe__head">
+      <div class="recipe__intro">
+        <Kicker>Recipe{region && ` · ${region}`}</Kicker>
+        <h1 id="recipe-title" class="recipe__title t-h1"><ScriptText text={d.name} lang={lang} /></h1>
+        {
+          local && (
+            <p class="recipe__local">
+              <span class="recipe__local-script t-h2">
+                <ScriptText text={local.script} lang={lang} />
+              </span>
+              {local.roman && <span class="recipe__local-roman t-mono-caption">{local.roman}</span>}
+            </p>
+          )
+        }
+        <SourceLine class="recipe__source">
+          Adapted from{' '}
+          {
+            d.origin.url ? (
+              <a href={d.origin.url} rel="noopener">
+                <ScriptText text={d.origin.title} lang={lang} />
+              </a>
+            ) : (
+              <ScriptText text={d.origin.title} lang={lang} />
+            )
+          }.
+        </SourceLine>
+      </div>
+      <Ornament name="window-flower" size={160} class="recipe__flower" />
+    </header>
 
-  <h2>Steps</h2>
-  <ol>
-    {d.steps.map((s) => <li>{s.text} {s.changed && <span class="badge route-migration">changed</span>}</li>)}
-  </ol>
+    <KeyFacts facts={facts} lang={lang} class="recipe__facts" />
 
-  <h2>Where this recipe came from</h2>
-  <p>{d.origin.url ? <a href={d.origin.url}>{d.origin.title}</a> : d.origin.title}</p>
-  {d.origin.note && <p class="note">{d.origin.note}</p>}
-  {d.interactiveGame && (
-    <section id="interactive-game" class="todo">
-      <h2>Interactive cooking game</h2>
-      <p>Coming soon.</p>
-    </section>
-  )}
+    <Ornament name="divider" class="recipe__divider" />
+
+    <div class="recipe__body">
+      <section class="recipe__ingredients" aria-labelledby="ingredients-title">
+        <RecipeHeading id="ingredients-title" title="Ingredients" note={d.serves ? servesText(d.serves) : undefined} />
+        {
+          hasChanges && (
+            <p class="recipe__legend t-caption">
+              <Badge tone="olive">Changed</Badge>
+              <span>differs from the Cantonese original</span>
+            </p>
+          )
+        }
+        <IngredientList ingredients={d.ingredients} lang={lang} />
+      </section>
+
+      <section class="recipe__method" aria-labelledby="method-title">
+        <RecipeHeading id="method-title" title="Method" note={plural(d.steps.length, 'step')} />
+        <StepList steps={d.steps} lang={lang} class="recipe__steps" />
+
+        {
+          game && (
+            <aside id={gameAnchor} class="recipe__game" aria-labelledby="game-title">
+              <p id="game-title" class="recipe__game-label t-mono-label">
+                Recipe Lab
+              </p>
+              {gameIsLink ? (
+                <Button href={game} variant="primary" size="sm" arrow>
+                  Try the Recipe Lab
+                </Button>
+              ) : gameAnchor ? (
+                <p class="recipe__game-text t-small">The Recipe Lab for this recipe is coming soon.</p>
+              ) : (
+                <p class="recipe__game-text t-small">
+                  <ScriptText text={game} lang={lang} />
+                </p>
+              )}
+            </aside>
+          )
+        }
+
+        {
+          d.origin.note && (
+            <section class="recipe__about" aria-labelledby="about-source-title">
+              <h2 id="about-source-title" class="recipe__about-title t-mono-label">
+                About this source
+              </h2>
+              {noteParagraphs(d.origin.note).map((runs) => (
+                <p class="recipe__about-text t-small">
+                  {runs.map((run) =>
+                    run.href ? (
+                      <a href={run.href} rel="noopener">{run.text}</a>
+                    ) : (
+                      <ScriptText text={run.text} lang={lang} />
+                    ),
+                  )}
+                </p>
+              ))}
+            </section>
+          )
+        }
+
+        {
+          stop && (
+            <Card as="aside" padding="lg" class="recipe__stop" aria-labelledby="stop-title">
+              <Kicker tone="secondary">
+                On the route{number && ` · Stop ${number}`} · {region}
+              </Kicker>
+              <h2 id="stop-title" class="recipe__stop-title t-h3">
+                <ScriptText text={stop.data.title} lang={lang} />
+              </h2>
+              <p class="recipe__stop-summary t-small">
+                <ScriptText text={stop.data.summary} lang={lang} />
+              </p>
+              <div class="recipe__stop-actions">
+                <Button href={withBase(`/stops/${stop.id}/`)} variant="secondary" arrow>
+                  Visit the {regionAfterThe(stop.data.region)} stop
+                </Button>
+                <Button href={withBase('/recipes/')} variant="text">
+                  All recipes
+                </Button>
+              </div>
+            </Card>
+          )
+        }
+      </section>
+    </div>
+  </article>
 </Base>
+
+<style>
+  .recipe :global(.recipe__toolbar) {
+    margin-bottom: var(--space-32);
+  }
+
+  /* ---------- Header ---------- */
+  .recipe__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-48);
+  }
+  .recipe__intro {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+    max-width: 752px;
+    min-width: 0;
+  }
+  .recipe__title {
+    margin: 0;
+    color: var(--color-text-heading);
+  }
+  .recipe__local {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-4) var(--space-12);
+    margin: 0;
+  }
+  .recipe__local-script {
+    color: var(--color-text-accent-large); /* 30px: large text, olive 500 allowed */
+  }
+  .recipe__local-roman {
+    color: var(--color-text-secondary);
+  }
+  .recipe :global(.recipe__source) {
+    margin-top: var(--space-4);
+  }
+  .recipe :global(.recipe__flower) {
+    margin-right: var(--space-32);
+  }
+
+  /* ---------- Key facts + divider ---------- */
+  .recipe :global(.recipe__facts) {
+    margin-top: var(--space-48);
+  }
+  .recipe :global(.recipe__divider) {
+    margin-block: var(--space-48);
+  }
+
+  /* ---------- Two columns: ingredients 400 | method 752 ---------- */
+  .recipe__body {
+    display: grid;
+    grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
+    gap: var(--space-48);
+    align-items: start;
+  }
+  .recipe__ingredients,
+  .recipe__method {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .recipe__ingredients {
+    gap: var(--space-8);
+  }
+  .recipe__legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-8);
+    margin: var(--space-8) 0 0;
+    color: var(--color-text-secondary);
+  }
+  .recipe__method {
+    gap: var(--space-24);
+  }
+  .recipe :global(.recipe__steps) {
+    margin-bottom: var(--space-24);
+  }
+
+  /* Recipe Lab: inset note */
+  .recipe__game {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-8);
+    padding: var(--space-16) var(--space-24);
+    background: var(--color-bg-inset);
+    border-radius: var(--radius-md);
+    scroll-margin-top: var(--space-24);
+  }
+  .recipe__game-label {
+    margin: 0;
+    color: var(--color-text-heading);
+  }
+  .recipe__game-text {
+    margin: 0;
+    color: var(--color-text-primary);
+  }
+
+  /* source note */
+  .recipe__about {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    padding-top: var(--space-16);
+    border-top: 1px solid var(--color-border-subtle);
+  }
+  .recipe__about-title {
+    margin: 0;
+    color: var(--color-text-heading);
+  }
+  .recipe__about-text {
+    margin: 0;
+    /* source notes can hold long bare URLs */
+    overflow-wrap: anywhere;
+    color: var(--color-text-secondary);
+  }
+  .recipe__about-text + .recipe__about-text {
+    margin-top: var(--space-4);
+  }
+
+  /* link to the stop */
+  .recipe :global(.recipe__stop) {
+    margin-top: var(--space-24);
+  }
+  .recipe__stop-title {
+    margin: 0;
+    color: var(--color-text-heading);
+  }
+  .recipe__stop-summary {
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
+  .recipe__stop-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-12) var(--space-24);
+    margin-top: var(--space-4);
+  }
+
+  /* ---------- Tablet / phone ---------- */
+  @media (max-width: 960px) {
+    .recipe__body {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-64);
+    }
+  }
+  @media (max-width: 720px) {
+    .recipe__head {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .recipe :global(.recipe__flower) {
+      display: none;
+    }
+    .recipe :global(.recipe__facts) {
+      margin-top: var(--space-32);
+    }
+    .recipe :global(.recipe__divider) {
+      margin-block: var(--space-32);
+    }
+  }
+
+  /* ---------- Print: just the recipe, black on white ---------- */
+  @media print {
+    @page {
+      margin: 16mm 14mm;
+    }
+    :global(.site-nav),
+    :global(.site-footer),
+    :global(.skip-link),
+    .recipe :global(.recipe__toolbar),
+    .recipe :global(.recipe__flower),
+    .recipe :global(.recipe__divider),
+    .recipe__game,
+    .recipe :global(.recipe__stop) {
+      display: none !important;
+    }
+    :global(html),
+    :global(body) {
+      background: var(--color-bg-white) !important;
+    }
+    :global(.site-main) {
+      padding: 0 !important;
+      width: auto !important;
+    }
+    /* "black text": print is the one place plain black beats the ink token */
+    .recipe,
+    .recipe :global(*) {
+      color: black !important;
+      text-shadow: none !important;
+      box-shadow: none !important;
+    }
+    /* print sizes: screen px sizes read too large on paper */
+    .recipe,
+    .recipe :global([lang]) {
+      --t-h1-size: 24pt;
+      --t-h2-size: 17pt;
+      --t-h3-size: 13pt;
+      --t-body-size: 10.5pt;
+      --t-small-size: 9.5pt;
+      --t-caption-size: 8.5pt;
+      --t-mono-label-size: 7.5pt;
+      --t-mono-caption-size: 8pt;
+    }
+    .recipe {
+      font-size: 10.5pt;
+    }
+    .recipe :global(.fact) {
+      background: none;
+      border-top-color: black;
+      padding: 6pt 0 0;
+    }
+    .recipe :global(.recipe-heading) {
+      border-bottom-color: black;
+    }
+    .recipe :global(.ingredient) {
+      border-bottom-color: black;
+      border-bottom-width: 0.5pt;
+    }
+    .recipe :global(.step__num) {
+      background: none;
+      border: 1pt solid black;
+    }
+    .recipe :global(.step:not(:last-child))::before {
+      display: none;
+    }
+    .recipe :global(.badge-ui) {
+      background: none;
+      border: 1pt solid black;
+    }
+    .recipe :global(a) {
+      text-decoration: none;
+    }
+    .recipe__intro :global(a[href^='http'])::after {
+      content: ' (' attr(href) ')';
+      font-size: 0.85em;
+      overflow-wrap: anywhere;
+    }
+    .recipe__head {
+      display: block;
+    }
+    .recipe :global(.recipe__facts) {
+      margin-top: 12pt;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12pt;
+    }
+    .recipe__body {
+      margin-top: 18pt;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      gap: 24pt;
+    }
+    .recipe__about {
+      border-top-color: black;
+      break-inside: avoid;
+    }
+    :global(h1),
+    :global(h2) {
+      break-after: avoid;
+    }
+  }
+</style>

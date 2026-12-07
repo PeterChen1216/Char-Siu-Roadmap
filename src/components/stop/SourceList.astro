@@ -1,0 +1,122 @@
+---
+/**
+ * Numbered sources for a stop (stop.data.sources). Each item has the id
+ * `src-<source id>` so the Story references can jump to it, a catalogue-number
+ * square, the title (linked when there is a URL), the source type as an
+ * outline badge and the team's note.
+ *
+ * Props
+ * - sources: { id, title, url?, type?, note? }[]
+ */
+import Badge from '../ui/Badge.astro';
+import MixedText from './MixedText.astro';
+
+interface Props {
+  sources: { id: string; title: string; url?: string; type?: string; note?: string }[];
+}
+const { sources } = Astro.props;
+---
+
+<ol class="sources">
+  {
+    sources.map((source, i) => (
+      <li class="source" id={`src-${source.id}`} tabindex="-1">
+        <span class="source__no t-mono-label" aria-hidden="true">
+          {i + 1}
+        </span>
+        <div class="source__body">
+          <p class="source__title t-body-strong">
+            {source.url ? (
+              <a href={source.url} rel="noopener">
+                <MixedText text={source.title} />
+              </a>
+            ) : (
+              <MixedText text={source.title} />
+            )}
+          </p>
+          {(source.type || !source.url) && (
+            <p class="source__meta">
+              {source.type && <Badge tone="outline">{source.type}</Badge>}
+              {!source.url && <span class="source__nolink t-caption">No link yet</span>}
+            </p>
+          )}
+          {source.note && (
+            <p class="source__note t-small">
+              <MixedText text={source.note} />
+            </p>
+          )}
+        </div>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .sources {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 var(--space-24);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .source {
+    display: flex;
+    gap: var(--space-16);
+    padding: var(--space-16) 0;
+    border-top: 1px solid var(--color-border-subtle);
+    scroll-margin-top: var(--space-24);
+  }
+  .source:focus {
+    outline: none;
+  }
+  /* highlight the source a Story reference jumped to */
+  .source:target {
+    background: var(--color-bg-selected);
+    box-shadow: 0 0 0 var(--space-8) var(--color-bg-selected);
+    border-radius: 2px;
+  }
+  .source__no {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-sm);
+    background: var(--color-bg-inverse);
+    color: var(--color-text-on-inverse);
+  }
+  .source__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    min-width: 0;
+  }
+  .source__body p {
+    margin: 0;
+  }
+  .source__title {
+    overflow-wrap: anywhere;
+  }
+  .source__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-8) var(--space-12);
+  }
+  .source__nolink,
+  .source__note {
+    color: var(--color-text-secondary);
+  }
+  /* on the sage highlight, secondary grey is 6.5:1; primary keeps it at AAA */
+  .source:target .source__nolink,
+  .source:target .source__note {
+    color: var(--color-text-primary);
+  }
+
+  @media (max-width: 760px) {
+    .sources {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

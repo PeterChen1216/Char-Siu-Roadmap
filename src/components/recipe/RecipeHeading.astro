@@ -1,0 +1,47 @@
+---
+/**
+ * Column heading in a recipe (Figma: Recipe/Ingredient heading 55:838):
+ * EN/H3 serif title with an optional mono note on the right ("SERVES 2–3").
+ *
+ * Props
+ * - title: string
+ * - note?: string
+ * - id?: string           id on the heading (for aria-labelledby)
+ * - as?: 'h2' | 'h3'      (default 'h2')
+ * - class?: string
+ */
+interface Props {
+  title: string;
+  note?: string;
+  id?: string;
+  as?: 'h2' | 'h3';
+  class?: string;
+}
+const { title, note, id, as: Heading = 'h2', class: className } = Astro.props;
+---
+
+<div class:list={['recipe-heading', className]}>
+  <Heading id={id} class="recipe-heading__title t-h3">{title}</Heading>
+  {note && <p class="recipe-heading__note t-mono-caption">{note}</p>}
+</div>
+
+<style>
+  .recipe-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    column-gap: var(--space-16);
+    padding-bottom: var(--space-8);
+    border-bottom: 2px solid var(--color-border-inverse);
+  }
+  .recipe-heading__title {
+    margin: 0;
+    color: var(--color-text-heading);
+  }
+  .recipe-heading__note {
+    margin: 0;
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+  }
+</style>

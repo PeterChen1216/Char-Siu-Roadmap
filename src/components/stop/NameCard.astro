@@ -1,0 +1,140 @@
+---
+/**
+ * Name board card (Figma: Card/Name 55:145, 4-up at 282): a sage badge, the name
+ * in its own script (44/56 serif, lang-tagged per run), romanization and
+ * language in mono, what the name means (localName.nameLink), and where it is
+ * used. One place: the 40px circle (Icon button) links to that stop and the
+ * whole card is clickable. Several places with the same name (e.g. 叉燒 in
+ * Guangdong and Hong Kong): each place name is its own link.
+ * The Figma card's Play button is for pronunciation audio, which we do not have
+ * yet, so the circle is an arrow into the stop instead.
+ *
+ * Props
+ * - script, language, latin?, nameLink?   from localName
+ * - story?: string      the stop's title, shown (quieter) when there is no nameLink
+ * - badge: string
+ * - places: { region: string; no: string; href: string }[]
+ */
+import Card from '../ui/Card.astro';
+import Badge from '../ui/Badge.astro';
+import IconLink from './IconLink.astro';
+import LocalName from './LocalName.astro';
+import MixedText from './MixedText.astro';
+import { fitEms } from './stops';
+
+interface Props {
+  script: string;
+  language: string;
+  latin?: string;
+  nameLink?: string;
+  story?: string;
+  badge: string;
+  places: { region: string; no: string; href: string }[];
+}
+const { script, language, latin, nameLink, story, badge, places } = Astro.props;
+const single = places.length === 1 ? places[0] : undefined;
+const stopsLabel = single ? `Stop ${single.no}` : `Stops ${places.map((p) => p.no).join(' & ')}`;
+---
+
+<Card as="article" interactive={Boolean(single)} class="name-card">
+  <Badge tone="sage">{badge}</Badge>
+  <h2 class="name-card__name" style={`--fit-ems: ${fitEms(script)}`}>
+    <LocalName script={script} language={language} />
+  </h2>
+  <p class="name-card__roman t-mono-caption">
+    {latin && <span>{latin} · </span>}{language}
+  </p>
+  {
+    nameLink ? (
+      <p class="name-card__meaning t-small">
+        <MixedText text={nameLink} />
+      </p>
+    ) : (
+      story && (
+        <p class="name-card__story t-small">
+          <MixedText text={story} />
+        </p>
+      )
+    )
+  }
+  <hr class="name-card__rule" />
+  <div class="name-card__footer">
+    {
+      single ? (
+        <>
+          <p class="name-card__place t-caption">
+            {single.region} · {stopsLabel}
+          </p>
+          <IconLink direction="next" href={single.href} label={`Open stop: ${single.region}`} stretched />
+        </>
+      ) : (
+        <p class="name-card__place t-caption">
+          {places.map((place, i) => (
+            <>
+              {i > 0 && ' & '}
+              <a href={place.href}>{place.region}</a>
+            </>
+          ))}{' '}
+          · {stopsLabel}
+        </p>
+      )
+    }
+  </div>
+</Card>
+
+<style>
+  /* Card/Name: 20px padding, 10px rhythm (doubled class beats Card's padding) */
+  :global(.card-ui.name-card.name-card) {
+    gap: 10px;
+    padding: 20px;
+    height: 100%;
+    container-type: inline-size;
+  }
+  .name-card__name {
+    margin: 0;
+    color: var(--color-text-heading);
+    /* yue/H1 44/56, shrunk so the longest unbreakable piece fits the 242px card */
+    font-size: min(2.75rem, calc(98cqi / var(--fit-ems, 1)));
+    line-height: 1.273;
+    font-weight: 700;
+    letter-spacing: 0;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .name-card__roman {
+    margin: 0;
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+  }
+  .name-card__meaning {
+    margin: 0;
+    color: var(--color-text-primary);
+  }
+  .name-card__story {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-style: italic;
+  }
+  .name-card__rule {
+    width: 100%;
+    margin: auto 0 0;
+  }
+  .name-card__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-12);
+    min-height: 40px;
+  }
+  .name-card__place {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
+  .name-card__place a {
+    position: relative;
+    z-index: 1;
+  }
+
+</style>

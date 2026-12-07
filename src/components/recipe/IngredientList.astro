@@ -1,0 +1,97 @@
+---
+/**
+ * Ingredient list (Figma: Recipe/Ingredient row 55:844): one row per
+ * ingredient with a hairline below; the name wraps on the left, the amount
+ * stays right-aligned. Ingredients marked `changed` get an olive "Changed"
+ * badge; any note runs the full width of the row, under the name and amount.
+ *
+ * Props
+ * - ingredients: { item: string; amount?: string; changed: boolean; note?: string }[]
+ * - lang?: string   lang for Han runs in the text (default 'zh-HK')
+ * - class?: string
+ */
+import Badge from '../ui/Badge.astro';
+import ScriptText from './ScriptText.astro';
+
+interface Ingredient {
+  item: string;
+  amount?: string;
+  changed: boolean;
+  note?: string;
+}
+interface Props {
+  ingredients: Ingredient[];
+  lang?: string;
+  class?: string;
+}
+const { ingredients, lang = 'zh-HK', class: className } = Astro.props;
+---
+
+<ul class:list={['ingredients', className]} role="list">
+  {
+    ingredients.map((ingredient) => (
+      <li class:list={['ingredient', { 'ingredient--changed': ingredient.changed }]}>
+        <p class="ingredient__item t-body">
+          <ScriptText text={ingredient.item} lang={lang} />
+          {ingredient.changed && (
+            <Badge tone="olive" class="ingredient__badge">
+              Changed<span class="sr-only"> from the Cantonese original</span>
+            </Badge>
+          )}
+        </p>
+        {ingredient.amount && (
+          <p class="ingredient__amount t-body-strong">
+            <ScriptText text={ingredient.amount} lang={lang} />
+          </p>
+        )}
+        {ingredient.note && (
+          <p class="ingredient__note t-caption">
+            <ScriptText text={ingredient.note} lang={lang} />
+          </p>
+        )}
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .ingredients {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  /* name | amount on the first row, the note under both */
+  .ingredient {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) fit-content(45%);
+    column-gap: var(--space-16);
+    align-items: baseline;
+    padding-block: 10px;
+    border-bottom: 1px solid var(--color-border-subtle);
+    break-inside: avoid;
+  }
+  .ingredient__item {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+    margin: 0;
+    color: var(--color-text-primary);
+  }
+  .ingredient__item :global(.ingredient__badge) {
+    margin-left: var(--space-8);
+    vertical-align: 0.15em;
+  }
+  .ingredient__note {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin: 2px 0 0;
+    color: var(--color-text-secondary);
+  }
+  .ingredient__amount {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+    color: var(--color-text-primary);
+    text-align: right;
+  }
+</style>

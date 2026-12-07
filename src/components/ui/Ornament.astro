@@ -1,0 +1,138 @@
+---
+/**
+ * Paper-cut ornaments (窗花), inlined from the Figma exports and tinted with
+ * currentColor. Always decorative: aria-hidden, no text alternative.
+ *
+ * - divider        (Figma Ornament/Divider 55:3739) two sage hairlines meeting a 32px window flower;
+ *                  stretches to its container (use at content width between sections)
+ * - border-cloud   (Ornament/Border, Pattern=Cloud 55:3672)     1200 x 24 strip
+ * - border-scallop (Ornament/Border, Pattern=Scallop 55:3538)   1200 x 24 strip
+ * - border-keyfret (Ornament/Border, Pattern=Key fret 55:3478)  1200 x 24 strip
+ *                  borders keep their 24px height and crop at the sides on narrow screens
+ * - window-flower  (Ornament/Window flower round 55:1225) eight-fold round flower, 160px default
+ * - corner         (Ornament/Corner 55:2610) 72px corner bracket; flip it for the other corners
+ *
+ * Props
+ * - name: 'divider' | 'border-cloud' | 'border-scallop' | 'border-keyfret' | 'window-flower' | 'corner'
+ * - tone?: 'olive' | 'sage' | 'cream'   olive on cream pages, sage only as quiet decoration,
+ *                                       cream on dark olive bands (default 'olive')
+ * - size?: number                       px; window-flower (default 160), corner (default 72),
+ *                                       divider flower (default 32)
+ * - lifted?: boolean                    paper-lifted drop shadow (Depth/Paper lifted);
+ *                                       default true for window-flower and corner, false otherwise
+ * - flip?: 'x' | 'y' | 'xy'             mirror a corner (top-left art: 'x' = top-right,
+ *                                       'y' = bottom-left, 'xy' = bottom-right)
+ * - class?: string
+ */
+import WindowFlower from '../../assets/ornaments/window-flower.svg';
+import Corner from '../../assets/ornaments/corner.svg';
+import BorderCloud from '../../assets/ornaments/border-cloud.svg';
+import BorderScallop from '../../assets/ornaments/border-scallop.svg';
+import BorderKeyfret from '../../assets/ornaments/border-keyfret.svg';
+
+interface Props {
+  name: 'divider' | 'border-cloud' | 'border-scallop' | 'border-keyfret' | 'window-flower' | 'corner';
+  tone?: 'olive' | 'sage' | 'cream';
+  size?: number;
+  lifted?: boolean;
+  flip?: 'x' | 'y' | 'xy';
+  class?: string;
+}
+const { name, tone = 'olive', size, lifted, flip, class: className } = Astro.props;
+const isLifted = lifted ?? (name === 'window-flower' || name === 'corner');
+const borders = { 'border-cloud': BorderCloud, 'border-scallop': BorderScallop, 'border-keyfret': BorderKeyfret };
+const Border = name in borders ? borders[name as keyof typeof borders] : null;
+const classes = [
+  'ornament',
+  `ornament--${name}`,
+  `ornament--${tone}`,
+  { 'ornament--lifted': isLifted, [`ornament--flip-${flip}`]: !!flip },
+  className,
+];
+---
+
+{
+  name === 'divider' && (
+    <div class:list={classes} aria-hidden="true">
+      <span class="ornament__line" />
+      <WindowFlower class="ornament__flower" width={size ?? 32} height={size ?? 32} focusable="false" />
+      <span class="ornament__line" />
+    </div>
+  )
+}
+{
+  name === 'window-flower' && (
+    <WindowFlower class:list={classes} width={size ?? 160} height={size ?? 160} aria-hidden="true" focusable="false" />
+  )
+}
+{
+  name === 'corner' && (
+    <Corner class:list={classes} width={size ?? 72} height={size ?? 72} aria-hidden="true" focusable="false" />
+  )
+}
+{
+  Border && (
+    <Border
+      class:list={classes}
+      width="100%"
+      height="24"
+      preserveAspectRatio="xMidYMid slice"
+      aria-hidden="true"
+      focusable="false"
+    />
+  )
+}
+
+<style>
+  .ornament {
+    flex-shrink: 0;
+  }
+  .ornament--olive {
+    color: var(--color-text-heading); /* olive 700, the Figma Olive tone */
+  }
+  .ornament--sage {
+    color: var(--color-bg-decor);
+  }
+  .ornament--cream {
+    color: var(--color-bg-surface);
+  }
+  .ornament--lifted {
+    filter: var(--drop-paper);
+  }
+
+  .ornament--divider {
+    display: flex;
+    align-items: center;
+    gap: var(--space-16);
+    width: 100%;
+    min-height: 40px;
+  }
+  .ornament__line {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 1px;
+    background: var(--color-border-default);
+  }
+  .ornament__flower {
+    flex-shrink: 0;
+  }
+
+  .ornament--border-cloud,
+  .ornament--border-scallop,
+  .ornament--border-keyfret {
+    display: block;
+    width: 100%;
+    max-width: var(--content-max);
+    height: 24px;
+  }
+
+  .ornament--flip-x {
+    transform: scaleX(-1);
+  }
+  .ornament--flip-y {
+    transform: scaleY(-1);
+  }
+  .ornament--flip-xy {
+    transform: scale(-1, -1);
+  }
+</style>

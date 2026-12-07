@@ -1,0 +1,271 @@
+---
+/**
+ * This cell's share of a fairy-light string (Figma: "Wire", "Hook" and
+ * Gallery/Fairy light bulb 202:2104 in String 1 · 00–02, 205:2195). Decorative, aria-hidden.
+ *
+ * A string is one sagging wire from hook to hook (a parabola, 56px deep across 1200px on
+ * desktop, 24px across 358px on phones). Each hanging cell draws only its own slice of that
+ * curve, so the cells of a row join into one string, and the same cover markup reflows from
+ * three covers per string (desktop) to two (phones) with nothing duplicated. The slice for
+ * each layout is fixed at build time (`desktop` / `phone`: column and cells on that string);
+ * CSS shows the right one.
+ *
+ * Geometry lives in CSS custom properties set by HangingCover.astro on .hang__in:
+ *   --col / --k        column of this cell and cells on its string (current layout)
+ *   --wire-top         y of the hooks
+ *   --sag-r            sag as a fraction of the string width
+ *   --sag              sag in px  (= --sag-r × string width)
+ * A bulb at fraction f of the cell sits at u = (col + f) / k along the string, at
+ * y = wire-top + 4·sag·u(1−u), rotated to the tangent atan(4·sag-r·(1−2u)).
+ *
+ * The twinkle pauses while the wall is off-screen (gallery-client.ts sets data-offscreen on
+ * [data-gallery]), and the hover highlight only applies on devices that can hover, so a tap
+ * does not leave the peg bulbs lit.
+ *
+ * Props
+ * - desktop: Slot     { col, k, span } on the desktop string (stringSlot() in gallery-data.ts)
+ * - phone:   Slot     the same on the phone string
+ * - index:   number   position of the cell on the wall (staggers the twinkle)
+ */
+import type { Slot } from './gallery-data';
+
+interface Props {
+  desktop: Slot;
+  phone: Slot;
+  index: number;
+}
+const { desktop, phone, index } = Astro.props;
+
+/**
+ * Slice of the string parabola y = 4u(1−u) for this cell, drawn in a 1000×1000 box that CSS
+ * stretches to (cell width × sag). A parabola slice is exactly one quadratic Bézier.
+ */
+function slice({ col, k }: Slot): string {
+  const u0 = col / k;
+  const u1 = (col + 1) / k;
+  const y = (u: number) => 4000 * u * (1 - u);
+  const c = y(u0) + 2000 * (1 - 2 * u0) * (u1 - u0);
+  const r = (n: number) => Math.round(n * 10) / 10;
+  return `M0 ${r(y(u0))}Q500 ${r(c)} 1000 ${r(y(u1))}`;
+}
+
+const BULBS = 8;
+---
+
+<div class="fairy" aria-hidden="true" style={`--cell-i: ${index}`}>
+  <svg class="fairy__wire" viewBox="0 0 1000 1000" preserveAspectRatio="none" focusable="false">
+    <path class="fairy__path fairy__path--d" d={slice(desktop)} vector-effect="non-scaling-stroke"></path>
+    <path class="fairy__path fairy__path--p" d={slice(phone)} vector-effect="non-scaling-stroke"></path>
+  </svg>
+  {desktop.col === 0 && <span class="fairy__hook fairy__hook--start fairy__hook--d"></span>}
+  {desktop.col === desktop.k - 1 && <span class="fairy__hook fairy__hook--end fairy__hook--d"></span>}
+  {phone.col === 0 && <span class="fairy__hook fairy__hook--start fairy__hook--p"></span>}
+  {phone.col === phone.k - 1 && <span class="fairy__hook fairy__hook--end fairy__hook--p"></span>}
+  <span class="fairy__bulbs">
+    {
+      Array.from({ length: BULBS }, (_, i) => (
+        <span class:list={['fairy__bulb', { 'fairy__bulb--dim': i % 4 === 3 }]} style={`--i: ${i}`}>
+          <svg viewBox="0 0 10 19" focusable="false">
+            <use href="#gallery-bulb" />
+          </svg>
+        </span>
+      ))
+    }
+  </span>
+</div>
+
+<style>
+  .fairy {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 0;
+    pointer-events: none;
+  }
+
+  /* ---------- wire ---------- */
+  .fairy__wire {
+    position: absolute;
+    left: 0;
+    top: var(--wire-top);
+    width: 100%;
+    height: var(--sag);
+    max-width: none;
+    overflow: visible;
+  }
+  .fairy__path {
+    fill: none;
+    stroke: var(--color-bg-decor);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+  .fairy__path--p {
+    display: none;
+  }
+
+  /* ---------- hooks at both ends of a string ---------- */
+  .fairy__hook {
+    position: absolute;
+    top: var(--wire-top);
+    width: 7.5px;
+    height: 7.5px;
+    border: 1.5px solid var(--color-bg-decor);
+    border-radius: 50%;
+    translate: -50% -50%;
+  }
+  .fairy__hook--start {
+    left: 0;
+  }
+  .fairy__hook--end {
+    left: 100%;
+  }
+  .fairy__hook--p {
+    display: none;
+  }
+
+  /* ---------- bulbs (Gallery/Fairy light bulb: 10×19, socket up, on the wire tangent) ---------- */
+  .fairy__bulb {
+    --u: calc((var(--col) + var(--f)) / var(--k));
+    position: absolute;
+    left: calc(var(--f) * 100%);
+    top: calc(var(--wire-top) + 4 * var(--sag) * var(--u) * (1 - var(--u)) - 1px);
+    width: calc(10px * var(--bulb-scale));
+    height: calc(19px * var(--bulb-scale));
+    translate: -50% 0;
+    rotate: atan(calc(4 * var(--sag-r) * (1 - 2 * var(--u))));
+    transform-origin: 50% 0;
+    /* Lit=On: neon core + Glow/Neon yellow */
+    --bulb-fill: var(--color-neon-core);
+    --bulb-fill-opacity: 1;
+    --bulb-socket: var(--color-bg-inverse);
+    --bulb-shine: 0.7;
+    filter: var(--glow-neon-yellow-filter);
+  }
+  .fairy__bulb svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  /* Lit=Dim: the unlit cream bulb, every fourth bulb */
+  .fairy__bulb--dim {
+    --bulb-fill: var(--color-bg-surface);
+    --bulb-fill-opacity: 0.55;
+    --bulb-shine: 0;
+    filter: none;
+  }
+
+  /* desktop: 8 bulbs per 400px cell, 50px apart (x = 27, 77 … 377) */
+  .fairy__bulb:nth-child(1) { --f: 0.0675; }
+  .fairy__bulb:nth-child(2) { --f: 0.1925; }
+  .fairy__bulb:nth-child(3) { --f: 0.3175; }
+  .fairy__bulb:nth-child(4) { --f: 0.4425; }
+  .fairy__bulb:nth-child(5) { --f: 0.5675; }
+  .fairy__bulb:nth-child(6) { --f: 0.6925; }
+  .fairy__bulb:nth-child(7) { --f: 0.8175; }
+  .fairy__bulb:nth-child(8) { --f: 0.9425; }
+
+  /* hover / focus on a cover: the two bulbs either side of its peg light up */
+  :global(.hang:has(:focus-visible)) .fairy__bulb:nth-child(4),
+  :global(.hang:has(:focus-visible)) .fairy__bulb:nth-child(5) {
+    --bulb-fill: var(--color-neon-core);
+    --bulb-fill-opacity: 1;
+    --bulb-shine: 0.7;
+    filter: var(--glow-neon-yellow-filter);
+    animation: none;
+    opacity: 1;
+  }
+  @media (hover: hover) {
+    :global(.hang:hover) .fairy__bulb:nth-child(4),
+    :global(.hang:hover) .fairy__bulb:nth-child(5) {
+      --bulb-fill: var(--color-neon-core);
+      --bulb-fill-opacity: 1;
+      --bulb-shine: 0.7;
+      filter: var(--glow-neon-yellow-filter);
+      animation: none;
+      opacity: 1;
+    }
+  }
+
+  /* phones; the same breakpoint as HangingCover.astro and RecipeGallery.astro */
+  @media (max-width: 767.98px) {
+    .fairy__path--d,
+    .fairy__hook--d {
+      display: none;
+    }
+    .fairy__path--p,
+    .fairy__hook--p {
+      display: block;
+    }
+    /* phones: 4 bulbs per 179px cell, 36px apart, none under the peg (Figma 207:3161) */
+    .fairy__bulb:nth-child(1) { --f: 0.11; }
+    .fairy__bulb:nth-child(2) { --f: 0.31; }
+    .fairy__bulb:nth-child(3) { --f: 0.71; }
+    .fairy__bulb:nth-child(4) { --f: 0.91; }
+    .fairy__bulb:nth-child(n + 5) {
+      display: none;
+    }
+    :global(.hang:not(.hang--p-solo):has(:focus-visible)) .fairy__bulb:nth-child(4) {
+      --bulb-fill: var(--color-bg-surface);
+      --bulb-fill-opacity: 0.55;
+      --bulb-shine: 0;
+      filter: none;
+    }
+    :global(.hang:not(.hang--p-solo):has(:focus-visible)) .fairy__bulb:nth-child(2),
+    :global(.hang:not(.hang--p-solo):has(:focus-visible)) .fairy__bulb:nth-child(3) {
+      --bulb-fill: var(--color-neon-core);
+      --bulb-fill-opacity: 1;
+      --bulb-shine: 0.7;
+      filter: var(--glow-neon-yellow-filter);
+      animation: none;
+      opacity: 1;
+    }
+    @media (hover: hover) {
+      :global(.hang:not(.hang--p-solo):hover) .fairy__bulb:nth-child(4) {
+        --bulb-fill: var(--color-bg-surface);
+        --bulb-fill-opacity: 0.55;
+        --bulb-shine: 0;
+        filter: none;
+      }
+      :global(.hang:not(.hang--p-solo):hover) .fairy__bulb:nth-child(2),
+      :global(.hang:not(.hang--p-solo):hover) .fairy__bulb:nth-child(3) {
+        --bulb-fill: var(--color-neon-core);
+        --bulb-fill-opacity: 1;
+        --bulb-shine: 0.7;
+        filter: var(--glow-neon-yellow-filter);
+        animation: none;
+        opacity: 1;
+      }
+    }
+    /* a cover alone on the last string spans it: 8 bulbs across 358px (Figma 207:4294) */
+    :global(.hang--p-solo) .fairy__bulb:nth-child(n + 5) {
+      display: block;
+    }
+    :global(.hang--p-solo) .fairy__bulb:nth-child(1) { --f: 0.056; }
+    :global(.hang--p-solo) .fairy__bulb:nth-child(2) { --f: 0.156; }
+    :global(.hang--p-solo) .fairy__bulb:nth-child(3) { --f: 0.355; }
+    :global(.hang--p-solo) .fairy__bulb:nth-child(4) { --f: 0.453; }
+    :global(.hang--p-solo) .fairy__bulb:nth-child(5) { --f: 0.553; }
+    :global(.hang--p-solo) .fairy__bulb:nth-child(6) { --f: 0.654; }
+    :global(.hang--p-solo) .fairy__bulb:nth-child(7) { --f: 0.858; }
+    :global(.hang--p-solo) .fairy__bulb:nth-child(8) { --f: 0.959; }
+  }
+
+  /* idle: lit bulbs twinkle, staggered (Figma note 06) */
+  @media (prefers-reduced-motion: no-preference) {
+    .fairy__bulb:not(.fairy__bulb--dim) {
+      animation: fairy-twinkle var(--dur-twinkle) ease-in-out infinite alternate;
+      animation-delay: calc(-0.37s * var(--i) - 0.9s * var(--cell-i));
+    }
+    /* off-screen: stop compositing 54 glowing bulbs (gallery-client.ts) */
+    :global([data-gallery][data-offscreen]) .fairy__bulb {
+      animation-play-state: paused;
+    }
+  }
+  @keyframes fairy-twinkle {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0.7;
+    }
+  }
+</style>

@@ -1,0 +1,64 @@
+---
+/**
+ * Key-fact strip under a recipe title (Figma: Recipe/Key fact 55:431).
+ * 4-up at 1200 (282 each, 24 gutters), 2-up on phones; a fifth fact wraps.
+ * Each fact is a flat surface cell under a 2px dark olive top rule.
+ *
+ * Props
+ * - facts: { label: string; value: string }[]
+ * - lang?: string     lang for Han runs inside values (default 'zh-HK')
+ * - class?: string
+ */
+import ScriptText from './ScriptText.astro';
+
+interface Props {
+  facts: { label: string; value: string }[];
+  lang?: string;
+  class?: string;
+}
+const { facts, lang = 'zh-HK', class: className } = Astro.props;
+---
+
+<dl class:list={['facts', className]}>
+  {
+    facts.map((fact) => (
+      <div class="fact">
+        <dt class="fact__label t-mono-label">{fact.label}</dt>
+        <dd class="fact__value t-small">
+          <ScriptText text={fact.value} lang={lang} />
+        </dd>
+      </div>
+    ))
+  }
+</dl>
+
+<style>
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+    gap: var(--space-24);
+    margin: 0;
+  }
+  .fact {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    padding: var(--space-16);
+    background: var(--color-bg-surface);
+    border-top: 2px solid var(--color-border-inverse);
+  }
+  .fact__label {
+    color: var(--color-text-secondary);
+  }
+  .fact__value {
+    margin: 0;
+    color: var(--color-text-primary);
+  }
+  @media (max-width: 560px) {
+    .facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-12);
+    }
+  }
+</style>

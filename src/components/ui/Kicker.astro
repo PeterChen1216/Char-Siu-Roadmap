@@ -1,0 +1,35 @@
+---
+/**
+ * Kicker: the small IBM Plex Mono label above titles ("STOP 00 · GUANGDONG").
+ * Uses the Mono/Label text style (12px, uppercase, +8%).
+ *
+ * Props
+ * - as?: 'p' | 'span' | 'div'                           (default 'p')
+ * - tone?: 'heading' | 'secondary' | 'on-inverse'      (default 'heading')
+ * - class?: string
+ * Slot: the text. Wrap Chinese runs in <span lang="zh-HK">…</span>.
+ */
+interface Props {
+  as?: 'p' | 'span' | 'div';
+  tone?: 'heading' | 'secondary' | 'on-inverse';
+  class?: string;
+}
+const { as: Tag = 'p', tone = 'heading', class: className } = Astro.props;
+---
+
+<Tag class:list={['kicker', 't-mono-label', `kicker--${tone}`, className]}><slot /></Tag>
+
+<style>
+  .kicker {
+    margin: 0;
+  }
+  .kicker--heading {
+    color: var(--color-text-heading);
+  }
+  .kicker--secondary {
+    color: var(--color-text-secondary);
+  }
+  .kicker--on-inverse {
+    color: var(--color-text-on-inverse);
+  }
+</style>

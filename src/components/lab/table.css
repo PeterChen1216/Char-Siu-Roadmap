@@ -1,0 +1,1063 @@
+/*
+ * Recipe Lab · Table 13 — table group: GlassTable, UnderGlassMenu, MenuSheet, DoorScene,
+ * SeatScene, ShareTableScene, MenuDialog. Design spec a.1, a.2, a.16, a.17, a.20, (b), c.1–c.3;
+ * back-kitchen spec C.1 (the table steps aside in the kitchen) and H.1 M1 / M6.
+ *
+ * Contents
+ *   1. Glass table: rim + aluminium trim + tabletop (wood grain), the under-glass layer, the glass;
+ *      hidden at the door and in the back kitchen (data-phase kitchen | pass)
+ *   2. Menu under the glass (U1 Lunch, U2 Tea set, U3 note slip), anchored to the centre column
+ *   3. Menu sheet (both variants)
+ *   4. Menu dialog (the seat's "See the menu", below 1440px)
+ *   5. Door band: text, neon sign, shopfront, 是日午餐 board
+ *   6. Seat and share table (paper cards on the glass)
+ *   7. Motion (the table fades back in; the neon lights once) and reduced motion
+ *   8. Forced colours
+ *
+ * Hooks lab.css and RecipeLab rely on: .lab-table (isolation: isolate, the stacking context),
+ * .lab-table__on (NO z-index / transform / filter / opacity / isolation / contain / will-change:
+ * the island's pieces must stack against the glass), .lab-needs-js.
+ * Colours from tokens only; neon only in .lab-door__sign; red only in food art (none here).
+ * Never put translate / rotate / scale properties in a rule that also sets transform.
+ */
+
+/* ---------- 1. Glass table (design spec a.1) ---------- */
+.lab-table {
+  /* brushed-aluminium trim between the olive rim and the tabletop (doc 玻璃桌: 橄榄色台面和铝边) */
+  --lab-alu: color-mix(in srgb, var(--color-bg-decor) 55%, var(--color-bg-white));
+  --lab-alu-shade: color-mix(in srgb, var(--color-bg-decor) 85%, var(--color-bg-inverse));
+  --lab-top-inset: var(--lab-rim-w);
+  --lab-top-radius: var(--radius-sm);
+
+  position: relative;
+  isolation: isolate;
+  /* Full width at every step: on screens wider than the 1440 frame the rim, tabletop, glass and
+     menus are inset to the frame (--lab-frame-side, lab.css) instead of the table narrowing, so
+     the table never moves when the full-bleed kitchen hands back to it (the pass → read-back is
+     sent by a timer: a moving table would be an unexpected layout shift, CLS). */
+  width: 100%;
+}
+/* The door band runs full-bleed; the tabletop, glass and menus wait until the seat. The back
+   kitchen (lines 1–5 and the pass) is full-bleed too: the island draws the kitchen itself, so
+   the table steps aside as it does at the door (kitchen spec C.1, decision 0.5; the layers are
+   hidden in section 1 below; .lab-table itself is always full width). */
+
+.lab-table__top,
+.lab-table__under,
+.lab-table__glass {
+  position: absolute;
+}
+
+/* Rim (olive, 24 px, radius 24) with the tabletop inset 24 inside it; the 1440 frame centred.
+   The bottom corners are square: the table runs straight into the footer (lab.css). */
+.lab-table__top {
+  inset: 0 var(--lab-frame-side);
+  z-index: var(--lab-z-tabletop);
+  background: var(--lab-rim);
+  border-radius: var(--lab-radius-table) var(--lab-radius-table) 0 0;
+}
+.lab-table__top::after {
+  content: '';
+  position: absolute;
+  inset: var(--lab-top-inset);
+  border-radius: var(--lab-top-radius);
+  background-color: var(--lab-tabletop);
+  /* 16 hairlines of wood grain, one 852-px repeat (the Figma frame), stacked down a taller stage */
+  background-image: var(--lab-art-wood);
+  background-size: 100% 852px;
+  background-repeat: repeat-y;
+  box-shadow:
+    0 0 0 1px var(--lab-alu-shade),
+    0 0 0 3px var(--lab-alu),
+    0 0 0 4px var(--lab-alu-shade);
+}
+
+/* Under the glass: the menus. No shadow on anything here. Clipped to the tabletop. */
+.lab-table__under {
+  inset: var(--lab-top-inset) calc(var(--lab-frame-side) + var(--lab-top-inset));
+  z-index: var(--lab-z-under);
+  overflow: clip;
+  border-radius: var(--lab-top-radius);
+}
+
+/* The glass: tint + sage inner edge (.lab-table__glass), and the diagonal streaks
+   (.lab-table::after), screened over the tabletop, the menus and the pressed slip. aria-hidden,
+   no pointer events, never a backdrop-filter (real table glass is clear; spares phone GPUs). */
+.lab-table__glass {
+  inset: var(--lab-top-inset) calc(var(--lab-frame-side) + var(--lab-top-inset));
+  z-index: var(--lab-z-glass);
+  pointer-events: none;
+  overflow: clip;
+  border-radius: var(--lab-top-radius);
+  background: var(--lab-glass-tint);
+  box-shadow:
+    inset 1px 1px 0 var(--lab-glass-hi),
+    inset -2px -2px 0 var(--lab-glass-edge);
+}
+/* The streaks are a pseudo-element of .lab-table itself, so mix-blend-mode blends them with
+   everything under the glass in .lab-table's stacking context (inside .lab-table__glass, which
+   has a z-index, they could only blend with the tint). Same layer as the glass. */
+.lab-table::after {
+  content: '';
+  position: absolute;
+  inset: var(--lab-top-inset) calc(var(--lab-frame-side) + var(--lab-top-inset));
+  z-index: var(--lab-z-glass);
+  pointer-events: none;
+  border-radius: var(--lab-top-radius);
+  background-image: var(--lab-art-streaks);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  mix-blend-mode: screen;
+}
+
+/* The island sits on the glass. Positioned, but NO stacking context (contracts.md §4). */
+.lab-table__on {
+  position: relative;
+}
+
+/* No tabletop, glass or menus at the door and in the back kitchen. They go at once, with no
+   motion (storyboard S2: "0 ms, table pieces are gone"), and fade back in when the player
+   returns to Table 13 (section 7). */
+.lab:is([data-phase='door'], [data-phase='kitchen'], [data-phase='pass']) :is(.lab-table__top, .lab-table__glass, .lab-table__under),
+.lab:is([data-phase='door'], [data-phase='kitchen'], [data-phase='pass']) .lab-table::after {
+  display: none;
+}
+
+/* Compact: the menu moves into MenuDialog. */
+@media (max-width: 1023.98px) {
+  .lab-table__under {
+    display: none;
+  }
+}
+/* Phones: no rim, the tabletop runs full-bleed under the content. */
+@media (max-width: 767.98px) {
+  .lab-table {
+    --lab-top-inset: 0px;
+    --lab-top-radius: 0px;
+  }
+  .lab-table__top {
+    border-radius: 0;
+  }
+  .lab-table__top::after {
+    box-shadow: none;
+  }
+  .lab-table::after {
+    background-size: auto 852px;
+    background-position: right top;
+    background-repeat: repeat-y;
+  }
+}
+
+/* ---------- 2. Menu under the glass (design spec (c) U1–U3) ---------- */
+/* Positions come from the 1440 Glass-table frame, measured from the centre column's left edge
+   so the sheets follow the grid (lab.css): at 1440 the centre column starts 536 px into the
+   under-glass layer. 1024–1279: the Lunch sheet slides left and only part of it peeks. */
+.lab-menu--table {
+  position: absolute;
+  inset: 0;
+  /* the centre column's left edge, in under-glass coordinates */
+  --lab-menu-x: calc(100% - var(--lab-col-centre) - var(--lab-col-right));
+}
+.lab-menu--table .lab-menu__sheet {
+  position: absolute;
+  width: 520px;
+  min-height: 700px;
+  transform-origin: 0 0;
+}
+/* U1 Lunch: Figma x 64.6, y 48 (frame) = 495.4 px left of the centre column; 3° */
+.lab-menu--table .lab-sheet--lunch {
+  left: calc(var(--lab-menu-x) - 495.4px);
+  top: 24px;
+  transform: rotate(3deg);
+}
+/* U2 Tea set: Figma x 566, y 110 = 6 px into the centre column; −2° */
+.lab-menu--table .lab-sheet--tea {
+  left: calc(var(--lab-menu-x) + 6px);
+  top: 86px;
+  transform: rotate(-2deg);
+}
+/* U3: the small slip that stands in for Figma's promo slip (281 wide, −4°), carrying MENU.note
+   ("Our own menu, made for this game. No prices."). Figma puts the promo at x 496, y 755.6,
+   but our tea sheet is longer (it lists the drinks), so the slip lies on the Lunch sheet's empty
+   lower half instead, where it hides no menu text. */
+.lab-menu--table .lab-menu__note {
+  position: absolute;
+  left: calc(var(--lab-menu-x) - 300px);
+  top: 560px;
+  width: 281px;
+  margin: 0;
+  padding: var(--space-12) var(--space-16);
+  background: var(--color-bg-selected);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-primary);
+  transform: rotate(-4deg);
+  transform-origin: 0 0;
+}
+
+/* 1024–1279: only part of the Lunch sheet peeks; the note slip moves to the bottom-left corner
+   so its words stay whole. */
+@media (max-width: 1279.98px) {
+  .lab-menu--table .lab-menu__note {
+    top: auto;
+    bottom: 20px;
+    left: 16px;
+    transform: rotate(-2deg);
+  }
+}
+/* Share table, serve and bill: a slip lies in the left column, right over the note's spot on the
+   Lunch sheet, and left only a stray "r this" showing. The note moves to
+   the empty tabletop below the Lunch sheet (Figma K8 note). */
+@media (min-width: 1280px) {
+  .lab:is([data-phase='shareTable'], [data-phase='serve'], [data-phase='bill']) .lab-menu--table .lab-menu__note {
+    top: auto;
+    bottom: 20px;
+    left: 40px;
+    transform: rotate(-2deg);
+  }
+}
+
+/* ---------- 3. Menu sheet (design spec a.2) ---------- */
+.lab-sheet {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  background: var(--lab-paper);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-sm);
+  overflow: clip;
+  color: var(--color-text-primary);
+}
+:where(.lab-sheet) p {
+  margin: 0;
+}
+
+.lab-sheet__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-24) var(--space-32);
+}
+.lab-sheet__head > * {
+  margin: 0;
+  color: inherit;
+}
+/* Chinese names break at their spaces (· and +), never inside a word like 午餐. */
+.lab-sheet__title,
+.lab-sheet__name,
+.lab-sheet__foot-key {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.lab-sheet--lunch .lab-sheet__head {
+  background: var(--color-bg-accent);
+  color: var(--color-text-on-accent);
+}
+/* Under the glass the 8 % white tint lightens the olive band but not its white text: the small
+   kicker and hours fell to 4.29 : 1. The band under the glass is a quarter of
+   the way from olive 500 to olive 700, so through the tint it still looks like Figma's olive 500
+   (105,120,79 against 111,128,84) and its text measures 4.77 : 1 (pixel-sampled at 1440). The
+   dialog sheet is not under glass and keeps the plain pair. */
+.lab-menu--table .lab-sheet--lunch .lab-sheet__head {
+  background: color-mix(in srgb, var(--color-bg-accent) 75%, var(--color-bg-inverse));
+}
+.lab-sheet--tea .lab-sheet__head {
+  background: var(--color-bg-selected);
+  color: var(--color-text-primary);
+}
+.lab-sheet--tea .lab-sheet__title {
+  color: var(--color-text-heading);
+}
+
+.lab-sheet__body {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: var(--space-24);
+  padding: var(--space-24) var(--space-32);
+}
+.lab-sheet__items,
+.lab-sheet__drink-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: var(--space-24);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Menu item, text only: the name row (name, dotted leader, circled set letter) over the
+   English line. */
+.lab-sheet__item {
+  min-width: 0;
+}
+.lab-sheet__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.lab-sheet__name-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-width: 0;
+}
+.lab-sheet__name {
+  color: var(--color-text-primary);
+}
+.lab-sheet__leader {
+  flex: 1 1 auto;
+  min-width: var(--space-12);
+  height: 1px;
+  background: repeating-linear-gradient(90deg, var(--color-border-default) 0 1px, transparent 1px 4px);
+}
+.lab-sheet__circle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  color: var(--color-text-heading);
+}
+.lab-sheet__en {
+  display: block;
+  color: var(--color-text-secondary);
+}
+
+/* Tea-set item: the same text-only item, with 4 px between the name row (its circled set
+   letter) and the English line. */
+.lab-sheet--tea .lab-sheet__text {
+  gap: var(--space-4);
+}
+/* The spare cell holds the sage window flower (decorative; a pseudo-element, so the list
+   keeps exactly its dishes). */
+.lab-sheet--tea .lab-sheet__items::after {
+  content: '';
+  min-height: 150px;
+  background: var(--lab-art-flower) center / 144px 144px no-repeat;
+}
+
+.lab-sheet__drinks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding-top: var(--space-12);
+  border-top: 1px dashed var(--color-border-subtle);
+}
+.lab-sheet__drinks-label {
+  color: var(--color-text-heading);
+}
+.lab-sheet__drink-list {
+  gap: var(--space-8) var(--space-24);
+}
+.lab-sheet__drink {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.lab-sheet__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-8) var(--space-16);
+  padding: var(--space-12) var(--space-32) var(--space-16);
+  border-top: 1px solid var(--color-border-subtle);
+}
+.lab-sheet__foot-note {
+  color: var(--color-text-secondary);
+}
+.lab-sheet__foot-key {
+  color: var(--color-text-heading);
+}
+
+/* ---------- 4. Menu dialog (design spec a.20; the seat's "See the menu" below 1440px) ---------- */
+.lab-menu--dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+.lab-menu--dialog .lab-menu__note {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+.lab-menu--dialog .lab-sheet__head,
+.lab-menu--dialog .lab-sheet__body,
+.lab-menu--dialog .lab-sheet__foot {
+  padding-inline: var(--space-16);
+}
+.lab-menu--dialog .lab-sheet__head {
+  padding-block: var(--space-16);
+}
+.lab-menu--dialog .lab-sheet__body {
+  padding-block: var(--space-16);
+}
+.lab-menu--dialog .lab-sheet--tea .lab-sheet__items::after {
+  min-height: 112px;
+  background-size: 104px 104px;
+}
+
+.lab-menu-dialog {
+  width: min(560px, 100vw - 32px);
+  max-width: none;
+  max-height: 85svh;
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  border: 0;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-popover);
+}
+.lab-menu-dialog::backdrop {
+  background: color-mix(in srgb, var(--color-bg-night) 55%, transparent);
+}
+.lab-menu-dialog__head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-16);
+  background: var(--color-bg-surface);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+.lab-menu-dialog__title {
+  margin: 0;
+  color: var(--color-text-heading);
+}
+.lab-menu-dialog__yue {
+  font-size: 0.75em;
+  color: var(--color-text-secondary);
+}
+.lab-menu-dialog__close {
+  flex: none;
+}
+.lab-menu-dialog__body {
+  padding: var(--space-16);
+}
+/* The page behind the open dialog does not scroll. */
+html:has(.lab-menu-dialog[open]) {
+  overflow: hidden;
+}
+
+/* ---------- 5. Door band (design spec c.1, a.16, a.17) ---------- */
+.lab-door {
+  --lab-door-text-w: 460px;
+  --lab-door-board-w: 240px;
+  --lab-door-shop-indent: 80px; /* the board overlaps the window's lower-left corner */
+  --lab-door-window-h: 352px;
+  /* 紙皮石-style mosaic: small square tiles with dark grout (decoration only) */
+  --lab-door-tiles:
+    linear-gradient(90deg, var(--color-bg-inverse) 1px, transparent 1px) 0 0 / 6px 6px,
+    linear-gradient(180deg, var(--color-bg-inverse) 1px, transparent 1px) 0 0 / 6px 6px,
+    color-mix(in srgb, var(--color-bg-decor) 70%, var(--color-bg-inverse));
+
+  background: var(--color-bg-night);
+  color: var(--color-text-on-inverse);
+}
+:where(.lab-door) p {
+  margin: 0;
+}
+.lab-door__inner {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'sign'
+    'text'
+    'board'
+    'shop';
+  align-items: start;
+  gap: var(--space-32);
+  width: min(100% - 2 * var(--gutter), var(--content-max));
+  margin-inline: auto;
+  padding-block: var(--space-24) var(--space-48);
+}
+@media (max-width: 1023.98px) {
+  .lab-door__inner {
+    max-width: var(--lab-compact-max);
+  }
+  .lab-door .lab-door__actions {
+    align-items: stretch;
+    flex-direction: column;
+    width: 100%;
+    margin-top: var(--space-32);
+  }
+  .lab-door .lab-door__enter {
+    --lab-btn-pad-y: var(--space-16);
+    --lab-btn-pad-x: var(--space-24);
+    width: 100%;
+    min-height: 56px;
+  }
+  .lab-door .lab-door__skip {
+    align-self: flex-start;
+  }
+}
+
+/* Text column */
+.lab-door__text {
+  grid-area: text;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+.lab-door__kicker {
+  color: color-mix(in srgb, var(--color-text-on-inverse) 74%, transparent);
+}
+.lab-door__title {
+  margin: var(--space-12) 0 0;
+  color: var(--color-text-on-inverse);
+}
+.lab-door__title:focus {
+  outline: none;
+}
+.lab-door__title:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 4px;
+}
+.lab-door__title-yue {
+  color: color-mix(in srgb, var(--color-text-on-inverse) 74%, transparent);
+  white-space: nowrap;
+}
+.lab-door__intro {
+  margin-top: var(--space-24);
+  max-width: 420px;
+}
+.lab-door__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-16) var(--space-24);
+  margin-top: var(--space-48);
+}
+/* The skip link wraps on narrow phones: keep its lines flush left and the arrow on the last line
+   (lab.css underlines every line). */
+.lab-door__skip {
+  justify-content: flex-start;
+  align-items: last baseline;
+  text-align: start;
+}
+.lab-door__note {
+  margin-top: var(--space-16);
+  max-width: 420px;
+  color: color-mix(in srgb, var(--color-text-on-inverse) 74%, transparent);
+}
+/* The basis for the lunch board (DOOR.fact): a museum-label line under the buttons. */
+.lab-door__basis {
+  max-width: 420px;
+  margin-top: var(--space-32);
+  padding-top: var(--space-16);
+  border-top: 1px solid color-mix(in srgb, var(--color-text-on-inverse) 24%, transparent);
+  color: color-mix(in srgb, var(--color-text-on-inverse) 86%, transparent);
+}
+.lab-door__basis a {
+  color: var(--color-text-on-inverse);
+}
+.lab-door__basis .lab-stamp {
+  margin-inline: var(--space-4);
+  /* on the night band the Documented stamp keeps its cream frame visible */
+  border-color: color-mix(in srgb, var(--color-text-on-inverse) 60%, transparent);
+}
+
+/* Neon sign (a.16): night board, neon-core tube, 叉燒 in LXGW WenKai TC Light. Brackets hang
+   it from the band's ceiling. Neon tokens live ONLY here. */
+.lab-door__sign {
+  grid-area: sign;
+  position: relative;
+  justify-self: center;
+  width: 296px;
+  max-width: 100%;
+  margin-top: var(--space-24);
+}
+.lab-door__bracket {
+  position: absolute;
+  top: calc(-1 * var(--space-24));
+  width: 28px;
+  height: 34px;
+}
+.lab-door__bracket--start {
+  left: 40px;
+}
+.lab-door__bracket--end {
+  right: 40px;
+}
+.lab-door__sign-board {
+  position: relative;
+  display: flex;
+  height: 120px;
+  padding: var(--space-12);
+  background: var(--color-bg-night);
+  border: 2px solid var(--color-bg-inverse);
+  border-radius: var(--radius-lg);
+}
+.lab-door__tube {
+  display: grid;
+  flex: 1 1 auto;
+  place-items: center;
+  border: 3px solid var(--color-neon-core);
+  border-radius: var(--radius-md);
+  box-shadow: var(--glow-neon-yellow);
+}
+.lab-door__neon {
+  color: var(--color-neon-core);
+  font-size: 56px;
+  line-height: 64px;
+  letter-spacing: 0.04em;
+  /* the tracking would leave the last glyph's gap on the right: balance it */
+  padding-left: 0.04em;
+  text-shadow: var(--glow-neon-yellow);
+  white-space: nowrap;
+}
+
+/* Shopfront corner: the window (char siu hanging), the shutter half down, a mosaic pillar. */
+.lab-door__shop {
+  grid-area: shop;
+  position: relative;
+  min-width: 0;
+  padding-right: 20px;
+}
+.lab-door__window {
+  position: relative;
+  height: 220px;
+  overflow: clip;
+  background: var(--lab-paper);
+  border: 12px solid var(--color-bg-inverse);
+  border-radius: var(--radius-sm);
+}
+.lab-door__window img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left top;
+}
+/* 铁闸半开: slats down to 40 % of the window, a heavy bottom lip. Decoration only. */
+.lab-door__shutter {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 40%;
+  background: repeating-linear-gradient(180deg, var(--color-bg-decor) 0 10px, var(--color-border-strong) 10px 12px);
+  border-bottom: 6px solid var(--color-bg-inverse);
+}
+/* A tiled pillar on the window's right (紙皮石-style mosaic in sage and olive). */
+.lab-door__pillar {
+  position: absolute;
+  top: calc(-1 * var(--space-24));
+  right: 0;
+  bottom: calc(-1 * var(--space-24));
+  width: 20px;
+  background: var(--lab-door-tiles);
+  border-left: 2px solid var(--color-bg-night);
+}
+
+/* 是日午餐 board (a.17): paper, clipped on, −2°. */
+.lab-door__board {
+  grid-area: board;
+  position: relative;
+  justify-self: center;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  width: 300px;
+  max-width: 100%;
+  margin-top: var(--space-8);
+  padding: 20px 20px var(--space-24);
+  background: var(--lab-paper);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-paper);
+  transform: rotate(-2deg);
+}
+.lab-door__clip {
+  position: absolute;
+  top: -10px;
+  left: calc(50% - 10px);
+  width: 20px;
+  height: 20px;
+}
+.lab-door__board-title {
+  color: var(--color-text-heading);
+  font-size: 40px;
+  line-height: 48px;
+}
+.lab-door__board-yue {
+  color: var(--color-text-heading);
+  font-size: 20px;
+  line-height: 28px;
+}
+.lab-door__board-en {
+  color: var(--color-text-primary);
+}
+/* "Our design, not a real shop": solid, so it is never mistaken for the dashed
+   "Story people tell" stamp; overlaps the board's bottom-right corner. */
+.lab-door__stamp {
+  align-self: flex-end;
+  margin: var(--space-4) -12px -40px 0;
+  padding: 2px 6px;
+  background: var(--lab-paper);
+  color: var(--color-text-heading);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  transform: rotate(4deg);
+}
+
+/* Wide: text column on the left, the sign over the shopfront on the right (1440 × 720 band). */
+@media (min-width: 1024px) {
+  .lab-door {
+    --lab-door-text-w: 400px;
+  }
+  .lab-door__inner {
+    grid-template-columns: minmax(0, var(--lab-door-text-w)) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      'text sign'
+      'text shop'
+      'text .';
+    column-gap: var(--space-24);
+    row-gap: 40px;
+    min-height: 720px;
+    padding-block: 56px 112px;
+  }
+  .lab-door__text {
+    grid-row: 1 / -1;
+    padding-top: 64px;
+  }
+  /* centred over the window (between the board's overhang and the pillar) */
+  .lab-door__sign {
+    justify-self: center;
+    width: 400px;
+    max-width: calc(100% - var(--lab-door-shop-indent) - 28px);
+    margin: 0 28px 0 var(--lab-door-shop-indent);
+  }
+  .lab-door__bracket--start {
+    left: 54px;
+  }
+  .lab-door__bracket--end {
+    right: 54px;
+  }
+  .lab-door__sign-board {
+    height: 160px;
+    padding: var(--space-12);
+  }
+  .lab-door__neon {
+    font-size: 72px;
+    line-height: 84px;
+  }
+  .lab-door__shop {
+    margin-left: var(--lab-door-shop-indent);
+    padding-right: 28px;
+  }
+  /* On wide screens the tiled pillar is the building's corner: the band's full height. */
+  .lab-door__pillar {
+    display: none;
+  }
+  .lab-door__inner::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 28px;
+    background: var(--lab-door-tiles);
+    border-left: 2px solid var(--color-bg-night);
+  }
+  .lab-door__window {
+    height: var(--lab-door-window-h);
+  }
+  /* The board shares the shopfront's cell and overlaps the window's lower-left corner. */
+  .lab-door__stamp {
+    margin-right: -28px;
+  }
+  .lab-door__board {
+    grid-area: shop;
+    z-index: 1;
+    align-self: end;
+    justify-self: start;
+    width: var(--lab-door-board-w);
+    margin: 0 0 -52px;
+  }
+}
+@media (min-width: 1280px) {
+  .lab-door {
+    --lab-door-text-w: 460px;
+  }
+}
+
+/* ---------- 6. Seat and share table (design spec c.2, c.3) ---------- */
+/* A paper card on the glass, so no text ever sits straight on the glass over the menu. */
+.lab-paper-card {
+  padding: var(--space-4) var(--space-24);
+  background: var(--lab-paper);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-paper);
+}
+.lab-paper-card .lab-why {
+  margin: 0;
+}
+
+.lab-seat,
+.lab-share-table {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-24);
+}
+/* The menu under the glass stays selectable around the cards: only the cards and the buttons
+   take the pointer, not the empty gaps and rows around them. */
+.lab-seat,
+.lab-share-table {
+  pointer-events: none;
+}
+.lab-seat__card,
+.lab-share-table > * {
+  pointer-events: auto;
+}
+
+/* The seat card (Peter, 2026-12-02: "Start the order" must be the obvious next step). The
+   waiter's line, "Start the order", "See the menu" and the Why? disclosure lie on ONE solid card
+   with the kitchen prep card's surface (paper, default border, radius 8, mounted shadow) and no
+   tilt, so no menu line shows between or behind them; the menus stay visible around it. */
+.lab-seat__card {
+  --lab-seat-pad: var(--space-24);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--lab-paper);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-mounted);
+}
+/* The waiter's line is the card's head: flat on the card (its own strip look goes), still the
+   step's focus target, its ring drawn 4 px inside its box (so inside the card, 8 px clear of the
+   text). Two classes, so it wins over questions.css's .lab-waiter, which loads after this file. */
+.lab-seat .lab-seat__waiter {
+  max-width: none;
+  padding: 20px var(--lab-seat-pad) var(--space-12);
+  background: none;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  box-shadow: none;
+}
+.lab-seat .lab-seat__waiter:focus-visible {
+  outline-offset: -4px;
+}
+.lab-seat__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-12);
+  padding: var(--space-8) var(--lab-seat-pad) 20px;
+}
+/* The primary action: the large button (56 px and up) at the card's full width, a size up from
+   the other buttons (17 px), with a forward arrow. */
+.lab-seat .lab-seat__start {
+  align-self: stretch;
+  width: 100%;
+  min-height: 56px;
+  font-size: var(--t-body-size);
+  /* 24 px at 17 px, as a ratio so a label wrapped under enlarged text keeps its leading */
+  line-height: calc(24 / 17);
+}
+.lab-seat__start .lab-btn__yue {
+  font-size: var(--t-small-size);
+}
+/* "See the menu" stays a small secondary button under it, never as wide or as loud. */
+.lab-seat__menu-trigger {
+  align-self: flex-start;
+}
+/* The card's foot: the Why? disclosure under a dashed rule, its panel opening inside the card. */
+.lab-seat__info {
+  padding: var(--space-4) var(--lab-seat-pad) var(--space-8);
+  border-top: 1px dashed var(--color-border-subtle);
+}
+.lab-seat__info .lab-why__panel {
+  margin-bottom: var(--space-12);
+}
+/* Tea set item B (叉燒餐包 + 鴛鴦, the sheet's 2nd item) lies almost wholly under the seat card,
+   but the Tea set sheet (520 px) is wider than the centre column (480 px), so its circled "B"
+   and the end of its English line showed in the slim gap between the card and the slip, level
+   with the waiter's line, where they read as part of the card. Items A and C lie wholly under the
+   card. While seated item B fades out (opacity only: it stays in the under-glass section's text,
+   and no piece's ancestor changes, so the stacking contract holds); every other table phase
+   keeps the whole sheet. */
+.lab[data-phase='seat'] .lab-menu--table .lab-sheet--tea .lab-sheet__item:nth-child(2) {
+  opacity: 0;
+}
+/* The window flower in the spare cell now lies mostly under the seat card, with a few petals
+   showing below its edge; while seated it fades out with item B. */
+.lab[data-phase='seat'] .lab-menu--table .lab-sheet--tea .lab-sheet__items::after {
+  opacity: 0;
+}
+@media (max-width: 1023.98px) {
+  .lab-seat__card {
+    --lab-seat-pad: var(--space-16);
+  }
+  .lab-seat .lab-seat__waiter {
+    padding-top: var(--space-16);
+  }
+  .lab-seat__actions {
+    padding-bottom: var(--space-16);
+  }
+}
+
+.lab-share-table__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding-block: 20px var(--space-4);
+}
+.lab-share-table__lead {
+  color: var(--color-text-primary);
+}
+.lab-share-table__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.lab-share-table__actions .lab-btn {
+  width: 100%;
+}
+/* On narrow buttons the Cantonese small text drops to its own line instead of breaking up. */
+.lab-seat .lab-btn,
+.lab-share-table .lab-btn {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+.lab-seat .lab-btn__yue,
+.lab-share-table .lab-btn__yue {
+  white-space: nowrap;
+}
+/* "Start the order" also has the arrow: with enlarged text on a narrow phone a wrapping row left
+   the → alone on a second line. Here only the English words wrap; 落單 → stay on the first line. */
+.lab-seat .lab-btn.lab-seat__start {
+  flex-wrap: nowrap;
+}
+.lab-seat__start .lab-btn__label {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+.lab-share-table__card .lab-why {
+  border-top: 1px dashed var(--color-border-subtle);
+}
+
+/* "See the menu" (MenuDialog's trigger) shows wherever the table cannot show the whole Lunch
+   sheet: on phones and tablets the menus are not under the glass at all, at 1024–1279 only a
+   strip of the Lunch sheet peeks out, and at 1280–1439 the table's left edge still cuts its first
+   column. Only the trigger hides, never the <dialog>: a modal dialog inside a
+   display: none parent locks the page. */
+@media (min-width: 1440px) {
+  .lab-seat__menu-trigger {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  /* Figma: the seat line sits at y 200 and the share line at y 112 in the 1440 × 900 frame
+     (the stage's top padding is 48). A margin, not padding: the piece's box would otherwise
+     cover the menu under the glass, which must stay selectable. */
+  .lab-seat {
+    margin-top: 152px;
+  }
+  .lab-share-table {
+    margin-top: 64px;
+  }
+  .lab-share-table__actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .lab-share-table__actions .lab-btn {
+    width: auto;
+  }
+}
+
+/* ---------- 7. Motion ---------- */
+/* Back at Table 13 (the seat after the door or line 1, the read-back after the pass, an edit
+   returning to the read-back or the bill): the tabletop, the menus and the glass fade in with the
+   pieces on them (H.1 M6, 200 ms; 150 ms under reduced motion). They are display: none in the
+   kitchen and at the door, so the animation starts each time they come back; leaving the table is
+   instant (storyboard S2). Opacity only; every layer already makes its own stacking context. */
+@keyframes lab-table-in {
+  from {
+    opacity: 0;
+  }
+}
+.lab-table__top,
+.lab-table__under,
+.lab-table__glass,
+.lab-table::after {
+  animation: lab-table-in var(--dur-base) var(--ease-out) backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  /* global.css cuts every animation to 0.01ms; the doc keeps a 150 ms fade */
+  .lab .lab-table__top,
+  .lab .lab-table__under,
+  .lab .lab-table__glass,
+  .lab .lab-table::after {
+    animation-duration: var(--dur-crossfade) !important;
+  }
+}
+
+/* The neon lights once (opacity .4 → 1, 600 ms) and never flickers or loops. */
+@keyframes lab-neon-on {
+  from {
+    opacity: 0.4;
+  }
+}
+.lab-door__tube {
+  animation: lab-neon-on var(--lab-dur-neon) var(--ease-out) backwards;
+}
+.lab-door__tube.is-lit {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  /* lit at once */
+  .lab .lab-door__tube {
+    animation: none !important;
+  }
+}
+
+/* ---------- 8. Forced colours ---------- */
+@media (forced-colors: active) {
+  .lab-table__glass,
+  .lab-table::after {
+    display: none;
+  }
+  .lab-table__top::after {
+    background-image: none;
+    box-shadow: none;
+  }
+  .lab-sheet,
+  .lab-menu__note,
+  .lab-paper-card,
+  .lab-seat__card,
+  .lab-door__board,
+  .lab-door__stamp,
+  .lab-door__window,
+  .lab-menu-dialog {
+    border: 1px solid CanvasText;
+  }
+  .lab-sheet__circle {
+    border-color: CanvasText;
+  }
+  /* The seat card draws the one border; its waiter head drops questions.css's strip border. */
+  .lab-seat .lab-seat__waiter {
+    border: 0;
+  }
+  .lab-door__sign-board,
+  .lab-door__tube {
+    border-color: CanvasText;
+  }
+}

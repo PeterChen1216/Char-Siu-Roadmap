@@ -1,0 +1,316 @@
+---
+/**
+ * Global header (Figma: Nav/Global 55:593, Peter's instance 62:1215).
+ * Seal mark (Logo/B/Mark Size=Small, 32px) + live wordmark, seven section
+ * links (Peter's six plus "Recipe Lab" after "Recipes", which the Figma nav does
+ * not show yet) and the EN / 简 / 粵 switch. The link gap is 32px from 1366px up
+ * and eases to 16px at 1180px. With enlarged browser text the links wrap onto a second
+ * row rather than push the switch off-screen. Below 1180px the links and the switch collapse
+ * into a "Menu" disclosure (works without JS: the panel just stays open).
+ * The current page's link gets aria-current="page".
+ *
+ * Props: none (reads Astro.url).
+ */
+import MarkSmall from '../../assets/logo/mark-small.svg';
+import LanguageSwitcher from './LanguageSwitcher.astro';
+import { navLinks, currentNavHref, withBase } from '../../lib/site';
+
+const current = currentNavHref(Astro.url.pathname);
+---
+
+<header class="site-nav" data-site-nav>
+  <div class="wrap nav-bar">
+    <a class="brand" href={withBase('/')}>
+      <MarkSmall class="brand-mark" width={32} height={32} aria-hidden="true" focusable="false" />
+      <span class="wordmark">
+        <span class="wordmark-en">Char Siu Atlas</span>
+        <span class="wordmark-zh" lang="zh-HK">叉燒地圖</span>
+      </span>
+      <span class="sr-only">, home</span>
+    </a>
+
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu" data-nav-toggle>
+      <span class="nav-toggle-icon" aria-hidden="true"><span></span></span>
+      <span class="nav-toggle-label">Menu</span>
+    </button>
+
+    <div class="nav-panel" id="site-menu" data-nav-panel>
+      <nav class="nav-main" aria-label="Main">
+        <ul class="nav-links">
+          {
+            navLinks.map((link) => (
+              <li>
+                <a href={withBase(link.href)} aria-current={current === link.href ? 'page' : undefined}>
+                  {link.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      <LanguageSwitcher class="nav-lang" />
+    </div>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-site-nav]');
+  const toggle = header?.querySelector<HTMLButtonElement>('[data-nav-toggle]');
+  const panel = header?.querySelector<HTMLElement>('[data-nav-panel]');
+  if (header && toggle && panel) {
+    const desktop = window.matchMedia('(min-width: 1180px)');
+    const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      panel.classList.toggle('is-open', open);
+    };
+    toggle.addEventListener('click', () => setOpen(!isOpen()));
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && isOpen()) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+    document.addEventListener('click', (event) => {
+      if (isOpen() && event.target instanceof Node && !header.contains(event.target)) setOpen(false);
+    });
+    panel.addEventListener('click', (event) => {
+      if (event.target instanceof Element && event.target.closest('a')) setOpen(false);
+    });
+    desktop.addEventListener('change', () => setOpen(false));
+  }
+</script>
+
+<style>
+  .site-nav {
+    position: relative;
+    z-index: 30;
+    background: var(--color-bg-page);
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+  .nav-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-32);
+    min-height: var(--nav-height);
+  }
+
+  /* Brand/Logo: seal + two-line wordmark */
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-8);
+    color: var(--color-text-heading);
+    text-decoration: none;
+    flex-shrink: 0;
+    border-radius: var(--radius-sm);
+  }
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+  }
+  .wordmark {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding-bottom: 3px;
+    white-space: nowrap;
+  }
+  .wordmark-en {
+    --ff-en: var(--font-serif);
+    font-family: var(--font-serif);
+    font-size: 15px;
+    line-height: 15px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .wordmark-zh {
+    --ff-yue: var(--font-yue-serif);
+    font-family: var(--font-yue-serif);
+    font-size: 12px;
+    line-height: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+  }
+
+  /* Links */
+  .nav-panel {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: var(--space-32);
+  }
+  /* links sit centred between the brand and the language switch */
+  .nav-main {
+    margin-inline: auto;
+  }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    /* 32px from 1366px up, as in Peter's Figma nav at 1440. Seven links only fit the narrow
+       desktop range if the gap closes, so it eases down to 16px at the 1180px collapse point. */
+    gap: clamp(var(--space-16), var(--space-16) + (100vw - 1180px) * 16 / 186, var(--space-32));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .nav-links a {
+    display: inline-block;
+    padding-block: var(--space-8);
+    color: var(--color-text-primary);
+    font-size: var(--t-ui-size);
+    line-height: var(--t-ui-line);
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+    text-underline-offset: 6px;
+  }
+  .nav-links a:hover {
+    color: var(--color-text-heading);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+  }
+  .nav-links a[aria-current='page'] {
+    color: var(--color-text-heading);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    /* the one char siu red in the nav: marks where you are */
+    text-decoration-color: var(--color-accent-lacquer);
+  }
+
+  /* Menu toggle (phones / tablets) */
+  .nav-toggle {
+    display: none;
+    align-items: center;
+    gap: var(--space-8);
+    min-height: 44px;
+    margin-left: auto;
+    padding: 0 var(--space-12);
+    border: 1.5px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg-surface);
+    color: var(--color-text-link);
+    font-size: var(--t-ui-size);
+    line-height: var(--t-ui-line);
+    font-weight: 600;
+  }
+  .nav-toggle-icon {
+    position: relative;
+    width: 18px;
+    height: 12px;
+  }
+  .nav-toggle-icon::before,
+  .nav-toggle-icon::after,
+  .nav-toggle-icon span {
+    content: '';
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    border-radius: 1px;
+    background: currentColor;
+    transition:
+      transform var(--dur-base) var(--ease-out),
+      opacity var(--dur-fast) linear;
+  }
+  .nav-toggle-icon::before {
+    top: 0;
+  }
+  .nav-toggle-icon span {
+    top: 5px;
+  }
+  .nav-toggle-icon::after {
+    top: 10px;
+  }
+  .nav-toggle[aria-expanded='true'] .nav-toggle-icon::before {
+    transform: translateY(5px) rotate(45deg);
+  }
+  .nav-toggle[aria-expanded='true'] .nav-toggle-icon span {
+    opacity: 0;
+  }
+  .nav-toggle[aria-expanded='true'] .nav-toggle-icon::after {
+    transform: translateY(-5px) rotate(-45deg);
+  }
+
+  /* Desktop with enlarged text (a larger browser default font size, "zoom text only"): the links
+     are in rem but the collapse point is in px, so the links can outgrow the bar. They wrap onto
+     a second centred row and the bar grows, instead of pushing the language switch past the edge
+     (body clips overflow-x, so it could not be scrolled to). At the default text size they fit on
+     one row from 1180px up, so nothing moves. */
+  @media (min-width: 1180px) {
+    .nav-main {
+      min-width: 0;
+    }
+    .nav-links {
+      flex-wrap: wrap;
+      justify-content: center;
+      row-gap: 0;
+    }
+  }
+
+  /* Narrow desktop: the free space is shared out on both sides of the links, so these smaller
+     minimums only show when it runs out (fallback fonts, a classic scrollbar). */
+  @media (min-width: 1180px) and (max-width: 1365.98px) {
+    .nav-bar,
+    .nav-panel {
+      gap: var(--space-24);
+    }
+  }
+
+  @media (max-width: 1179.98px) {
+    .nav-bar {
+      flex-wrap: wrap;
+      gap: var(--space-16);
+    }
+    .nav-toggle {
+      display: none;
+    }
+    /* without JS the panel simply sits under the bar */
+    .nav-panel {
+      flex-basis: 100%;
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--space-16);
+      padding-bottom: var(--space-16);
+    }
+    .nav-main {
+      margin-inline: 0;
+    }
+    .nav-links {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+    }
+    .nav-links li + li {
+      border-top: 1px solid var(--color-border-subtle);
+    }
+    .nav-links a {
+      display: block;
+      padding-block: var(--space-12);
+      white-space: normal;
+    }
+    .nav-panel :global(.nav-lang) {
+      align-self: flex-start;
+    }
+
+    :global(.js) .nav-toggle {
+      display: inline-flex;
+    }
+    :global(.js) .nav-panel {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      padding: var(--space-8) var(--gutter) var(--space-24);
+      background: var(--color-bg-page);
+      border-bottom: 1px solid var(--color-border-subtle);
+      box-shadow: var(--shadow-popover);
+    }
+    :global(.js) .nav-panel.is-open {
+      display: flex;
+    }
+  }
+</style>

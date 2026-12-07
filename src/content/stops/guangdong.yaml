@@ -1,4 +1,4 @@
-# Origin stop. Research not started — see todo.
+# Origin stop.
 order: 0
 status: todo
 region: Guangdong
@@ -9,10 +9,106 @@ localName:
   script: 叉燒
   latin: caa1 siu1
   language: Cantonese
-  nameLink: "“Fork-roasted”: meat skewered on long forks over a fire."
+  nameLink: "Literally “fork” (叉) + “roast” (燒). An 1856 Canton dictionary translates the phrase “to roast on a fork”."
 summary: >-
-  The reference dish every other stop is compared with. Research in progress.
+  The reference dish every other stop is compared with. No document we have opened dates
+  the first char siu; what they show is the name, moving from a way of cooking to a dish
+  on Guangzhou's tables.
+timeline:
+  - period: Undated
+    heading: An origin that is hard to trace
+    body: >-
+      The MICHELIN Guide writes that roasting meat on a spit or fork is almost universal, so
+      the exact origins of the char siu technique are difficult to trace, and that it is
+      “widely believed to originate in Guangdong”. That is a belief, not a dated record. The
+      entries below are the documents we have opened ourselves.
+    sources: [michelin-2020]
+  - period: "1792"
+    heading: Roasting on a fork, as a technique
+    body: >-
+      Yuan Mei's cookbook Suiyuan Shidan (隨園食單) has an entry for roast duck (燒鴨) that
+      reads 用雛鴨上叉燒之: put a young duck on a fork and roast it. Here 叉 and 燒 stand side
+      by side in a cooking instruction, not as the name of a dish, and the entry mentions
+      neither pork nor Guangdong. Wikisource, whose transcription we read, dates the book to
+      1792.
+    sources: [suiyuan-shidan]
+  - period: "1856"
+    heading: A Canton dictionary lists a verb
+    body: >-
+      S. Wells Williams's dictionary of the Canton dialect, printed in Canton in 1856, gives
+      the phrase ch‘á shiú under the character 叉 (“a fork in a road; a prong, a crotch”) and translates it “to
+      roast on a fork”. It is listed as something a cook does; the entry names no dish.
+    sources: [williams-1856]
+  - period: "1907"
+    heading: A Hong Kong dictionary lists a food
+    body: >-
+      The seventh edition of John Chalmers's English and Cantonese Dictionary, revised by
+      T. K. Dealy and published in Hong Kong in 1907, prints 叉燒 (ch‘a shiu) under the
+      English word “Spit” and translates it “(strips of) lean pork roasted on spits”. The
+      same entry gives 炙肉叉 for a spit. This is the earliest document we have opened that
+      names char siu as a food.
+    sources: [chalmers-dealy-1907]
+  - period: 1916–1917
+    heading: On Guangzhou's late-night supper plates
+    body: >-
+      Xu Ke's Qing Bai Lei Chao (清稗類鈔) describes the late-night supper (消夜) served in
+      Guangzhou restaurants: one bowl of soup and two plates, one cold and one hot. Char siu
+      is named among the cold plates, with sausage, white chicken (白雞) and roast duck. The
+      compiler's own preface is dated December 1916; another preface, by 諸宗元, is dated
+      June 1917.
+    sources: [qing-bai-lei-chao, qing-bai-lei-chao-prefaces]
+  - period: "1959"
+    heading: A Guangzhou workshop's recipe in print
+    body: >-
+      In August 1959 a Beijing publisher printed volume 5 of 中国名菜谱 (Famous Chinese
+      Dishes), compiled by the Ministry of Commerce's catering bureau with the help of
+      Guangzhou chefs. It gives a recipe titled 明炉叉烧 from the Northern District catering
+      trade's roast and braised meat workshop (烧卤加工场) in Guangzhou, calls it one of Guangzhou's famous specialities, good
+      hot or cold, and notes that the north calls it 烤肉, roast meat. Strips of hind leg and
+      front shoulder, half fat and half lean, marinate for an hour and roast for 25 to 30
+      minutes in a lidded oven made from an oil drum. They come out golden and are dipped in
+      maltose syrup. The ingredient list has no red colouring.
+    sources: [mingcaipu-1959, chinesefoodatlas-charsiu]
+sources:
+  - id: michelin-2020
+    title: "Restaurant Secrets: How To Order Char Siu Like An Expert — MICHELIN Guide Hong Kong (2020)"
+    url: https://guide.michelin.com/hk/en/article/dining-out/cantonese-bbq-pork-char-siu
+    type: article
+  - id: suiyuan-shidan
+    title: "袁枚《隨園食單》, 羽族單, entry 燒鴨 — Chinese Wikisource"
+    url: https://zh.wikisource.org/wiki/%E9%9A%A8%E5%9C%92%E9%A3%9F%E5%96%AE/%E7%AC%AC%E4%B8%89%E7%AF%80
+    type: book
+    note: A transcription, not a page scan, with no base edition named. Wikisource's index page for the work (https://zh.wikisource.org/wiki/%E9%9A%A8%E5%9C%92%E9%A3%9F%E5%96%AE) gives 1792 (乾隆五十七年) as the year of publication; we have not seen a dated first printing.
+  - id: williams-1856
+    title: "S. Wells Williams, A Tonic Dictionary of the Chinese Language in the Canton Dialect (Canton: Office of the Chinese Repository, 1856), p. 8, entry 叉 — Internet Archive"
+    url: https://archive.org/details/tonicdictionaryo00will/page/n47/mode/1up
+    type: book
+    note: Page scan. The phrase is printed in romanisation only; we leave out its tone marks.
+  - id: chalmers-dealy-1907
+    title: "John Chalmers, English and Cantonese Dictionary 英粵字典, 7th edition, revised and enlarged by T. K. Dealy (Hongkong: Kelly & Walsh, 1907), p. 447, entry “Spit” — Internet Archive"
+    url: https://archive.org/details/englishcantonese00chaluoft/page/n474/mode/1up
+    type: book
+    note: Page scan.
+  - id: qing-bai-lei-chao
+    title: "徐珂《清稗類鈔》, 飲食類, entry 小酌之消夜 — Chinese Wikisource"
+    url: https://zh.wikisource.org/wiki/%E6%B8%85%E7%A8%97%E9%A1%9E%E9%88%94/105
+    type: book
+    note: A transcription, not a page scan. We have not seen the first printing's own date.
+  - id: qing-bai-lei-chao-prefaces
+    title: "徐珂《清稗類鈔》, 序 (the two prefaces) — Chinese Wikisource"
+    url: https://zh.wikisource.org/wiki/%E6%B8%85%E7%A8%97%E9%A1%9E%E9%88%94/000
+    type: book
+  - id: mingcaipu-1959
+    title: "《中国名菜谱》第五辑 (Famous Chinese Dishes, vol. 5), 商业部饮食服务局编, 轻工业出版社, Beijing, August 1959, pp. 80–84, 明炉叉烧 — Internet Archive"
+    url: https://archive.org/details/20250109_20250109_2336
+    type: book
+    note: Page scans in a reader's upload of the set (volume 3 is missing); open the file for volume 5 (第五辑), where the scan's page numbers match the printed ones. The upload is catalogued as 1958; this volume's own colophon says August 1959.
+  - id: chinesefoodatlas-charsiu
+    title: "叉烧 Char Siu — Chinese Food Atlas 中国美食图鉴"
+    url: https://www.chinesefoodatlas.com/zh/foods/char-siu/
+    type: article
+    note: A readable summary of the 1959 recipe; its recipe details match the book's pages.
 todo:
-  - Earliest reliable date or document for char siu as a named dish
-  - Source for the “fork-roast” etymology
-  - Standard Cantonese recipe for the recipe gallery (marked as the reference)
+  - "Earliest document that names char siu as a dish: the earliest we have opened is the 1907 dictionary. Is there an earlier one?"
+  - A dated first printing for Suiyuan Shidan (1792 is Wikisource's date) and for Qing Bai Lei Chao (prefaces of December 1916 and June 1917)
+  - Chinese Food Atlas reports an early spelling 插烧 and Republican-era Guangzhou menus from two books we have not opened (盛慧《粤菜记》2023; 广州博物馆《消失的名菜》2025). Open them before using either.

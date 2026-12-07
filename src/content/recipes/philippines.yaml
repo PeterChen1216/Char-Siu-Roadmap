@@ -1,0 +1,194 @@
+stop: philippines
+name: Filipino Siopao Asado (steamed pork buns)
+localName: Siopao asado
+serves: Makes 10 buns
+interactiveGame: "/lab/"
+ingredients:
+  # --- Asado filling (Kawaling Pinoy braise, with hoisin and pepper from other Filipino cooks) ---
+  - item: "Filling: pork shoulder (kasim) or butt"
+    amount: 1 lb (about 450 g)
+    changed: false
+    note: Cut into large chunks for braising, not long roasting strips. Philstar's Bicol recipe also allows pork belly (liempo).
+  - item: "Filling: cooking oil or lard"
+    amount: 1 tablespoon
+    changed: true
+    note: Panlasang Pinoy sautés in lard or shortening.
+  - item: "Filling: onion, chopped"
+    amount: 1 small
+    changed: true
+  - item: "Filling: garlic, minced"
+    amount: 2 cloves
+    changed: true
+  - item: "Filling: water"
+    amount: 2 cups (about 480 ml), plus more as needed
+    changed: true
+    note: The pork is braised in liquid instead of roasted dry.
+  - item: "Filling: soy sauce"
+    amount: ⅓ cup (about 80 ml)
+    changed: false
+    note: One all-purpose soy sauce does the job of the original's separate light and dark soy sauces.
+  - item: "Filling: oyster sauce"
+    amount: 2 tablespoons
+    changed: true
+    note: Not in the 1959 recipe. Kawaling Pinoy, Panlasang Pinoy and Hungry Huy all use it. The Philstar recipe does not.
+  - item: "Filling: sugar (white or brown)"
+    amount: 3 tablespoons
+    changed: false
+    note: Philstar and Hungry Huy use brown sugar for a darker sweetness.
+  - item: "Filling: star anise"
+    amount: 2 whole pods
+    changed: false
+    note: Whole pods simmered in the braise, where the original uses star anise powder in a marinade.
+  - item: "Filling: hoisin sauce (optional)"
+    amount: 1½ teaspoons
+    changed: false
+    note: >-
+      The 1959 recipe also lists hoisin, as a substitute for bean paste. Scaled from Panlasang
+      Pinoy (1 tablespoon for 2 lb pork). Hungry Huy uses 1 teaspoon for 1½ lb, while Philstar's
+      Bicol recipe uses far more (¼ cup per ½ kg) and no oyster sauce.
+  - item: "Filling: ground black pepper (optional)"
+    amount: ¼–½ teaspoon
+    changed: true
+    note: For a peppery edge. Hungry Huy uses ¼ teaspoon for 1½ lb pork and Philstar ½ teaspoon for ½ kg.
+  - item: "Filling and sauce: cornstarch"
+    amount: 1 tablespoon, dissolved in ¼ cup (60 ml) water
+    changed: true
+    note: Half thickens the filling and half turns the reserved braising liquid into siopao sauce.
+  - item: "Filling: hard-boiled eggs (optional)"
+    amount: 3, peeled and quartered lengthwise
+    changed: true
+    note: A common extra inside the bun. Hungry Huy tucks in a quarter egg and Philstar a slice or two.
+  # --- Bun dough (Kawaling Pinoy, which weighs the flour and sugar) ---
+  - item: "Dough: milk, warmed"
+    amount: 260 ml (a generous cup), at 40–46°C (105–115°F)
+    changed: true
+    note: Panlasang Pinoy and Foxy Folksy use warm water instead, and Hungry Huy plain water.
+  - item: "Dough: instant dry yeast"
+    amount: 2 teaspoons
+    changed: true
+  - item: "Dough: sugar, for the yeast"
+    amount: 2 tablespoons
+    changed: true
+  - item: "Dough: salt"
+    amount: ½ teaspoon
+    changed: true
+  - item: "Dough: all-purpose flour"
+    amount: 500 g
+    changed: true
+  - item: "Dough: sugar, for the flour"
+    amount: 100 g
+    changed: true
+    note: Siopao dough is noticeably sweet.
+  - item: "Dough: baking powder"
+    amount: 2 teaspoons
+    changed: true
+    note: All four steamed-bun doughs we checked use baking powder as well as yeast, for a light, fluffy bun.
+  - item: "Dough: vegetable oil"
+    amount: 2 tablespoons
+    changed: true
+    note: Panlasang Pinoy uses shortening or lard instead.
+  - item: "Dough: lime juice"
+    amount: A few drops
+    changed: true
+    note: Kawaling Pinoy adds it to help whiten the buns.
+  - item: "To steam: white vinegar"
+    amount: 2 tablespoons
+    changed: true
+    note: Added to the steaming water to keep the buns white (Kawaling Pinoy).
+steps:
+  - text: >-
+      Set a heavy pot over medium heat with the oil or lard. Fry the onion and garlic until
+      soft, then add the pork chunks and sear them until pale golden on all sides.
+    changed: true
+  - text: >-
+      Stir in the water, soy sauce, oyster sauce, sugar and star anise, along with the hoisin
+      and pepper if you are using them. Once it boils, spoon off the grey foam.
+    changed: true
+  - text: >-
+      Put the lid on, turn the heat down and let the pork braise quietly for about 1 hour,
+      until a fork slips in with no resistance. Whenever the liquid drops below about 1½ cups
+      (360 ml), add another ½ cup (120 ml) of water.
+    changed: true
+  - text: >-
+      Scoop the pork onto a board and throw away the star anise. When the meat is cool enough
+      to handle, tear it apart with two forks or chop it finely.
+    changed: true
+  - text: >-
+      Pour 1 cup (240 ml) of the braising liquid into a small saucepan and keep it for the
+      sauce. Tip the pork back into the pot, return it to a boil and stir in half of the
+      cornstarch mixture. Cook for 1–2 minutes, until the juices cling to the meat, then let
+      the filling cool completely.
+    changed: true
+  - text: >-
+      For the siopao sauce, whisk the rest of the cornstarch mixture into the saved liquid and
+      bring it to a boil. Stir for 2–3 minutes, until it is dark, glossy and thick enough to
+      coat a spoon.
+    changed: true
+  - text: >-
+      Start the dough. Whisk the yeast, the 2 tablespoons of sugar and the salt into the warm
+      milk and set it aside for 5–10 minutes, until a layer of foam forms on top.
+    changed: true
+  - text: >-
+      Mix the flour, the 100 g of sugar and the baking powder in your biggest bowl. Add the oil,
+      the lime juice and the foamy milk and stir to a shaggy dough, then knead until it feels
+      silky and stops sticking to your hands.
+    changed: true
+  - text: >-
+      Cover the bowl with a kitchen towel and leave the dough in a warm place until it has
+      doubled, 1–2 hours depending on how warm your kitchen is.
+    changed: true
+  - text: >-
+      Turn the dough out, roll it into a rope and cut it into 10 even pieces. Round each piece
+      into a ball, cover them and let them puff for about 30 minutes.
+    changed: true
+  - text: >-
+      Flatten each ball with a rolling pin into a 10–13 cm (4–5 in) disc with a thinner rim
+      than centre. Spoon a tenth of the filling into the middle, add a quarter egg if you like,
+      then pleat the dough up around it and twist the top shut. Stand each bun on its own
+      square of parchment or waxed paper and let them rest under a towel for about 10 minutes.
+    changed: true
+  - text: >-
+      Heat the steamer water to a gentle simmer and add the vinegar. Arrange the buns 2.5 cm
+      (1 in) apart, since they spread, and steam on low heat for 15–20 minutes with the lid
+      shut. Turn off the heat but wait another 3–5 minutes before opening, so the buns don't
+      wrinkle or collapse. Serve hot, with the siopao sauce on the side or spooned over.
+      Leftover buns freeze for up to 2 months; thaw and re-steam them for 3–5 minutes.
+    changed: true
+origin:
+  title: "“Siopao Asado”, Lalaine Manalo, Kawaling Pinoy"
+  url: https://www.kawalingpinoy.com/siopao-asado/
+  note: >-
+    Synthesised from: “Siopao Asado”, Lalaine Manalo, Kawaling Pinoy
+    (https://www.kawalingpinoy.com/siopao-asado/); “Siopao Asado Recipe”, Vanjo Merano, Panlasang Pinoy
+    (https://panlasangpinoy.com/how-to-make-home-made-siopao-asado-recipe/); “Recipe: Bicol's Toasted Siopao”,
+    Dolly Dy-Zulueta, Philstar.com, 30 Aug 2023, from a San Miguel Pure Foods Culinary Center class
+    (https://www.philstar.com/lifestyle/food-and-leisure/2023/08/30/2276106/recipe-bicols-toasted-siopao);
+    “Siopao Asado (Filipino Steamed Pork Buns)”, MG Sanchez, Hungry Huy
+    (https://www.hungryhuy.com/siopao-asado/);
+    “Siopao - Asado (Steamed buns with chicken filling)”, Bebs, Foxy Folksy
+    (https://www.foxyfolksy.com/siopao-asado-steamed-buns/).
+    How the sources were reconciled: Kawaling Pinoy is the backbone because it braises, shreds and
+    thickens the pork, as the Philippines page describes, and because it gives the dough by weight.
+    Every filling, dough and steaming amount is Kawaling Pinoy's unless a note says otherwise. All
+    four pork fillings are sweetened and thickened with cornstarch; soy sauce and oyster sauce appear
+    in three of them, and star anise in Kawaling Pinoy and Philstar. Hoisin (scaled from Panlasang
+    Pinoy), black pepper (Hungry Huy and Philstar) and boiled egg (Hungry Huy and Philstar) are
+    optional local extras. Philstar's Bicol bun is baked, so it is used only for the filling.
+    Foxy Folksy fills its buns with chicken asado, so it is used only for the dough and steaming.
+    Rising times vary: Panlasang Pinoy waits at least 1 hour, Hungry Huy 1–2 hours and Kawaling
+    Pinoy about 2 hours, so the step gives 1–2 hours. Steaming times also vary: Panlasang Pinoy and
+    Foxy Folksy steam for 15 minutes, Kawaling Pinoy for 15–20 and Hungry Huy for 20, so the step
+    gives 15–20 minutes. Kawaling Pinoy uses about 1 tablespoon of filling per bun and Hungry Huy
+    about 3, so the step simply shares the whole batch among the 10 buns. Resting with the lid
+    closed after steaming follows Kawaling Pinoy and Foxy Folksy, and the freezing tip is Kawaling
+    Pinoy's. None of the sources gives a temperature for the braise or the steamer. What is local:
+    the pork is braised in soy, oyster sauce, sugar and star anise rather than roasted, then
+    shredded into a glossy filling, wrapped in a sweet, very white steamed bun, sometimes with an
+    egg, and eaten with a dark siopao sauce.
+# Recipe Lab (/lab/): the answers this recipe's own text supports. Schema: src/content.config.ts.
+lab:
+  cut: { accepts: [shoulder, belly], why: "Pork shoulder (kasim) or butt; Philstar's Bicol recipe also allows pork belly (liempo)" }
+  red: { accepts: [soy], why: "Soy sauce and oyster sauce, and no red ingredient" }
+  marinate: { accepts: [0h], why: "No marinade: the pork chunks are seared and braised straight away, and the star anise goes into the braise where the original puts it in a marinade" }
+  method: { accepts: [braise], why: "Braised with the lid on for about 1 hour" }
+  glaze: { accepts: [none], why: "No glaze: the braised pork is shredded into a thickened filling" }
