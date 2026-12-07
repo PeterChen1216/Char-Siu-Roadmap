@@ -16,9 +16,10 @@ summary: >-
   on Guangzhou's tables.
 media:
   image:
-    src: /media/guangdong/char-siu-guangzhou.jpg
-    alt: "A bowl of sliced char siu with red, lacquered edges, next to pieces of roast pork belly, at a restaurant in Guangzhou."
-    credit: "Photo: Lukwo RuoShuma Simonz, CC BY-SA 4.0, via Wikimedia Commons (Guangzhou, 2023)"
+    src: /media/guangdong/hanging-char-siu.png
+    alt: "Rows of Cantonese char siu hanging in a roast-meat shop."
+    portrait: true
+    size: large
 timeline:
   - period: Undated
     heading: An origin that is hard to trace

@@ -74,7 +74,15 @@ const stops = defineCollection({
       media: z
         .object({
           // Put files in public/media/<stop-id>/ and reference as "/media/<stop-id>/file.jpg".
-          image: z.object({ src: z.string(), alt: z.string(), credit: z.string() }).optional(),
+          image: z
+            .object({
+              src: z.string(),
+              alt: z.string(),
+              credit: z.string().optional(),
+              portrait: z.boolean().optional(),
+              size: z.enum(['small', 'medium', 'large']).optional(),
+            })
+            .optional(),
           // `source` is the channel that made the video, credited under the player.
           video: z
             .object({ url: z.string(), caption: z.string().optional(), source: z.string().optional() })

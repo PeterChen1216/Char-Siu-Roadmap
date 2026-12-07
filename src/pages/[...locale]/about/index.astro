@@ -66,7 +66,9 @@ const homeSources = [
 // unique by URL: a source cited on two stops, or on a stop and the home page, counts once
 const sourceCount = new Set([...stopSources.flatMap(({ stop }) => stop.data.sources.map((s) => s.url)), ...homeSources.map((s) => s.url)]).size;
 const imageCredits = stops.flatMap((stop) =>
-  stop.data.media.image ? [{ region: stop.data.region, credit: stop.data.media.image.credit }] : [],
+  stop.data.media.image?.credit
+    ? [{ region: stop.data.region, credit: stop.data.media.image.credit }]
+    : [],
 );
 // "Bon Appétit (Hong Kong)" for each stop video whose YAML names its channel (media.video.source)
 const videoCredits = stops.flatMap((stop) =>

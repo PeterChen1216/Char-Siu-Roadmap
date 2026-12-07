@@ -17,9 +17,10 @@ summary: >-
   window. Today the shops sit as often in suburban strip malls. Seattle has its own stop.
 media:
   image:
-    src: /media/north-america/vancouver-chinatown.jpg
-    alt: "A street in Vancouver's Chinatown: red lamp posts, shop awnings and brick buildings line both sides."
-    credit: "Photo: Kyle Lawrence, CC BY-SA 3.0, via Wikimedia Commons"
+    src: /media/north-america/great-ny-noodletown-char-siu.png
+    alt: "Sliced char siu at Great NY Noodletown in New York's Chinatown."
+    portrait: true
+    size: large
 timeline:
   - period: Late 1960s – early 1970s
     heading: Vancouver's barbecue shops fight back
