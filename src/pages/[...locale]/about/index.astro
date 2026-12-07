@@ -22,7 +22,27 @@ import { localeParams } from '../../../i18n/locale';
 /** Built once per locale: /, /zh-hans/, /yue/. */
 export const getStaticPaths = () => localeParams();
 
-const team = ['Peter Chen', 'Dongjun Ma', 'Oscar Chao'];
+// Who did what, from the team's own split of the work (final presentation, Dec 2026).
+const team = [
+  {
+    name: 'Peter Chen',
+    role: 'Design & games',
+    did: 'Gave the site its look, then built the globe, the Recipe Lab and the cookbook gallery. Also the one who checks a claim twice before it goes up.',
+    link: { href: '/lab/', label: 'Play the Recipe Lab' },
+  },
+  {
+    name: 'Dongjun Ma',
+    role: 'Set-up & stories',
+    did: 'Set up the site and the map, and wrote stop stories, including Seattle: the one closest to home.',
+    link: { href: '/stops/seattle/', label: 'Read the Seattle stop' },
+  },
+  {
+    name: 'Oscar Chao',
+    role: 'Videos & recipes',
+    did: 'Found and credited the videos, wrote the Hawaiʻi stop and the original char siu recipe, and fixed the layout wherever it broke.',
+    link: { href: '/recipes/original-char-siu/', label: 'Cook the original' },
+  },
+];
 
 const stops = await getOrderedStops();
 const stopSources = stops
@@ -85,31 +105,37 @@ const stamps = [
 
 <Base
   title="About"
-  description="Who made the Char Siu Atlas, the sources behind every stop, and how to send a correction."
+  description="Who made the Char Siu Atlas, why we followed one roast pork around the world, the sources behind every stop, and how to send a correction."
 >
   <SectionHeader
     as="h1"
-    kicker="About the atlas"
-    title="Who made it, and what it stands on"
-    intro="Char Siu Atlas is a food-history project from a University of Washington course. Every stop is built from sources the team read; this page lists them, credits the art and data, and explains how to tell us when we got something wrong."
+    kicker="About us"
+    title="Three of us, one roast pork"
+    intro="We're Peter, Dongjun and Oscar, three students in Seattle. We followed char siu from Guangdong to nine places that made it their own, read every source we cite, and drew every picture on the site ourselves. Here is who we are, why we did it, what we read, and how to tell us if we got something wrong."
   />
 
   <Ornament name="divider" class="about-divider" />
 
   <section id="team" class="about-section" aria-labelledby="team-title">
-    <SectionHeader as="h2" size="h2" id="team-title" kicker="Creator team" title="Three students, one dish">
+    <SectionHeader as="h2" size="h2" id="team-title" kicker="The team" title="Who did what">
       <p>
-        The atlas is the team's Final Food Media Project for INFO 358 at the University of Washington, 2026. Together
-        they researched the stops, drew the art and built the site.
+        We split the work the way a roast shop splits its kitchen: one of us on the look and the games, one on the
+        set-up and the stories, one on the videos and the recipes. Then all three of us read and checked every stop.
       </p>
     </SectionHeader>
     <ul class="team" role="list">
       {
-        team.map((name) => (
+        team.map((person) => (
           <Card as="li" class="team__card">
             <Ornament name="window-flower" tone="sage" size={48} lifted={false} class="team__flower" />
-            <p class="team__name t-h3">{name}</p>
-            <p class="team__role t-mono-label">INFO 358 · UW</p>
+            <p class="team__role t-mono-label">{person.role}</p>
+            <p class="team__name t-h3">{person.name}</p>
+            <p class="team__did t-body">{person.did}</p>
+            <p class="team__link">
+              <Button href={withBase(person.link.href)} variant="text" arrow>
+                {person.link.label}
+              </Button>
+            </p>
           </Card>
         ))
       }
@@ -373,6 +399,13 @@ const stamps = [
   .team__role {
     margin: 0;
     color: var(--color-text-secondary);
+  }
+  .team__did {
+    flex: 1;
+    margin: 0;
+  }
+  .team__link {
+    margin: var(--space-8) 0 0;
   }
 
   /* Evidence key */

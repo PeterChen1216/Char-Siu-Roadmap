@@ -24,7 +24,7 @@ export const STRINGS: Record<string, { 'zh-hans': string; yue: string }> = {
   "Corrections": { 'zh-hans': "勘误", yue: "更正" },
   "Char Siu Atlas 叉燒地圖, home": { 'zh-hans': "叉烧地图 Char Siu Atlas，首页", yue: "叉燒地圖 Char Siu Atlas，主頁" },
   "A food-history atlas of char siu.": { 'zh-hans': "一部叉烧的饮食史地图。", yue: "一本叉燒嘅飲食史地圖。" },
-  "Made by Peter Chen, Dongjun Ma and Oscar Chao · INFO 358, University of Washington · 2026": { 'zh-hans': "制作：Peter Chen、Dongjun Ma、Oscar Chao · 华盛顿大学 INFO 358 · 2026", yue: "製作：Peter Chen、Dongjun Ma、Oscar Chao · 華盛頓大學 INFO 358 · 2026" },
+  "Made by Peter Chen, Dongjun Ma and Oscar Chao · Seattle · 2026": { 'zh-hans': "制作：Peter Chen、Dongjun Ma、Oscar Chao · 西雅图 · 2026", yue: "製作：Peter Chen、Dongjun Ma、Oscar Chao · 西雅圖 · 2026" },
   "Map data: Natural Earth": { 'zh-hans': "地图数据：Natural Earth", yue: "地圖數據：Natural Earth" },
   "How one Cantonese roast pork became a family of dishes around the world: a food-history atlas of char siu.": { 'zh-hans': "一块广东烧肉怎样在世界各地变成一整个菜式家族：一部叉烧的饮食史地图。", yue: "一嚿廣東燒肉點樣喺世界各地變成成個菜式家族：一本叉燒嘅飲食史地圖。" },
   "Skip to content": { 'zh-hans': "跳到正文", yue: "跳去正文" },
