@@ -28,7 +28,7 @@ ingredients:
   - item: Seasoning powder (hạt nêm)
     amount: 1 tsp (5 ml)
     changed: true
-    note: The pork- or chicken-based seasoning granules found in most Vietnamese kitchens.
+    note: Vietnamese seasoning granules.
   - item: Pepper (hạt tiêu)
     amount: 1 tsp (5 ml)
     changed: true
@@ -52,8 +52,8 @@ ingredients:
     amount: 2 tbsp (30 ml)
     changed: true
     note: >-
-      Takes the place of the Cantonese white spirit. Shaoxing wine or Mai Quế Lộ (rose wine)
-      are common alternatives.
+      Takes the place of the Cantonese white spirit. The VnExpress oven recipe uses Shaoxing
+      wine or Mai Quế Lộ (rose wine) instead.
   - item: Honey
     amount: 2 tbsp (30 ml)
     changed: true
@@ -117,8 +117,9 @@ steps:
       (145°F) inside.
     changed: true
   - text: >-
-      Optional: for darker, stickier edges, do as Helen Le does and finish the pork with 10
-      minutes at 250°C (about 480°F). Keep an eye on it, because the honey and malt syrup
+      Optional: for darker, stickier edges, finish the pork at 250°C (about 480°F) for up to
+      10 minutes, as Helen Le does after roasting at 200°C, and shorten the second roast to
+      make room for it. Keep an eye on it, because the honey and malt syrup
       catch fast.
     changed: true
   - text: >-
@@ -161,14 +162,15 @@ origin:
     Guangdong recipe page; it is not from these sources. The optional 250°C finish, the boiled
     sauce (leftover marinade plus about ½ cup water), using red bean curd alone for colour,
     mashing the bean curd with some of its red liquid and turning the pork before basting
-    come from Helen Le. The sources disagree on sugar (none in the Hoa-style recipe, 2 tbsp in
-    the other two), so sugar is optional. The VnExpress Hội An recipe is a separate braised
+    come from Helen Le. The sources disagree on sugar (none in the Hoa-style recipe; 2 tbsp for
+    1.3–1.4 kg in the VnExpress oven recipe; Helen Le also adds some), so sugar is optional. The VnExpress Hội An recipe is a separate braised
     dish for cao lầu; we used it only for its annatto-oil ratio (1 tbsp per 600 g), scaled to
     1 kg. Spoon conversions to ml and the 250°C to °F conversion are ours. What is local:
-    Vietnamese cooks keep the Cantonese name and marinade but grind in cilantro root, garlic,
-    shallot and seasoning powder, use red bean curd and glutinous rice wine, and colour the
-    pork with annatto oil or red yeast rice powder. They also khìa (pan-braise) it as an
-    alternative to roasting, and spoon the sauce into bánh mì, noodles and sticky rice.
+    the Hoa-style recipe keeps the Cantonese name and marinade but grinds in cilantro root,
+    garlic, shallot and seasoning powder, uses red bean curd and glutinous rice wine, and
+    colours the pork with annatto oil or red yeast rice powder. It can also be khìa
+    (pan-braised) instead of roasted, and the sauce is spooned into bánh mì, noodles and
+    sticky rice.
 # Recipe Lab (/lab/): the answers this recipe's own text supports. Schema: src/content.config.ts.
 lab:
   cut: { accepts: [shoulder, belly, tenderloin], why: "Pork shoulder; pork belly (ba chỉ) or tenderloin (thăn chuột) also work" }

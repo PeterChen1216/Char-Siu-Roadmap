@@ -60,7 +60,7 @@ ingredients:
     note: A common extra inside the bun. Hungry Huy tucks in a quarter egg and Philstar a slice or two.
   # --- Bun dough (Kawaling Pinoy, which weighs the flour and sugar) ---
   - item: "Dough: milk, warmed"
-    amount: 260 ml (about 1 cup), at 40–46°C (105–115°F)
+    amount: 260 ml (a generous cup), at 40–46°C (105–115°F)
     changed: true
     note: Panlasang Pinoy and Foxy Folksy use warm water instead, and Hungry Huy plain water.
   - item: "Dough: instant dry yeast"

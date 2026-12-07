@@ -27,7 +27,7 @@ ingredients:
   - item: "Char siu: whiskey"
     amount: 1½ teaspoons
     changed: true
-    note: Stands in for Chinese white spirit. Ono Hawaiian Recipes uses rice wine.
+    note: Whiskey here, where the 1959 recipe uses a 40% white spirit. Ono Hawaiian Recipes uses rice wine.
   - item: "Char siu: Chinese five-spice powder"
     amount: ¼ teaspoon
     changed: false
@@ -143,8 +143,8 @@ steps:
   - text: >-
       Cup a round in one hand and spoon about 2 tablespoons of filling into the centre. Pleat
       the rim up over the filling, pinch the pleats together with a twist, and pinch off any
-      knot of extra dough. Set the bun seam side down on a paper square, the way Hawaiʻi shops
-      sell them, and let it swell into a smooth dome for 10–20 minutes. Add a red dot on top
+      knot of extra dough. Set the bun seam side down on a paper square, the way local manapua
+      are usually served, and let it swell into a smooth dome for 10–20 minutes. Add a red dot on top
       if you like.
     changed: true
   - text: >-
@@ -166,8 +166,8 @@ origin:
     Honolulu Star-Bulletin, 9 Apr 1997 (https://archives.starbulletin.com/1997/04/09/features/request.html),
     which pairs a bun dough from Rachel Laudan’s The Food of Paradise (University of Hawaiʻi Press, 1996)
     with the char siu and filling from the Gas Co.’s “Blue Flame Notebook” flier (Oct 1982);
-    “Hawaii’s Best Manapua Recipe”, Ono Hawaiian Recipes, by Tani Nakamitsu, a home cook born and
-    raised on Maui (https://onohawaiianrecipes.com/recipes/manapua/); “Baby Baked Manapua”, By Request,
+    “Hawaii’s Best Manapua Recipe”, Ono Hawaiian Recipes, by Tani Nakamitsu, who describes herself as
+    “an island girl from Maui” (https://onohawaiianrecipes.com/recipes/manapua/); “Baby Baked Manapua”, By Request,
     Betty Shimabukuro, Honolulu Star-Bulletin, 23 Oct 2002, from the Moanalua High School Project Grad
     2003 cookbook (https://archives.starbulletin.com/2002/10/23/features/request.html); “Manapua and
     The Manapua Man”, Onolicious Hawaiʻi (https://onolicioushawaii.com/manapua/); “Manapua”, reader recipe in the

@@ -5,22 +5,23 @@ title: Hong Kong-Style Siu Mei in Taiwan
 coords: { lat: 25.033, lng: 121.5654 } # Taipei
 route: migration
 localName:
-  script: 叉燒（港式燒臘）
-  latin: chāshāo
+  script: 港式叉燒
+  latin: Gǎngshì chāshāo
   language: Mandarin
-  nameLink: Same characters as Cantonese 叉燒, read in Mandarin. Shops advertise “Hong Kong style” (港式).
+  nameLink: Same characters as Cantonese 叉燒, read in Mandarin, with 港式 (“Hong Kong style”) in front, as in the 港式燒臘 shops that sell it.
 carriers: Hong Kong cooks and immigrants
 migrationWave: Hong Kong roast cooks recruited to Taiwan in the late 1970s and early 1980s
 summary: >-
   In Taiwan, char siu arrived by way of Hong Kong. “Hong Kong-style siu mei” (港式燒臘)
-  shops spread across the island, opened by Hong Kong cooks.
+  shops spread across the island, the first of them opened by Hong Kong cooks.
 timeline:
   - period: "1969"
     heading: A Hong Kong cook arrives in Taiwan
     body: >-
-      The Reporter (報導者) profiles a siu mei shop owner who came to Taiwan in 1969, carrying
-      his roasting skills with him — one of the Hongkongers the article interviews, who moved
-      to Taiwan between 1969 and 2020.
+      The Reporter (報導者) profiles 詹德潘, a siu mei shop owner who first came to Taiwan in
+      1969, taking over a Ximending restaurant job from a Hong Kong cook friend whose visa had
+      expired. Over the next ten years he cooked in Tokyo, Kaohsiung, London and Melbourne,
+      then came to Taiwan a third time to stay.
     sources: [twreporter-hk]
   - period: Late 1970s–early 1980s
     heading: Roast cooks recruited from Hong Kong
@@ -32,8 +33,8 @@ timeline:
   - period: "2018"
     heading: Hundreds of shops
     body: >-
-      By March 2018, Taiwan had 392 registered Hong Kong-style siu mei shops, 90 of them in
-      New Taipei City alone.
+      As of 15 March 2018, 392 Hong Kong-style siu mei shops had government approval to
+      operate in Taiwan, 90 of them in New Taipei City alone.
     sources: [foodnext-siumei]
   - period: "2018"
     heading: How the char siu is made

@@ -4,7 +4,7 @@ localName: 梅頭叉燒 (mui4 tau4 caa1 siu1)
 serves: "4–6"
 interactiveGame: "/lab/"
 ingredients:
-  - item: Pork collar (梅頭, also written 脢頭 or 枚頭; mui tau)
+  - item: Pork collar (脢頭, often written 梅頭; mui tau)
     amount: 1 kg
     changed: false
     note: >-
@@ -43,14 +43,14 @@ ingredients:
       spirit as alternatives. The chef's own version uses 5 g Huadiao (花雕) Shaoxing wine
       instead; either works.
   - item: Ground bean paste (磨豉醬)
-    amount: 35 g
+    amount: 33 g
     changed: false
   - item: Sesame paste (麻醬)
-    amount: 35 g
+    amount: 33 g
     changed: false
     note: Equal parts bean paste, sesame paste and hoisin is the chef's balance.
   - item: Hoisin sauce (海鮮醬)
-    amount: 35 g
+    amount: 33 g
     changed: false
   - item: Cornstarch
     amount: 4 g
@@ -124,8 +124,8 @@ steps:
       some dark, charred edges. Give it a few extra minutes if you like more char.
     changed: true
   - text: >-
-      Once the pork is only just warm, brush on the rest of the glaze. On very hot meat it
-      would melt and slide off.
+      Once the pork is only just warm, brush on the rest of the glaze. On very hot meat the
+      honey would melt completely.
     changed: false
   - text: >-
       Slice the char siu about 3 mm thick and serve it over steamed rice.
@@ -144,7 +144,9 @@ origin:
     (named by MICHELIN and both home recipes) in place of his Huadiao; beetroot is from the
     2024 Sing Tao recipe (15 g per half catty, scaled). The sources disagree on time and heat:
     the chef marinates 45 minutes and roasts gently (160°C, then 100°C, then 80°C) with honey,
-    while the home cooks marinate 12 hours to a day and roast hot (230°C). We marinate
+    while the home cooks marinate 12 hours to a day and roast hot (230°C). The chef warns
+    that marinating time must be controlled so the seasoning does not overpower the pork;
+    our overnight rest follows the home recipes, not him. We marinate
     overnight in the fridge (徐蒝 leaves it out at room temperature) and use 徐蒝's two-stage
     roast, 180°C for 30 minutes, then glaze and 230°C for 12 minutes, because it matches the
     shop sequence MICHELIN describes (roast, glaze, back in to caramelise). The pounding,
@@ -154,7 +156,7 @@ origin:
     Tao recipe. For the glaze we follow 徐蒝's 2:1 maltose and honey, since both chefs
     MICHELIN interviewed use maltose, and one finds pure honey too floral. The 63°C
     check is this site's food-safety line, not from these sources, and serves 4–6 is
-    scaled from the 1959 recipe's 500 g for 2–3. Temperatures stay in °C because no source
+    scaled from our own estimate of 2–3 servings for the 1959 recipe's 500 g. Temperatures stay in °C because no source
     gives °F. What is local: mui tau collar, rose wine, an egg-and-three-paste marinade and
     a maltose lacquer roasted hard enough to char the edges, the char siu Hong Kong eats over
     rice.

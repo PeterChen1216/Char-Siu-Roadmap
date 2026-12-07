@@ -16,7 +16,7 @@ import { ISSUES_URL, withBase } from '../../lib/site';
 
 /** Card/Name badge: how the name reached the place (from the stop's route). */
 const NAME_BADGES: Record<Route, string> = {
-  origin: 'The original name',
+  origin: 'The name at the origin',
   migration: 'Carried by migrants',
   media: 'Spread by media',
 };
@@ -59,14 +59,14 @@ const names = [...groups.values()];
 
 <Base
   title="Name board"
-  description="One meat, many names: what char siu is called around the world, in each place's own script."
+  description="One meat, many names: what char siu, and the buns it travelled in, are called around the world, in each place's own script."
 >
   <SectionHeader as="h1" kicker={`Name board · ${names.length} names`} title="One meat, many names">
     <p class="names-zh t-h2" lang="zh-HK">一種肉，好多個名</p>
     <p>
-      Wherever char siu travelled, it picked up a local name. Each card shows the name in its own script, its language
-      and the stop where it is used. Where we have it, the card also shows how to read the name and what it keeps of
-      the Cantonese <span lang="zh-HK">叉燒</span>.
+      Wherever char siu travelled, it, or the bun it filled, picked up a local name. Each card shows the name in its own
+      script, its language and the stop where it is used. Where we have it, the card also shows how to read the name
+      and where it comes from.
     </p>
   </SectionHeader>
 

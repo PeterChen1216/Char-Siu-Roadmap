@@ -8,9 +8,9 @@ ingredients:
     amount: 600 g
     changed: false
     note: >-
-      The marbled shoulder cut Taiwanese cooks ask for by name. Buy it as thick slices or cut a
+      The half-fat, half-lean cut that 煮·家菜 equates with Hong Kong's 脢頭 (mui tau). Buy it as thick slices or cut a
       whole piece into slabs about 4 cm thick. The 1959 recipe also uses front shoulder.
-  - item: Red fermented bean curd (南乳, sold in Taiwan as 紅豆腐乳 or 紅麴豆腐乳)
+  - item: Red fermented bean curd (南乳, listed by 豆油伯 as 紅豆腐乳)
     amount: 2 cubes
     changed: true
     note: >-
@@ -30,7 +30,7 @@ ingredients:
   - item: 豆油伯 豉留香 seasoning sauce
     amount: 1 Tbsp
     changed: true
-    note: 豆油伯 uses its own 豉留香 here. It fills the slot of the 1959 recipe's ground bean paste.
+    note: 豆油伯 uses its own 豉留香 here.
   - item: Oyster sauce (蠔油)
     amount: 1 Tbsp
     changed: true
@@ -98,15 +98,16 @@ steps:
   - text: >-
       Loosen the honey with a little water and paint it over the top of the pork. Grill under
       top heat only for 3 minutes, turn, glaze the other side and grill 3 minutes more, until
-      sticky and dark at the edges. With no top-heat setting, return the glazed pork to the
-      oven for 5–8 minutes until it colours, as 蘇菲 does. Unlike the 1959 recipe, the glaze
+      sticky and dark at the edges. With no top-heat setting, Milas says to use top and bottom
+      heat at 250°C for 3 minutes; 蘇菲 instead returns her glazed pork to the oven for 5–8
+      minutes until it colours. Unlike the 1959 recipe, the glaze
       goes back into the heat to caramelise.
     changed: true
   - text: >-
       Pick the spring onion and ginger out of the leftover marinade. Boil it hard in a small
       pan, since it has held raw pork, and let it reduce until syrupy, adding a little
-      cornstarch mixture if you want it thicker. This sweet-salty sauce is what soaks the rice
-      in a siu mei lunchbox.
+      cornstarch mixture if you want it thicker. 阿珊 says it tastes a lot like the sauce in a
+      siu mei lunchbox.
     changed: true
   - text: >-
       Rest the pork for a few minutes, then slice it thinly across the grain. For a 燒臘便當,

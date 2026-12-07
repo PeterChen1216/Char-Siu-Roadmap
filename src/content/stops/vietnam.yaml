@@ -7,12 +7,12 @@ route: migration
 localName:
   script: Xá xíu
   language: Vietnamese
-  nameLink: A Vietnamese transliteration of the Cantonese name.
-carriers: Hoa (ethnic Chinese) communities
+  nameLink: The Vietnamese name for the dish known in Cantonese as char siu.
+carriers: Associated with Hoa (ethnic Chinese) cooks; VnExpress calls one version “kiểu người Hoa”
 migrationWave: Chinese settlement in trading towns such as Hội An and Chợ Lớn (founded 1778)
 summary: >-
-  Chinese migrants carried char siu into Vietnam, where the name became xá xíu. It found
-  new homes — in hủ tiếu noodles, bánh bao buns, and as one of the fillings of bánh mì.
+  In Vietnam the name became xá xíu, and VnExpress says the meat originated in Guangdong
+  (Quảng Đông). It found new homes — in hủ tiếu noodles, bánh bao buns, and as one of the fillings of bánh mì.
 timeline:
   - period: 15th century – 1778
     heading: Chinese trading towns

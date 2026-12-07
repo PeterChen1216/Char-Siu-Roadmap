@@ -452,8 +452,6 @@ export const WHY: Record<LabField, readonly Fact[] | null> = {
     {
       text: [
         'Almost every Hong Kong roast-meat chef uses pork collar (',
-        yue('梅頭'),
-        ', also written ',
         yue('脢頭'),
         '). In Singapore and Malaysia, Cantonese roast-meat shops also sell a leaner cut called ',
         yue('不見天'),
@@ -469,7 +467,7 @@ export const WHY: Record<LabField, readonly Fact[] | null> = {
   glaze: [
     {
       text: [
-        'Brushing on maltose and putting the pork back in the oven gives char siu its shine and its charred edges (',
+        'Glazing, with maltose or honey, and a last turn in the oven gives char siu its shine and its charred edges (',
         yue('燶邊'),
         ').',
       ],

@@ -7,7 +7,7 @@ route: migration
 localName:
   script: Manapua
   language: Hawaiian
-  nameLink: "PBS Hawaiʻi's ONO! episode on manapua traces the name to the Hawaiian “mea ʻono puaʻa”, which it loosely translates as “delicious pork pastry”."
+  nameLink: "In PBS Hawaiʻi's ONO!, Elliott Chun of Chun Wah Kam says Hawaiians called the bun “mea ʻono puaʻa”, loosely “delicious pork pastry”, and that he does not know how it became “manapua”."
 era: Late 1800s
 carriers: Chinese immigrants working on Hawaiʻi’s plantations
 migrationWave: Plantation labour migration, late 19th century
@@ -48,13 +48,18 @@ comparison:
     - { feature: Filling, reference: Sweet and savoury barbecue pork, local: "Char siu remains popular, alongside other fillings" }
     - { feature: Preparation, reference: Originally steamed, local: Steamed or baked }
     - { feature: Main transformation, reference: The reference dish, local: A larger bun with a distinct local name and identity }
-  note: These are general characteristics; individual shops and recipes vary.
+  note: "Seal, size, texture and the steamed original follow Elliott Chun in the PBS Hawaiʻi short; the dim sum and bakery setting follows Saveur (2002). Individual shops and recipes vary."
 sources:
   - id: pbs-manapua
     title: "“Steamed or Baked? Why Locals Love Manapua” — ONO! Hawaiʻi’s Food Culture, PBS Hawaiʻi"
     url: https://www.pbs.org/video/steamed-or-baked-why-locals-love-manapua-n11opa
     type: video
     note: "PBS Hawaiʻi short (2025): Elliott Chun, president of Chun Wah Kam Noodle Factory, tells how char siu bao became manapua. Origin, migration and localisation through one dish."
+  - id: saveur-charsiubao
+    title: "“Bao Wow” — Corinne Trang, Saveur (2002)"
+    url: https://www.saveur.com/article/Kitchen/Bao-Wow/
+    type: article
+    note: "Describes Cantonese char siu bao, eaten in teahouses and dim sum parlours, with larger buns in Chinese bakeries."
 todo:
   - A dictionary source for “mea ʻono puaʻa” and the word “manapua”
   - Find an image we are allowed to use (credit required)

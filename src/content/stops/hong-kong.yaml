@@ -10,10 +10,10 @@ localName:
   language: Cantonese
   nameLink: Same name and same characters as in Guangdong — Hong Kong kept the original.
 carriers: Cantonese cooks and roast-meat shops from Guangdong
-migrationWave: Chefs leaving Guangzhou for Hong Kong around 1949; post-war population boom
+migrationWave: Chefs leaving Guangzhou for Hong Kong around 1949, part of a wave of refugees
 summary: >-
   Hong Kong did not change char siu's name — it changed its place in daily life. Siu mei
-  shops turned char siu over rice into a fast, cheap lunch for a busy city, and over the
+  shops turned char siu over rice into an affordable everyday meal for the city's workers, and over the
   decades cooks shifted toward leaner cuts.
 media:
   video:
@@ -31,15 +31,16 @@ timeline:
     heading: Guangzhou's chefs move south
     body: >-
       Wikipedia's article on Hong Kong cuisine says that after the Communist victory in 1949
-      most of Guangzhou's renowned chefs settled in Hong Kong. It cites food writer Chan
-      Mun-yan's History of Cantonese Dishes (粵菜溯源錄, 1988), which we have not read.
+      most of Guangzhou's renowned chefs settled in Hong Kong. It cites Chan Mun-yan's
+      (特級校對) History of Cantonese Dishes (粵菜溯源錄, 1988), which we have not read.
     sources: [wiki-hk-cuisine]
   - period: 1950s–1960s
-    heading: Char siu rice for a busy city
+    heading: Char siu rice for the city's workers
     body: >-
-      Demand for siu mei grew as siu mei over rice became a staple for Hong Kong's
-      increasingly busy working population.
-    sources: [localiiz-siumei, going-charsiu]
+      Going's guide says industrialisation from the 1950s to the late 1960s brought an
+      influx of people and a higher cost of living, and that char siu with rice became a
+      staple for residents and workers as shops opened across Hong Kong.
+    sources: [going-charsiu]
   - period: 1990s onward
     heading: Leaner cuts win out
     body: >-

@@ -60,7 +60,8 @@ const homeSources = [
     type: 'article',
   },
 ];
-const sourceCount = stopSources.reduce((sum, { stop }) => sum + stop.data.sources.length, 0) + homeSources.length;
+// unique by URL: a source cited on two stops, or on a stop and the home page, counts once
+const sourceCount = new Set([...stopSources.flatMap(({ stop }) => stop.data.sources.map((s) => s.url)), ...homeSources.map((s) => s.url)]).size;
 const imageCredits = stops.flatMap((stop) =>
   stop.data.media.image ? [{ region: stop.data.region, credit: stop.data.media.image.credit }] : [],
 );
@@ -266,7 +267,7 @@ const stamps = [
         </Fragment>
       </SectionHeader>
       <p class="corrections__note t-caption">
-        You need a free GitHub account. The site itself has no forms and collects no personal data.
+        You need a free GitHub account. The site itself has no forms, cookies or analytics; its fonts and video previews load from Google.
       </p>
     </Card>
   </section>

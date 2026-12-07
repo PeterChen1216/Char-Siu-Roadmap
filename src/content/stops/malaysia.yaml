@@ -8,7 +8,7 @@ localName:
   script: 叉烧 · char siew
   latin: char siew
   language: Malaysian English / Cantonese
-  nameLink: "“Char siew” is a local romanization of the same Cantonese name."
+  nameLink: "“Char siew” is the spelling Malaysian sources use for the dish."
 era: 19th century onward
 carriers: Cantonese migrants in early Kuala Lumpur
 migrationWave: Southern Chinese migration to British Malaya; Cantonese the dominant Chinese group in KL until the 1930s
@@ -52,7 +52,7 @@ comparison:
 sources:
   - id: um-cantonese-kl
     title: "Wen Wei & Danny Wong Tze Ken, 'The Development of Cantonese Chinese Community in the Klang Valley, 1860-1941', Journal of Chinese Literature and Culture (University of Malaya), vol. 8, no. 1 (2020), pp. 1-24"
-    url: https://samudera.um.edu.my/index.php/JCLC/article/view/28226
+    url: https://ejournal.um.edu.my/index.php/JCLC/article/view/28226
     type: academic
   - id: malaymail-charsiew
     title: "5 favourite places for char siew in KL, Shah Alam and PJ — Malay Mail (2015)"

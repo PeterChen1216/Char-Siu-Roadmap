@@ -36,7 +36,7 @@ timeline:
     heading: A Canton dictionary lists a verb
     body: >-
       S. Wells Williams's dictionary of the Canton dialect, printed in Canton in 1856, gives
-      the phrase ch‘á shiú under the character 叉 (a fork, a prong) and translates it “to
+      the phrase ch‘á shiú under the character 叉 (“a fork in a road; a prong, a crotch”) and translates it “to
       roast on a fork”. It is listed as something a cook does; the entry names no dish.
     sources: [williams-1856]
   - period: "1907"
@@ -54,15 +54,16 @@ timeline:
       Xu Ke's Qing Bai Lei Chao (清稗類鈔) describes the late-night supper (消夜) served in
       Guangzhou restaurants: one bowl of soup and two plates, one cold and one hot. Char siu
       is named among the cold plates, with sausage, white chicken (白雞) and roast duck. The
-      compiler's preface is dated December 1916 and a second preface June 1917.
+      compiler's own preface is dated December 1916; another preface, by 諸宗元, is dated
+      June 1917.
     sources: [qing-bai-lei-chao, qing-bai-lei-chao-prefaces]
   - period: "1959"
     heading: A Guangzhou workshop's recipe in print
     body: >-
       In August 1959 a Beijing publisher printed volume 5 of 中国名菜谱 (Famous Chinese
       Dishes), compiled by the Ministry of Commerce's catering bureau with the help of
-      Guangzhou chefs. It gives a recipe titled 明炉叉烧 from a roast-meat workshop in
-      Guangzhou's Northern District, calls it one of Guangzhou's famous specialities, good
+      Guangzhou chefs. It gives a recipe titled 明炉叉烧 from the Northern District catering
+      trade's roast and braised meat workshop (烧卤加工场) in Guangzhou, calls it one of Guangzhou's famous specialities, good
       hot or cold, and notes that the north calls it 烤肉, roast meat. Strips of hind leg and
       front shoulder, half fat and half lean, marinate for an hour and roast for 25 to 30
       minutes in a lidded oven made from an oil drum. They come out golden and are dipped in
@@ -77,7 +78,7 @@ sources:
     title: "袁枚《隨園食單》, 羽族單, entry 燒鴨 — Chinese Wikisource"
     url: https://zh.wikisource.org/wiki/%E9%9A%A8%E5%9C%92%E9%A3%9F%E5%96%AE/%E7%AC%AC%E4%B8%89%E7%AF%80
     type: book
-    note: A transcription, not a page scan, with no base edition named. Wikisource gives 1792 (乾隆五十七年) as the year of publication; we have not seen a dated first printing.
+    note: A transcription, not a page scan, with no base edition named. Wikisource's index page for the work (https://zh.wikisource.org/wiki/%E9%9A%A8%E5%9C%92%E9%A3%9F%E5%96%AE) gives 1792 (乾隆五十七年) as the year of publication; we have not seen a dated first printing.
   - id: williams-1856
     title: "S. Wells Williams, A Tonic Dictionary of the Chinese Language in the Canton Dialect (Canton: Office of the Chinese Repository, 1856), p. 8, entry 叉 — Internet Archive"
     url: https://archive.org/details/tonicdictionaryo00will/page/n47/mode/1up
@@ -101,7 +102,7 @@ sources:
     title: "《中国名菜谱》第五辑 (Famous Chinese Dishes, vol. 5), 商业部饮食服务局编, 轻工业出版社, Beijing, August 1959, pp. 80–84, 明炉叉烧 — Internet Archive"
     url: https://archive.org/details/20250109_20250109_2336
     type: book
-    note: Page scans in a reader's upload of the eleven-volume set; open the file for volume 5 (第五辑), where the scan's page numbers match the printed ones. The upload is catalogued as 1958; this volume's own colophon says August 1959.
+    note: Page scans in a reader's upload of the set (volume 3 is missing); open the file for volume 5 (第五辑), where the scan's page numbers match the printed ones. The upload is catalogued as 1958; this volume's own colophon says August 1959.
   - id: chinesefoodatlas-charsiu
     title: "叉烧 Char Siu — Chinese Food Atlas 中国美食图鉴"
     url: https://www.chinesefoodatlas.com/zh/foods/char-siu/

@@ -8,8 +8,8 @@ ingredients:
     amount: 900 g (2 lb)
     changed: false
     note: >-
-      Made With Lau also suggests the fattier neck end or belly. The Woks of Life says to keep
-      the fat, which melts into the meat as it roasts.
+      Made With Lau also suggests the fattier neck end or belly. The Woks of Life says not to trim
+      the fat, which renders off and adds flavour.
   - item: Garlic salt
     amount: 1 tbsp
     changed: true
@@ -158,14 +158,16 @@ origin:
     them: the marinade amounts, the 220°C → 230°C basting schedule, the hour out of the fridge
     and the overnight marinade (at least 6–8 hours, at most 24) follow Made With Lau. The Woks
     of Life starts hotter (475°F, then 375°F); we took from it the sherry and maltose options,
-    the optional broil, the 5–10 minute rest and the 63°C (145°F) USDA doneness check. For the
+    the optional broil, the 63°C (145°F) USDA doneness check, and from its boneless-rib recipe
+    the 5–10 minute rest (its char siu rests 10 minutes, Made With Lau's about 5). For the
     water in the pan, Made With Lau uses 1–2 tbsp and The Woks of Life's char siu 1½ cups, so
     we used ½ cup, the figure from The Woks of Life's takeout ribs. The takeout additions,
     slab thickness and 15 + 15 minute roast are The Woks of Life's boneless-rib recipe, with
     amounts scaled from 1.1 kg to 900 g. The Woks of Life describes boneless ribs as char siu
     with ketchup, bean sauce and pineapple added, adopted because they are cheaper than bone-in
-    ribs. Sunset is used only for beet juice as a natural colour and for the point that US
-    takeout char siu often runs sweet and dyed. Spoon measures stay in US units because every
+    ribs. Sunset is used only for beet juice as a natural colour and for the point that char siu
+    can skew sweet at some US takeout spots and often gets its colour from artificial food
+    colouring. Spoon measures stay in US units because every
     source gives them that way.
 # Recipe Lab (/lab/): the answers this recipe's own text supports. Schema: src/content.config.ts.
 lab:

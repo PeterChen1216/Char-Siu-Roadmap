@@ -23,8 +23,9 @@ timeline:
     body: >-
       Japan opened its ports in 1859, and Chinese noodle dishes began to spread. In 1870 the
       first Chinese restaurant opened in Yokohama, and in 1910 Rairaiken in Tokyo's Asakusa
-      served ramen as a fusion of Chinese noodles and Japanese cooking. The source does not
-      say when chāshū arrived.
+      served ramen as a fusion of Chinese noodles and Japanese cooking. The source lists
+      "roasted pork fillet" among standard ramen toppings but does not say when chāshū
+      arrived.
     sources: [maff-ramen]
   - period: Adaptation over time
     heading: From roasting to braising
@@ -52,9 +53,9 @@ comparison:
     - { feature: Shape, reference: Commonly roasted in strips and sliced, local: "Cooked as a block or rolled into a cylinder, then sliced" }
     - { feature: Serving style, reference: "Served with rice, noodles, or in buns", local: Commonly served over ramen or rice }
     - { feature: Main transformation, reference: The reference dish, local: "A shift in cooking method, texture, and seasoning" }
-  note: This comparison focuses on the common braised style of Japanese chāshū; other preparations also exist.
+  note: This comparison focuses on the common braised style of Japanese chāshū (Just One Cookbook); other preparations also exist. The Cantonese column summarises the Guangdong and Hong Kong stops' sources.
 swaps:
-  - { from: White spirit, to: Sake }
+  - { from: White spirit, to: Sake, why: our comparison with the 1959 Guangzhou recipe }
   - { from: Roasting over high heat, to: Gentle braising, why: technique-level change }
 sources:
   - id: maff-ramen
