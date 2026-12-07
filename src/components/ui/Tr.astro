@@ -1,0 +1,22 @@
+---
+/**
+ * English text with inline markup, translated as one string.
+ * On English pages it renders its slot (the markup as written); on the other pages it renders
+ * t(k, vars). With `html`, the translation may carry markup of its own ({href} and the other
+ * vars are filled in first), e.g. a link inside the sentence.
+ *
+ *   <Tr k="Char siu (叉燒) is Cantonese fork-roasted pork.">Char siu (<span lang="zh-HK">叉燒</span>) is …</Tr>
+ */
+import { getLocale } from '../../i18n/locale';
+import { t, type Vars } from '../../i18n/ui';
+
+interface Props {
+  k: string;
+  vars?: Vars;
+  html?: boolean;
+}
+const { k, vars, html = false } = Astro.props;
+const en = getLocale() === 'en';
+---
+
+{en ? <slot /> : html ? <Fragment set:html={t(k, vars)} /> : t(k, vars)}

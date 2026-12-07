@@ -1,0 +1,34 @@
+---
+/**
+ * Home (Figma: Home frame 41:2). Full-bleed bands, so the layout's .wrap is
+ * off and each section puts .wrap on itself.
+ */
+import Base from '../../layouts/Base.astro';
+import HomeHero from '../../components/home/HomeHero.astro';
+import ObjectWall from '../../components/home/ObjectWall.astro';
+import StopZero from '../../components/home/StopZero.astro';
+import ThreeWaves from '../../components/home/ThreeWaves.astro';
+import MediaLayer from '../../components/home/MediaLayer.astro';
+import MapHandOff from '../../components/home/MapHandOff.astro';
+import { getOrderedStops, numberWord } from '../../components/stop/stops';
+import { localeParams } from '../../i18n/locale';
+
+/** Built once per locale: /, /zh-hans/, /yue/. */
+export const getStaticPaths = () => localeParams();
+
+const places = (await getOrderedStops()).filter((s) => s.data.route !== 'origin').length;
+---
+
+<Base
+  title="Char Siu Atlas"
+  description={`Char siu (叉燒) is Cantonese fork-roasted pork. Follow it from Guangdong to ${numberWord(places, "en")} places that made it their own, and see what each one kept and changed.`}
+  wrap={false}
+  flushTop
+>
+  <HomeHero />
+  <ObjectWall />
+  <StopZero />
+  <ThreeWaves />
+  <MediaLayer />
+  <MapHandOff />
+</Base>

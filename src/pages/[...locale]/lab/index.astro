@@ -21,27 +21,31 @@
  * - Fonts: the neon 「叉燒」 (LXGW WenKai TC 300) is a two-glyph subset in the head slot; the
  *   handwriting face (LXGW WenKai TC 700) is a subset of handGlyphs, loaded by Base.
  */
-import { getCollection } from 'astro:content';
-import Base from '../../layouts/Base.astro';
-import GlassTable from '../../components/lab/GlassTable.astro';
-import UnderGlassMenu from '../../components/lab/UnderGlassMenu.astro';
-import RecipeLab from '../../components/lab/RecipeLab';
-import StatusRegion from '../../components/lab/StatusRegion';
-import { getLabStops } from '../../components/lab/lab-stops';
-import { DOOR, PAGE, READBACK_WORDS, REGULAR_MARK } from '../../components/lab/lab-copy';
-import { LAB_FIELDS, LAB_OPTIONS } from '../../components/lab/lab-data';
-import { withBase } from '../../lib/site';
-import '../../components/lab/lab.css';
-import '../../components/lab/table.css';
-import '../../components/lab/questions.css';
-import '../../components/lab/slip.css';
-import '../../components/lab/glaze.css';
-import '../../components/lab/kitchen.css';
-import '../../components/lab/bill.css';
+import Base from '../../../layouts/Base.astro';
+import GlassTable from '../../../components/lab/GlassTable.astro';
+import UnderGlassMenu from '../../../components/lab/UnderGlassMenu.astro';
+import RecipeLab from '../../../components/lab/RecipeLab';
+import StatusRegion from '../../../components/lab/StatusRegion';
+import { getLabStops } from '../../../components/lab/lab-stops';
+import { getOrderedStops, getRecipes } from '../../../components/stop/stops';
+import { DOOR, PAGE, READBACK_WORDS, REGULAR_MARK } from '../../../components/lab/lab-copy';
+import { LAB_FIELDS, LAB_OPTIONS } from '../../../components/lab/lab-data';
+import { withBase } from '../../../lib/site';
+import '../../../components/lab/lab.css';
+import '../../../components/lab/table.css';
+import '../../../components/lab/questions.css';
+import '../../../components/lab/slip.css';
+import '../../../components/lab/glaze.css';
+import '../../../components/lab/kitchen.css';
+import '../../../components/lab/bill.css';
+import { localeParams } from '../../../i18n/locale';
+
+/** Built once per locale: /, /zh-hans/, /yue/. */
+export const getStaticPaths = () => localeParams();
 
 const stops = await getLabStops();
-const recipeCount = (await getCollection('recipes')).length;
-const stopCount = (await getCollection('stops')).length;
+const recipeCount = (await getRecipes()).length;
+const stopCount = (await getOrderedStops()).length;
 const hrefs = { lab: withBase('/lab/'), recipes: withBase('/recipes/'), stops: withBase('/stops/') };
 
 // Everything the page sets in the handwriting face (.hand): the door's 是日午餐 board, the

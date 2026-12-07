@@ -27,6 +27,7 @@
  * - titleId: string       id for the title (the face is labelled by it)
  * - class?: string
  */
+import { t } from '../../../i18n/ui';
 import type { CollectionEntry } from 'astro:content';
 import Kicker from '../../ui/Kicker.astro';
 import Badge from '../../ui/Badge.astro';
@@ -57,9 +58,9 @@ const brief = researching ? d.summary.replace(/\s*Research in progress\.?\s*$/i,
     </svg>
     <div class="cover-back__body">
       <div class="cover-back__top">
-        <Kicker class="cover-back__no">No. {no} · {d.region}</Kicker>
+        <Kicker class="cover-back__no">{t('No. {no}', { no })} · {d.region}</Kicker>
         <Button variant="text" size="sm" class="cover-back__turn" data-flip-close>
-          <span aria-hidden="true">↺</span> Turn back<span class="sr-only">: {d.region} cookbook</span>
+          <span aria-hidden="true">↺</span> {t('Turn back')}<span class="sr-only">{t(': {region} cookbook', { region: d.region })}</span>
         </Button>
       </div>
       <div class="cover-back__story">
@@ -70,17 +71,17 @@ const brief = researching ? d.summary.replace(/\s*Research in progress\.?\s*$/i,
       </div>
       <ul class="cover-back__badges" role="list">
         {researching && <Badge as="li" tone="outline">{STATUS_LABELS.todo}</Badge>}
-        {d.media.video && <Badge as="li" tone="outline">Video</Badge>}
+        {d.media.video && <Badge as="li" tone="outline">{t('Video')}</Badge>}
         <Badge as="li" tone="sage">{ROUTE_LABELS[d.route]}</Badge>
       </ul>
       <div class="cover-back__actions">
         <Button href={withBase(`/stops/${stop.id}/`)} size="sm" arrow>
-          Read the story<span class="sr-only"> of {d.region}</span>
+          {t('Read the story')}<span class="sr-only">{t(' of {region}', { region: d.region })}</span>
         </Button>
         {
           recipe && (
             <Button href={withBase(`/recipes/${recipe.id}/`)} variant="text" size="sm" arrow>
-              Cook it<span class="sr-only">: {recipe.data.name}</span>
+              {t('Cook it')}<span class="sr-only">: {recipe.data.name}</span>
             </Button>
           )
         }

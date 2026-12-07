@@ -1,0 +1,5 @@
+# Example translation overlay (format: see `translations` in src/content.config.ts).
+# Repeat only the fields you translate, in the same shape as src/content/stops/seattle.yaml;
+# anything left out stays English. Do not translate localName.language, ids, sources or URLs.
+region: 西雅图
+title: 抖音时代的老字号

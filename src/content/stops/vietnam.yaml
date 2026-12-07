@@ -1,5 +1,5 @@
 order: 30
-status: draft
+status: final
 region: Vietnam
 title: From Char Siu to Xá Xíu
 coords: { lat: 10.7546, lng: 106.6636 } # Chợ Lớn, Ho Chi Minh City
@@ -13,6 +13,11 @@ migrationWave: Chinese settlement in trading towns such as Hội An and Chợ L�
 summary: >-
   In Vietnam the name became xá xíu, and VnExpress says the meat originated in Guangdong
   (Quảng Đông). It found new homes — in hủ tiếu noodles, bánh bao buns, and as one of the fillings of bánh mì.
+media:
+  image:
+    src: /media/vietnam/thit-xa-xiu.jpg
+    alt: "Squares of home-made thịt xá xíu arranged in rows on a white plate."
+    credit: "Photo: Nguyen Thi Quynh Tram, CC BY 3.0, via Wikimedia Commons"
 timeline:
   - period: 15th century – 1778
     heading: Chinese trading towns
@@ -23,13 +28,15 @@ timeline:
       Chinese emigrants, according to Britannica. Neither source mentions char siu; they show
       where Chinese communities settled.
     sources: [unesco-hoian, britannica-cholon]
-  - period: 1950s
+  - period: "1958"
     heading: The Saigon sandwich
     body: >-
-      In the 1950s a distinctly Vietnamese style of sandwich developed in Saigon and became
-      a popular street food. Xá xíu is one of its popular fillings today, sold as bánh mì
-      xá xíu.
-    sources: [wiki-banhmi]
+      In 1958 a small family snack bar called Hoà Mã opened at 511 Nguyễn Đình Chiểu Street in
+      Saigon; Roads & Kingdoms calls it the birthplace of the modern bánh mì. The founder's
+      daughter says he shortened the baguette to about 20 centimetres and used less meat and
+      more vegetables, so that students, labourers and office workers could afford it.
+      Xá xíu is now one of the sandwich's fillings, sold as bánh mì xá xíu (VnExpress).
+    sources: [roadskingdoms-banhmi, vnexpress-oven]
   - period: Today
     heading: A Cantonese dish at home in Vietnam
     body: >-
@@ -42,6 +49,15 @@ swaps:
   - from: Packaged red colouring
     to: Ketchup (one home version)
     why: 'still red, "just not unnaturally red" (Wandering Chopsticks)'
+comparison:
+  reference: Cantonese char siu
+  local: Vietnamese xá xíu
+  rows:
+    - { feature: Name, reference: "叉燒, caa1 siu1 in Cantonese", local: "Xá xíu, the Cantonese sounds in Vietnamese spelling" }
+    - { feature: Colour, reference: "No red colouring in the 1959 Guangzhou recipe", local: "Often red; one home cook uses ketchup instead of packaged colouring" }
+    - { feature: Where it goes, reference: "Over rice, with noodles, in buns", local: "In hủ tiếu noodles, bánh bao buns and bánh mì" }
+    - { feature: Who makes it, reference: Roast-meat shops, local: "Hoa (ethnic Chinese) cooks, and home cooks with an oven" }
+  note: "The char siu column follows the Guangdong and Hong Kong stops; the xá xíu column follows VnExpress (2021), Vicky Pham and Wandering Chopsticks (2008)."
 sources:
   - id: unesco-hoian
     title: "Hoi An Ancient Town — UNESCO World Heritage Centre"
@@ -51,11 +67,11 @@ sources:
     title: "Cho Lon — Encyclopaedia Britannica"
     url: https://www.britannica.com/place/Cho-Lon
     type: encyclopedia
-  - id: wiki-banhmi
-    title: Bánh mì — Wikipedia
-    url: https://en.wikipedia.org/wiki/B%C3%A1nh_m%C3%AC
-    type: encyclopedia
-    note: General background on bánh mì; used for the 1950s Saigon date and the list of varieties.
+  - id: roadskingdoms-banhmi
+    title: "The Sandwich That Ate the World — Simon Stanley, Roads & Kingdoms (2016)"
+    url: https://roadsandkingdoms.com/2016/the-sandwich-that-ate-the-world/
+    type: article
+    note: Replaces the Wikipedia bánh mì article; visits the 1958 Hoà Mã site and the family that runs the shop today.
   - id: vnexpress-oven
     title: "Hướng dẫn làm thịt xá xíu bằng lò nướng — Bùi Thủy, VnExpress (2021)"
     url: https://vnexpress.net/cach-lam-thit-xa-xiu-bang-lo-nuong-4298427.html
@@ -73,4 +89,3 @@ todo:
   - When and where did xá xíu first go into bánh mì? (no source found yet)
   - Does the Nam Định fried pork noodle link in our planning doc connect to char siu?
   - "待查: which Hoa dialect groups (Cantonese, Teochew, Hokkien?) carried the dish; no source yet, kept off the page"
-  - Replace the Wikipedia bánh mì source with the original source it cites

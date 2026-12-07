@@ -1,0 +1,103 @@
+# Media stop: the "modern transmission" stage of the roadmap.
+order: 90
+status: final
+region: Seattle
+title: Legacy Shops in the TikTok Age
+coords: { lat: 47.5987, lng: -122.3245 } # Chinatown–International District
+route: media
+localName:
+  script: BBQ pork · 叉燒
+  latin: char siu
+  language: English / Cantonese
+  nameLink: "Kau Kau, the CID's oldest barbecue shop, took its name from Hawaiian (“good food”), for the founder's grandfather and great-grandfather who worked in Hawaiʻi's pineapple fields."
+era: 1974 to today
+carriers: Cantonese restaurant families, their longest-serving cooks, and social-media food critics
+migrationWave: "Two hand-offs: from an ageing first generation to the people who kept their kitchens going, and from word of mouth to TikTok"
+summary: >-
+  In Seattle's Chinatown–International District the char siu still comes from family
+  barbecue shops opened decades ago. Their founders are ageing or gone, some neighbours
+  have closed, and the newest way a shop is discovered is a TikTok review.
+media:
+  image:
+    src: /media/seattle/kau-kau-menu.jpg
+    alt: "The menu of Kau Kau BBQ Market & Restaurant on South King Street, Seattle, listing barbecued pork, spareribs, roast pig and duck in English and Chinese."
+    credit: "Photo: Gayest Frogs, public domain, via Wikimedia Commons (Kau Kau, 2023)"
+timeline:
+  - period: "1974"
+    heading: Kau Kau brings Chinese barbecue home
+    body: >-
+      Wai Chow Eng, who came to Seattle from Guangdong, opened Kau Kau BBQ Market &
+      Restaurant at South King Street and Maynard Avenue South. His daughter remembers the
+      family driving to Vancouver for Chinese barbecue because Seattle had none; Kau Kau
+      became Seattle's first Chinese barbecue eatery since the Second World War.
+    sources: [seattleglobalist-kaukau]
+  - period: 2003–2013
+    heading: The founder hands over
+    body: >-
+      Eng's daughter Lynn Eng-Chang and her husband Richard Chang took over the restaurant
+      in 2003. Even in retirement Eng came in every morning at ten and told his son-in-law
+      when the barbecue pork was “a tad off”. He died in January 2013, aged 83. The family
+      recipe, more than fifty years old, was never sold, even when a regular offered
+      $200,000 for it.
+    sources: [seattleglobalist-kaukau]
+  - period: "2024"
+    heading: The dishwasher becomes the owner
+    body: >-
+      Fifty years after he started at Kau Kau as a dishwasher, Hock Wo, 81, bought the
+      restaurant from the founding family in April 2024. His son says he had done every job,
+      from chopping vegetables to barbecuing; the family sold to their longest-serving
+      employee so that the staff and the dishes would stay the same.
+    sources: [nwasian-kaukau-2024]
+  - period: "2024"
+    heading: A TikTok review
+    body: >-
+      TikTok food critic Keith Lee, followed by more than 16.5 million people, rated King's
+      Barbeque House in the CID 9.5 out of 10 after ordering a whole duck he saw hanging in
+      the window. A shop that the neighbourhood had known for decades reached a national
+      audience in one short video.
+    sources: [nwasian-kings]
+  - period: 2023–2025
+    heading: Legacy shops without a next generation
+    body: >-
+      In the CID's Little Saigon, a jeweller told KUOW that many neighbouring shops closed
+      because their owners grew older and no next generation took over. In February 2025
+      Harbor City, a CID dim sum restaurant opened in 1988, closed after its owners could
+      not agree a new lease. Not every closure is about age, but every one takes a kitchen
+      and its recipes out of the neighbourhood.
+    sources: [kuow-legacy, nwasian-harborcity]
+comparison:
+  reference: Guangzhou, 1959 (published recipe)
+  local: Kau Kau, Seattle (family shop)
+  rows:
+    - { feature: Colour, reference: "Golden from maltose syrup; no red colouring in the ingredient list", local: "A crunchy, sweet red crust; the family says the red stands for good luck" }
+    - { feature: Who keeps the recipe, reference: "A state catering workshop, printed in a national recipe book", local: "A family recipe over fifty years old, never sold" }
+    - { feature: Who cooks it, reference: Workshop chefs, local: "The founder, then his daughter's family, now the cook who started as the dishwasher" }
+    - { feature: How people find it, reference: "A book printed in Beijing", local: "Word of mouth across generations, and now social video" }
+  note: The 1959 column follows the Guangdong stop's sources; the Kau Kau column follows the Seattle Globalist (2013) and Northwest Asian Weekly (2024).
+swaps:
+  - { from: A printed recipe, to: A family recipe kept in the kitchen, why: "Kau Kau's recipe has stayed with the shop for more than fifty years (Seattle Globalist)" }
+  - { from: Word of mouth, to: A TikTok rating, why: "one review put a CID barbecue shop in front of millions of viewers (Northwest Asian Weekly)" }
+sources:
+  - id: seattleglobalist-kaukau
+    title: "Wai Chow Eng leaves legacy of community — and delicious Chinese barbecue — Jessica Kamzan, Seattle Globalist (2013)"
+    url: https://seattleglobalist.com/2013/02/05/wai-chow-eng-leaves-legacy-in-seattles-chinatown-district/9856
+    type: article
+    note: Our own community in Seattle, and the local, human side of the roadmap.
+  - id: nwasian-kaukau-2024
+    title: "Once a dishwasher, now the owner of Kau Kau BBQ — Mahlon Meyer, Northwest Asian Weekly (2024)"
+    url: https://nwasianweekly.com/2024/04/once-a-dishwasher-now-the-owner-of-kau-kau-bbq/
+    type: article
+  - id: nwasian-kings
+    title: "CID's King's Barbeque House wins over food critic — Northwest Asian Weekly (2024)"
+    url: https://nwasianweekly.com/2024/11/cids-kings-barbeque-house-wins-over-food-critic/
+    type: article
+    note: The "modern transmission" stage — social media instead of diaries and documentaries.
+  - id: kuow-legacy
+    title: "For family-run businesses in Seattle's Little Saigon, the next generation holds the keys — Noel Gasca and Alexa Strabuk, KUOW / International Examiner (2023)"
+    url: https://www.kuow.org/business/2023-09-15/for-family-run-businesses-in-seattle-s-little-saigon-the-next-generation-holds-the-keys
+    type: article
+  - id: nwasian-harborcity
+    title: "Harbor City dim sum restaurant to close after almost 40 years — Northwest Asian Weekly (2025)"
+    url: https://nwasianweekly.com/2025/02/harbor-city-dim-sum-restaurant-to-close-after-almost-40-years/
+    type: article
+todo: []

@@ -1,5 +1,5 @@
 order: 20
-status: draft
+status: final
 region: Malaysia
 title: Char Siew on Dry Wantan Mee
 coords: { lat: 3.139, lng: 101.6869 } # Kuala Lumpur
@@ -16,6 +16,11 @@ summary: >-
   Cantonese migrants helped build early Kuala Lumpur, and char siew became part of
   everyday Malaysian Chinese food, eaten with rice and sliced over dry, soy-dressed wantan
   mee.
+media:
+  image:
+    src: /media/malaysia/char-siew-wantan-mee.jpg
+    alt: "A plate of dry wantan mee topped with red-edged char siew and greens, with a bowl of wonton soup on the side, at a hawker table in Malaysia."
+    credit: "Photo: Brownc, CC BY-SA 3.0, via Wikimedia Commons"
 timeline:
   - period: 19th century – 1930s
     heading: The Cantonese in early Kuala Lumpur
@@ -49,6 +54,10 @@ comparison:
     - { feature: Dressing, reference: A fragrant broth, local: "Dark soy sauces and lard; the soy sauce is caramelised, darker and sweeter" }
     - { feature: Toppings, reference: "Often a leafy green such as gai lan or choi sum", local: "Usually super lean char siew and blanched choi sum" }
   note: Based on the SCMP comparison (2019) and Malay Mail (2015); styles vary by shop and state.
+swaps:
+  - { from: Wontons in broth, to: Dry noodles tossed in dark soy and lard, why: "the way many Malaysians eat wantan mee (Malay Mail; SCMP)" }
+  - { from: Char siu with fat running through it, to: Super lean char siew, why: "what an Ipoh noodle maker says Malaysians usually add (SCMP)" }
+  - { from: A lacquered glaze, to: An almost blackened, caramelised crust, why: "the style Malay Mail's KL guide is written for (Malay Mail)" }
 sources:
   - id: um-cantonese-kl
     title: "Wen Wei & Danny Wong Tze Ken, 'The Development of Cantonese Chinese Community in the Klang Valley, 1860-1941', Journal of Chinese Literature and Culture (University of Malaya), vol. 8, no. 1 (2020), pp. 1-24"

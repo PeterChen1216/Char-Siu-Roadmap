@@ -1,5 +1,5 @@
 order: 50
-status: draft
+status: final
 region: Japan
 title: From Char Siu to Chāshū
 coords: { lat: 35.44, lng: 139.65 } # Yokohama: Japan's first Chinese restaurant opened here in 1870 (maff-ramen)
@@ -8,11 +8,15 @@ localName:
   script: チャーシュー（叉焼）
   latin: chāshū
   language: Japanese
-  nameLink: The name preserves a connection to Chinese barbecue pork.
+  nameLink: "The katakana spells out the Chinese name 叉焼; because most Japanese chāshū is simmered rather than roasted, it is also called nibuta (煮豚), “simmered pork”."
 summary: >-
   In Japan, char siu developed into chāshū. The name preserves a connection to Chinese
   barbecue pork, while a common Japanese preparation uses slow braising.
 media:
+  image:
+    src: /media/japan/chashu-ramen.jpg
+    alt: "A bowl of ramen with two large round slices of rolled chāshū, halved soft-boiled eggs, spring onion and sheets of nori."
+    credit: "Photo: Ceeseven, CC BY-SA 4.0, via Wikimedia Commons"
   video:
     url: https://www.youtube.com/shorts/xv4ucBJS0S0
     caption: Japanese chāshū

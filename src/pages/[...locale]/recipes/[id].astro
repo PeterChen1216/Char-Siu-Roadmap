@@ -7,22 +7,23 @@
  * link to the recipe's stop.
  * Prints as a plain black-on-white recipe (nav, footer and extras hidden).
  */
-import { getCollection, type CollectionEntry } from 'astro:content';
-import Base from '../../layouts/Base.astro';
-import Kicker from '../../components/ui/Kicker.astro';
-import Badge from '../../components/ui/Badge.astro';
-import Button from '../../components/ui/Button.astro';
-import Card from '../../components/ui/Card.astro';
-import Ornament from '../../components/ui/Ornament.astro';
-import RecipeToolbar from '../../components/recipe/RecipeToolbar.astro';
-import RecipeHeading from '../../components/recipe/RecipeHeading.astro';
-import KeyFacts from '../../components/recipe/KeyFacts.astro';
-import IngredientList from '../../components/recipe/IngredientList.astro';
-import StepList from '../../components/recipe/StepList.astro';
-import SourceLine from '../../components/recipe/SourceLine.astro';
-import ScriptText from '../../components/recipe/ScriptText.astro';
-import { withBase } from '../../lib/site';
-import { catalogueNo, getOrderedStops } from '../../components/stop/stops';
+import Base from '../../../layouts/Base.astro';
+import Kicker from '../../../components/ui/Kicker.astro';
+import Badge from '../../../components/ui/Badge.astro';
+import Button from '../../../components/ui/Button.astro';
+import Card from '../../../components/ui/Card.astro';
+import Ornament from '../../../components/ui/Ornament.astro';
+import RecipeToolbar from '../../../components/recipe/RecipeToolbar.astro';
+import RecipeHeading from '../../../components/recipe/RecipeHeading.astro';
+import KeyFacts from '../../../components/recipe/KeyFacts.astro';
+import IngredientList from '../../../components/recipe/IngredientList.astro';
+import StepList from '../../../components/recipe/StepList.astro';
+import SourceLine from '../../../components/recipe/SourceLine.astro';
+import ScriptText from '../../../components/recipe/ScriptText.astro';
+import { withBase } from '../../../lib/site';
+import { catalogueNo, getOrderedStops, getRecipes } from '../../../components/stop/stops';
+import { getLocale, localeParams } from '../../../i18n/locale';
+import { t } from '../../../i18n/ui';
 import {
   isLink,
   langForLanguage,
@@ -32,14 +33,15 @@ import {
   servesParts,
   servesText,
   splitLocalName,
-} from '../../components/recipe/recipe-utils';
+} from '../../../components/recipe/recipe-utils';
 
 export async function getStaticPaths() {
-  const recipes = await getCollection('recipes');
-  return recipes.map((recipe) => ({ params: { id: recipe.id }, props: { recipe } }));
+  const recipes = await getRecipes();
+  return localeParams().flatMap(({ params }) => recipes.map((recipe) => ({ params: { ...params, id: recipe.id } })));
 }
 
-const { recipe } = Astro.props as { recipe: CollectionEntry<'recipes'> };
+// Looked up here, not passed as props, so the recipe comes in the page's own language.
+const recipe = (await getRecipes()).find((r) => r.id === Astro.params.id)!;
 const d = recipe.data;
 
 const stops = await getOrderedStops();
@@ -54,19 +56,25 @@ const local = d.localName ? splitLocalName(d.localName) : undefined;
 const changedIngredients = d.ingredients.filter((i) => i.changed).length;
 const changedSteps = d.steps.filter((s) => s.changed).length;
 const hasChanges = changedIngredients + changedSteps > 0;
+const en = getLocale() === 'en';
+// English counts read "1 step" / "5 steps"; the Chinese pages use one form for any count
+const count = (n: number, noun: 'ingredient' | 'step') => (en ? plural(n, noun) : t(`{n} ${noun}s`, { n }));
 const changedValue = isReference
-  ? 'None: this is the Cantonese reference'
+  ? t('None: this is the Cantonese reference')
   : hasChanges
-    ? [changedIngredients && plural(changedIngredients, 'ingredient'), changedSteps && plural(changedSteps, 'step')]
+    ? [changedIngredients && count(changedIngredients, 'ingredient'), changedSteps && count(changedSteps, 'step')]
         .filter(Boolean)
-        .join(', ')
-    : 'None marked';
+        .join(t(', '))
+    : t('None marked');
+// a translated `serves` is already a whole phrase ("4 人份"), so it is not split into a verb and a count
+const serves = d.serves ? (en ? servesParts(d.serves) : { label: t('Serves'), value: d.serves }) : undefined;
+const servesNote = d.serves ? (en ? servesText(d.serves) : d.serves) : undefined;
 
 const facts = [
-  ...(d.serves ? [servesParts(d.serves)] : []),
-  { label: 'Ingredients', value: String(d.ingredients.length) },
-  { label: 'Steps', value: String(d.steps.length) },
-  { label: 'Changed from Cantonese', value: changedValue },
+  ...(serves ? [serves] : []),
+  { label: t('Ingredients'), value: String(d.ingredients.length) },
+  { label: t('Steps'), value: String(d.steps.length) },
+  { label: t('Changed from Cantonese'), value: changedValue },
 ];
 
 // interactiveGame: a URL/path links out, "#anchor" is a placeholder for a game on this page
@@ -74,7 +82,12 @@ const game = d.interactiveGame?.trim();
 const gameIsLink = game ? isLink(game) : false;
 const gameAnchor = game?.startsWith('#') ? game.slice(1) : undefined;
 
-const description = `${d.name}: ${plural(d.ingredients.length, 'ingredient')} and ${plural(d.steps.length, 'step')}, adapted from ${d.origin.title}.`;
+const description = t('{name}: {ingredients} and {steps}, adapted from {origin}.', {
+  name: d.name,
+  ingredients: count(d.ingredients.length, 'ingredient'),
+  steps: count(d.steps.length, 'step'),
+  origin: d.origin.title,
+});
 ---
 
 <Base title={d.name} description={description}>
@@ -83,7 +96,7 @@ const description = `${d.name}: ${plural(d.ingredients.length, 'ingredient')} an
 
     <header class="recipe__head">
       <div class="recipe__intro">
-        <Kicker>Recipe{region && ` · ${region}`}</Kicker>
+        <Kicker>{t('Recipe')}{region && ` · ${region}`}</Kicker>
         <h1 id="recipe-title" class="recipe__title t-h1"><ScriptText text={d.name} lang={lang} /></h1>
         {
           local && (
@@ -96,7 +109,7 @@ const description = `${d.name}: ${plural(d.ingredients.length, 'ingredient')} an
           )
         }
         <SourceLine class="recipe__source">
-          Adapted from{' '}
+          {t('Adapted from')}{' '}
           {
             d.origin.url ? (
               <a href={d.origin.url} rel="noopener">
@@ -105,7 +118,7 @@ const description = `${d.name}: ${plural(d.ingredients.length, 'ingredient')} an
             ) : (
               <ScriptText text={d.origin.title} lang={lang} />
             )
-          }.
+          }{t('.')}
         </SourceLine>
       </div>
       <Ornament name="window-flower" size={160} class="recipe__flower" />
@@ -117,12 +130,12 @@ const description = `${d.name}: ${plural(d.ingredients.length, 'ingredient')} an
 
     <div class="recipe__body">
       <section class="recipe__ingredients" aria-labelledby="ingredients-title">
-        <RecipeHeading id="ingredients-title" title="Ingredients" note={d.serves ? servesText(d.serves) : undefined} />
+        <RecipeHeading id="ingredients-title" title={t('Ingredients')} note={servesNote} />
         {
           hasChanges && (
             <p class="recipe__legend t-caption">
-              <Badge tone="olive">Changed</Badge>
-              <span>differs from the Cantonese original</span>
+              <Badge tone="olive">{t('Changed')}</Badge>
+              <span>{t('differs from the Cantonese original')}</span>
             </p>
           )
         }
@@ -130,21 +143,21 @@ const description = `${d.name}: ${plural(d.ingredients.length, 'ingredient')} an
       </section>
 
       <section class="recipe__method" aria-labelledby="method-title">
-        <RecipeHeading id="method-title" title="Method" note={plural(d.steps.length, 'step')} />
+        <RecipeHeading id="method-title" title={t('Method')} note={count(d.steps.length, 'step')} />
         <StepList steps={d.steps} lang={lang} class="recipe__steps" />
 
         {
           game && (
             <aside id={gameAnchor} class="recipe__game" aria-labelledby="game-title">
               <p id="game-title" class="recipe__game-label t-mono-label">
-                Recipe Lab
+                {t('Recipe Lab')}
               </p>
               {gameIsLink ? (
                 <Button href={game} variant="primary" size="sm" arrow>
-                  Try the Recipe Lab
+                  {t('Try the Recipe Lab')}
                 </Button>
               ) : gameAnchor ? (
-                <p class="recipe__game-text t-small">The Recipe Lab for this recipe is coming soon.</p>
+                <p class="recipe__game-text t-small">{t('The Recipe Lab for this recipe is coming soon.')}</p>
               ) : (
                 <p class="recipe__game-text t-small">
                   <ScriptText text={game} lang={lang} />
@@ -158,7 +171,7 @@ const description = `${d.name}: ${plural(d.ingredients.length, 'ingredient')} an
           d.origin.note && (
             <section class="recipe__about" aria-labelledby="about-source-title">
               <h2 id="about-source-title" class="recipe__about-title t-mono-label">
-                About this source
+                {t('About this source')}
               </h2>
               {noteParagraphs(d.origin.note).map((runs) => (
                 <p class="recipe__about-text t-small">
@@ -179,7 +192,7 @@ const description = `${d.name}: ${plural(d.ingredients.length, 'ingredient')} an
           stop && (
             <Card as="aside" padding="lg" class="recipe__stop" aria-labelledby="stop-title">
               <Kicker tone="secondary">
-                On the route{number && ` · Stop ${number}`} · {region}
+                {t('On the route')}{number && ` · ${t('Stop {no}', { no: number })}`} · {region}
               </Kicker>
               <h2 id="stop-title" class="recipe__stop-title t-h3">
                 <ScriptText text={stop.data.title} lang={lang} />
@@ -189,10 +202,10 @@ const description = `${d.name}: ${plural(d.ingredients.length, 'ingredient')} an
               </p>
               <div class="recipe__stop-actions">
                 <Button href={withBase(`/stops/${stop.id}/`)} variant="secondary" arrow>
-                  Visit the {regionAfterThe(stop.data.region)} stop
+                  {en ? `Visit the ${regionAfterThe(stop.data.region)} stop` : t('Visit the {region} stop', { region: stop.data.region })}
                 </Button>
                 <Button href={withBase('/recipes/')} variant="text">
-                  All recipes
+                  {t('All recipes')}
                 </Button>
               </div>
             </Card>

@@ -534,9 +534,10 @@ test('reader problems in the still views do not grow (selected name, selected do
       }
     }
   }
-  // Counts when this test was written (of 4 sizes x 70 views x 9 selections = 2520). Lower is better:
-  // if a change brings one down, lower its limit here too.
-  const limit = { selNameOnPlate: 0, selDotCovered: 0, stemHidden: 172 };
+  // Counts when this test was written (of 4 sizes x 70 views x 9 selections = 2520: stemHidden 172, 6.8%),
+  // re-measured when the Seattle stop was added (x 10 selections = 2800: stemHidden 196, 7.0%; its dot sits
+  // a few px from Richmond on the small globes). Lower is better: if a change brings one down, lower its limit here too.
+  const limit = { selNameOnPlate: 0, selDotCovered: 0, stemHidden: 196 };
   t.diagnostic(JSON.stringify(count));
   for (const k of Object.keys(limit)) assert.ok(count[k] <= limit[k], `${k}: ${count[k]} (was ${limit[k]})`);
 });

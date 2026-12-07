@@ -8,6 +8,7 @@
  * Props
  * - sources: { id, title, url?, type?, note? }[]
  */
+import { t } from '../../i18n/ui';
 import Badge from '../ui/Badge.astro';
 import MixedText from './MixedText.astro';
 
@@ -36,8 +37,8 @@ const { sources } = Astro.props;
           </p>
           {(source.type || !source.url) && (
             <p class="source__meta">
-              {source.type && <Badge tone="outline">{source.type}</Badge>}
-              {!source.url && <span class="source__nolink t-caption">No link yet</span>}
+              {source.type && <Badge tone="outline">{t(source.type)}</Badge>}
+              {!source.url && <span class="source__nolink t-caption">{t('No link yet')}</span>}
             </p>
           )}
           {source.note && (

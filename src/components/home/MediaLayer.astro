@@ -8,6 +8,8 @@ import SectionHeader from '../ui/SectionHeader.astro';
 import Card from '../ui/Card.astro';
 import Badge from '../ui/Badge.astro';
 import HanText from './HanText.astro';
+import Tr from '../ui/Tr.astro';
+import { t } from '../../i18n/ui';
 
 interface MediaItem {
   href: string;
@@ -19,17 +21,17 @@ interface MediaItem {
 const items: MediaItem[] = [
   {
     href: 'https://www.youtube.com/watch?v=zkCoAKTbHpQ',
-    type: 'Video',
+    type: t('Video'),
     year: '2021',
     title: 'Made With Lau, “Char Siu (叉燒) - My dad\'s recipe for Chinese BBQ Pork!”',
-    meta: 'YouTube · 5.39 M views as of 29 Nov 2026',
+    meta: t('YouTube · {views} views as of 29 Nov 2026', { views: '5.39 M' }),
   },
   {
     href: 'https://www.youtube.com/watch?v=kJDehF9Ovig',
-    type: 'Video',
+    type: t('Video'),
     year: '2024',
     title: 'Mark Wiens, “Extreme BBQ in Hong Kong!! Juiciest Char Siu + Michelin Star Roast Goose!”',
-    meta: 'YouTube · 1.35 M views as of 29 Nov 2026',
+    meta: t('YouTube · {views} views as of 29 Nov 2026', { views: '1.35 M' }),
   },
 ];
 ---
@@ -37,9 +39,9 @@ const items: MediaItem[] = [
 <section id="media-layer" class="media wrap" aria-labelledby="media-layer-title">
   <SectionHeader
     id="media-layer-title"
-    kicker="Media layer"
-    title="The taste also travelled without the cook"
-    intro="Films and feeds carried char siu too."
+    kicker={t('Media layer')}
+    title={t('The taste also travelled without the cook')}
+    intro={t('Films and feeds carried char siu too.')}
   />
 
   <div class="media__row">
@@ -62,7 +64,9 @@ const items: MediaItem[] = [
       }
     </ul>
     <p class="media__film-note t-mono-caption">
-      Film: The God of Cookery <span lang="zh-HK">食神</span> (1996) — see the title card at the top of the page.
+      <Tr k="Film: The God of Cookery 食神 (1996) — see the title card at the top of the page.">
+        Film: The God of Cookery <span lang="zh-HK">食神</span> (1996) — see the title card at the top of the page.
+      </Tr>
     </p>
   </div>
 </section>

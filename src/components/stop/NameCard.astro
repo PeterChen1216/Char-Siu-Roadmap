@@ -15,6 +15,7 @@
  * - badge: string
  * - places: { region: string; no: string; href: string }[]
  */
+import { t } from '../../i18n/ui';
 import Card from '../ui/Card.astro';
 import Badge from '../ui/Badge.astro';
 import IconLink from './IconLink.astro';
@@ -33,7 +34,7 @@ interface Props {
 }
 const { script, language, latin, nameLink, story, badge, places } = Astro.props;
 const single = places.length === 1 ? places[0] : undefined;
-const stopsLabel = single ? `Stop ${single.no}` : `Stops ${places.map((p) => p.no).join(' & ')}`;
+const stopsLabel = single ? t('Stop {no}', { no: single.no }) : t('Stops {nos}', { nos: places.map((p) => p.no).join(' & ') });
 ---
 
 <Card as="article" interactive={Boolean(single)} class="name-card">
@@ -42,7 +43,7 @@ const stopsLabel = single ? `Stop ${single.no}` : `Stops ${places.map((p) => p.n
     <LocalName script={script} language={language} />
   </h2>
   <p class="name-card__roman t-mono-caption">
-    {latin && <span>{latin} · </span>}{language}
+    {latin && <span>{latin} · </span>}{t(language)}
   </p>
   {
     nameLink ? (
@@ -65,7 +66,7 @@ const stopsLabel = single ? `Stop ${single.no}` : `Stops ${places.map((p) => p.n
           <p class="name-card__place t-caption">
             {single.region} · {stopsLabel}
           </p>
-          <IconLink direction="next" href={single.href} label={`Open stop: ${single.region}`} stretched />
+          <IconLink direction="next" href={single.href} label={t('Open stop: {region}', { region: single.region })} stretched />
         </>
       ) : (
         <p class="name-card__place t-caption">

@@ -133,7 +133,7 @@ export const LAB_OPTIONS: { [F in LabField]: readonly LabOption<F>[] } = {
     { field: 'marinate', slug: '48h', label: '48 hours', short: '48 h' },
   ],
   method: [
-    { field: 'method', slug: 'hang-roast', label: 'Hang-roast', short: 'hang-roast' }, // Cantonese term still to be checked
+    { field: 'method', slug: 'hang-roast', label: 'Hang-roast', short: 'hang-roast' }, // 掛爐燒 is 待查 in the design doc: English only until checked
     { field: 'method', slug: 'oven-roast', label: 'Oven-roast', short: 'oven', zh: zh('焗爐燒') },
     { field: 'method', slug: 'simmer', label: 'Simmer in soy sauce', short: 'simmer', zh: zh('豉油煮') },
     { field: 'method', slug: 'braise', label: 'Braise', short: 'braise', zh: zh('炆') },

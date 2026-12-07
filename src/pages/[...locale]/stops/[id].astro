@@ -5,49 +5,44 @@
  * kitchen swaps, recipes, sources, the dev-only research to-do list and the
  * previous / next pager. Sections without content in the YAML are left out.
  */
-import { getCollection } from 'astro:content';
-import Base from '../../layouts/Base.astro';
-import SectionHeader from '../../components/ui/SectionHeader.astro';
-import Ornament from '../../components/ui/Ornament.astro';
-import StopTopBar from '../../components/stop/StopTopBar.astro';
-import StopHero from '../../components/stop/StopHero.astro';
-import FactStrip from '../../components/stop/FactStrip.astro';
-import StoryList from '../../components/stop/StoryList.astro';
-import CompareTable from '../../components/stop/CompareTable.astro';
-import SwapList from '../../components/stop/SwapList.astro';
-import RecipeCard from '../../components/stop/RecipeCard.astro';
-import SourceList from '../../components/stop/SourceList.astro';
-import StopPager from '../../components/stop/StopPager.astro';
-import MixedText from '../../components/stop/MixedText.astro';
+import { t } from '../../../i18n/ui';
+import Base from '../../../layouts/Base.astro';
+import SectionHeader from '../../../components/ui/SectionHeader.astro';
+import Ornament from '../../../components/ui/Ornament.astro';
+import StopTopBar from '../../../components/stop/StopTopBar.astro';
+import StopHero from '../../../components/stop/StopHero.astro';
+import FactStrip from '../../../components/stop/FactStrip.astro';
+import StoryList from '../../../components/stop/StoryList.astro';
+import CompareTable from '../../../components/stop/CompareTable.astro';
+import SwapList from '../../../components/stop/SwapList.astro';
+import RecipeCard from '../../../components/stop/RecipeCard.astro';
+import SourceList from '../../../components/stop/SourceList.astro';
+import StopPager from '../../../components/stop/StopPager.astro';
+import MixedText from '../../../components/stop/MixedText.astro';
 import {
   getOrderedStops,
+  getRecipes,
   catalogueNo,
   neighbours,
   regionZh,
   ROUTE_NOTES,
   type Stop,
-} from '../../components/stop/stops';
-import { withBase } from '../../lib/site';
+} from '../../../components/stop/stops';
+import { withBase } from '../../../lib/site';
+import { localeParams } from '../../../i18n/locale';
 
 export async function getStaticPaths() {
   const stops = await getOrderedStops();
-  return stops.map((stop, index) => {
-    const { prev, next } = neighbours(stops, index);
-    return {
-      params: { id: stop.id },
-      props: { stop, index, prev, next, lastIndex: stops.length - 1 },
-    };
-  });
+  return localeParams().flatMap(({ params }) => stops.map((stop) => ({ params: { ...params, id: stop.id } })));
 }
 
-interface Props {
-  stop: Stop;
-  index: number;
-  prev?: Stop;
-  next?: Stop;
-  lastIndex: number;
-}
-const { stop, index, prev, next, lastIndex } = Astro.props;
+// Looked up here, not passed as props: getStaticPaths runs once, before any locale is set, and the
+// stop's text has to come in the page's own language.
+const stops = await getOrderedStops();
+const index = stops.findIndex((s) => s.id === Astro.params.id);
+const stop: Stop = stops[index];
+const { prev, next } = neighbours(stops, index);
+const lastIndex = stops.length - 1;
 const d = stop.data;
 const no = catalogueNo(index);
 const prevNo = catalogueNo(index - 1);
@@ -55,13 +50,13 @@ const nextNo = catalogueNo(index + 1);
 const stopHref = (s: Stop) => withBase(`/stops/${s.id}/`);
 
 const sourceIndex = new Map(d.sources.map((s, i) => [s.id, { n: i + 1, title: s.title }]));
-const recipes = (await getCollection('recipes')).filter((r) => r.data.stop.id === stop.id);
+const recipes = (await getRecipes()).filter((r) => r.data.stop.id === stop.id);
 
 const facts = [
-  d.era && { label: 'When', value: d.era },
-  d.carriers && { label: 'Who carried it', value: d.carriers },
-  d.migrationWave && { label: 'Migration wave', value: d.migrationWave },
-  { label: 'Route', value: ROUTE_NOTES[d.route] },
+  d.era && { label: t('When'), value: d.era },
+  d.carriers && { label: t('Who carried it'), value: d.carriers },
+  d.migrationWave && { label: t('Migration wave'), value: d.migrationWave },
+  { label: t('Route'), value: ROUTE_NOTES[d.route] },
 ].filter((f): f is { label: string; value: string } => Boolean(f));
 
 // with both a video and an image, the video leads the hero and the image opens the story
@@ -86,7 +81,7 @@ const extraImage = d.media.video && d.media.image ? d.media.image : undefined;
       <StopHero stop={stop} no={no} regionZh={regionZh(stop.id)} />
     </header>
 
-    <section class="wrap stop__facts" aria-label="Key facts">
+    <section class="wrap stop__facts" aria-label={t('Key facts')}>
       <FactStrip facts={facts} />
     </section>
 
@@ -94,7 +89,7 @@ const extraImage = d.media.video && d.media.image ? d.media.image : undefined;
       (d.timeline.length > 0 || extraImage) && (
         <section class="wrap section stop__section" aria-labelledby="story">
           <Ornament name="divider" class="stop__divider" />
-          <SectionHeader as="h2" size="h2" id="story" kicker="The story" title="How it got here" />
+          <SectionHeader as="h2" size="h2" id="story" kicker={t('The story')} title={t('How it got here')} />
           {extraImage && (
             <figure class="stop__figure">
               <img src={withBase(extraImage.src)} alt={extraImage.alt} loading="lazy" decoding="async" />
@@ -113,9 +108,9 @@ const extraImage = d.media.video && d.media.image ? d.media.image : undefined;
             as="h2"
             size="h2"
             id="compare"
-            kicker="Side by side"
-            title="How does it compare?"
-            intro={`${d.comparison.local} next to ${d.comparison.reference}, feature by feature.`}
+            kicker={t('Side by side')}
+            title={t('How does it compare?')}
+            intro={t('{a} next to {b}, feature by feature.', { a: d.comparison.local, b: d.comparison.reference })}
           />
           <CompareTable comparison={d.comparison} region={d.region} />
         </section>
@@ -129,9 +124,9 @@ const extraImage = d.media.video && d.media.image ? d.media.image : undefined;
             as="h2"
             size="h2"
             id="swaps"
-            kicker="In the kitchen"
-            title="What changed in the kitchen"
-            intro="Ingredients and techniques that local cooks swapped, from the Cantonese way to theirs."
+            kicker={t('In the kitchen')}
+            title={t('What changed in the kitchen')}
+            intro={t('Ingredients and techniques that local cooks swapped, from the Cantonese way to theirs.')}
           />
           <SwapList swaps={d.swaps} />
         </section>
@@ -141,7 +136,7 @@ const extraImage = d.media.video && d.media.image ? d.media.image : undefined;
     {
       recipes.length > 0 && (
         <section class="wrap section stop__section" aria-labelledby="recipes">
-          <SectionHeader as="h2" size="h2" id="recipes" kicker="Cook it" title="Recipes from here" />
+          <SectionHeader as="h2" size="h2" id="recipes" kicker={t('Cook it')} title={t('Recipes from here')} />
           <ul class="stop__recipes" role="list">
             {recipes.map((recipe) => (
               <li>
@@ -160,9 +155,9 @@ const extraImage = d.media.video && d.media.image ? d.media.image : undefined;
             as="h2"
             size="h2"
             id="sources-title"
-            kicker="Sources"
-            title="Where this comes from"
-            intro="Numbers in the story point here. Some sources carry a short note on what they cover."
+            kicker={t('Sources')}
+            title={t('Where this comes from')}
+            intro={t('Numbers in the story point here. Some sources carry a short note on what they cover.')}
           />
           <SourceList sources={d.sources} />
         </section>
@@ -176,9 +171,9 @@ const extraImage = d.media.video && d.media.image ? d.media.image : undefined;
             Research to-do <span class="t-caption">(only visible in dev)</span>
           </h2>
           <ul class="t-small">
-            {d.todo.map((t) => (
+            {d.todo.map((item) => (
               <li>
-                <MixedText text={t} />
+                <MixedText text={item} />
               </li>
             ))}
           </ul>

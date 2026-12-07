@@ -14,6 +14,7 @@
  * - prev?: { href, label }       label is the accessible name, e.g. "03 · Vietnam"
  * - next?: { href, label }
  */
+import { t } from '../../i18n/ui';
 import IconLink from './IconLink.astro';
 import { withBase } from '../../lib/site';
 
@@ -34,24 +35,24 @@ const { region, no, last, position, count, prev, next } = Astro.props;
 ---
 
 <div class="stop-topbar">
-  <nav class="crumbs t-small" aria-label="Breadcrumb">
+  <nav class="crumbs t-small" aria-label={t('Breadcrumb')}>
     <ol>
-      <li><a href={withBase('/map/')}>Map</a></li>
+      <li><a href={withBase('/map/')}>{t('Map')}</a></li>
       <li aria-current="page">{region}</li>
     </ol>
   </nav>
 
-  <nav class="stepper" aria-label="Stops in order">
+  <nav class="stepper" aria-label={t('Stops in order')}>
     <IconLink
       direction="previous"
       href={prev?.href}
-      label={prev ? `Previous stop: ${prev.label}` : 'No previous stop'}
+      label={prev ? t('Previous stop: {label}', { label: prev.label }) : t('No previous stop')}
     />
     <p class="stepper__count t-mono-caption">
       <span aria-hidden="true">{no} / {last}</span>
-      <span class="sr-only">Stop {no}, {position} of {count} stops</span>
+      <span class="sr-only">{t('Stop {no}, {position} of {count} stops', { no, position, count })}</span>
     </p>
-    <IconLink direction="next" href={next?.href} label={next ? `Next stop: ${next.label}` : 'No next stop'} />
+    <IconLink direction="next" href={next?.href} label={next ? t('Next stop: {label}', { label: next.label }) : t('No next stop')} />
   </nav>
 </div>
 

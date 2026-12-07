@@ -4,8 +4,8 @@
  * `astro:content` throws when it ends up in a client bundle. Pass the result to the
  * island as a prop; LabStop is plain JSON.
  */
-import { getCollection } from 'astro:content';
 import { withBase } from '../../lib/site';
+import { getOrderedStops, getRecipes } from '../stop/stops';
 import { buildLabStops, toClientStop, type LabStop } from './lab-data.ts';
 
 /**
@@ -15,6 +15,6 @@ import { buildLabStops, toClientStop, type LabStop } from './lab-data.ts';
  * links travel in the page's props. The full records come from buildLabStops() in lab-data.ts.
  */
 export async function getLabStops(): Promise<LabStop[]> {
-  const [stops, recipes] = await Promise.all([getCollection('stops'), getCollection('recipes')]);
+  const [stops, recipes] = await Promise.all([getOrderedStops(), getRecipes()]);
   return buildLabStops(stops, recipes, withBase).map(toClientStop);
 }

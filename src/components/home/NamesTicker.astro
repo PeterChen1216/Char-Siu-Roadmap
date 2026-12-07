@@ -5,6 +5,7 @@
  * separator never ends a line and each new line opens with one.
  * Each name carries its language so the right script face applies.
  */
+import { t } from '../../i18n/ui';
 interface Name {
   text: string;
   lang?: string;
@@ -20,7 +21,7 @@ const names: Name[] = [
 ];
 ---
 
-<ul class="ticker" aria-label="Local names along the route">
+<ul class="ticker" aria-label={t('Local names along the route')}>
   {
     names.map((name, i) => (
       <li class="ticker__item">

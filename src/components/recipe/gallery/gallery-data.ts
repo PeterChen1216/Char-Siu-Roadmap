@@ -16,8 +16,8 @@
  * lettering disagree with the label. (The NN in the art file names is only the Figma cover
  * number and is not shown.)
  */
-import { getCollection, type CollectionEntry } from 'astro:content';
-import { catalogueNo, getOrderedStops } from '../../stop/stops';
+import type { CollectionEntry } from 'astro:content';
+import { catalogueNo, getOrderedStops, getRecipes } from '../../stop/stops';
 
 /** A run of lettering in another language or script. `lang` picks the :lang() font. */
 export interface LocalText {
@@ -202,6 +202,20 @@ const COVERS: Record<string, Omit<GalleryCover, 'stopId'>> = {
     },
     hang: { tilt: { desktop: -1, phone: -1 }, twine: { desktop: 40, phone: 40 } },
   },
+  seattle: {
+    art: art('09', 'seattle'),
+    alt: 'A dark green cookbook cover showing a barbecue shopfront under a scalloped red awning: strips of char siu hang on hooks in the window, and beside the door a phone screen shows a play button.',
+    ground: 'dark',
+    type: {
+      series: SERIES,
+      cities: 'Chinatown–International District',
+      place: 'Seattle',
+      placeLocal: { text: '西雅圖', lang: 'zh-HK' },
+      dish: { text: 'BBQ pork' },
+      dishLocal: { text: '叉燒', lang: 'zh-HK' },
+    },
+    hang: { tilt: { desktop: 2.5, phone: 2 }, twine: { desktop: 56, phone: 32 } },
+  },
 };
 
 /** Every cover, keyed by stop id (the key is also the cover's `stopId`). */
@@ -242,7 +256,7 @@ export interface GalleryItem {
  */
 export async function getGalleryItems(): Promise<GalleryItem[]> {
   const stops = await getOrderedStops();
-  const recipes = (await getCollection('recipes')).sort((a, b) => a.data.name.localeCompare(b.data.name));
+  const recipes = (await getRecipes()).sort((a, b) => a.data.name.localeCompare(b.data.name));
   return stops.flatMap((stop, index) => {
     const cover = GALLERY_COVERS[stop.id];
     const no = catalogueNo(index);

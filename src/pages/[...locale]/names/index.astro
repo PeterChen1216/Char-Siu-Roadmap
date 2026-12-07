@@ -5,20 +5,25 @@
  * (叉燒 in Guangdong and Hong Kong) share one card. Ends with the dashed
  * "Know another name?" card, which points to the project's GitHub issues.
  */
-import Base from '../../layouts/Base.astro';
-import SectionHeader from '../../components/ui/SectionHeader.astro';
-import Button from '../../components/ui/Button.astro';
-import Ornament from '../../components/ui/Ornament.astro';
-import NameCard from '../../components/stop/NameCard.astro';
-import NameSuggestCard from '../../components/stop/NameSuggestCard.astro';
-import { getOrderedStops, catalogueNo, type Route } from '../../components/stop/stops';
-import { ISSUES_URL, withBase } from '../../lib/site';
+import { t } from '../../../i18n/ui';
+import Base from '../../../layouts/Base.astro';
+import SectionHeader from '../../../components/ui/SectionHeader.astro';
+import Button from '../../../components/ui/Button.astro';
+import Ornament from '../../../components/ui/Ornament.astro';
+import NameCard from '../../../components/stop/NameCard.astro';
+import NameSuggestCard from '../../../components/stop/NameSuggestCard.astro';
+import { getOrderedStops, catalogueNo, type Route } from '../../../components/stop/stops';
+import { ISSUES_URL, withBase } from '../../../lib/site';
+import { getLocale, localeParams } from '../../../i18n/locale';
+
+/** Built once per locale: /, /zh-hans/, /yue/. */
+export const getStaticPaths = () => localeParams();
 
 /** Card/Name badge: how the name reached the place (from the stop's route). */
 const NAME_BADGES: Record<Route, string> = {
-  origin: 'The name at the origin',
-  migration: 'Carried by migrants',
-  media: 'Spread by media',
+  origin: t('The name at the origin'),
+  migration: t('Carried by migrants'),
+  media: t('Spread by media'),
 };
 
 const stops = await getOrderedStops();
@@ -58,15 +63,13 @@ const names = [...groups.values()];
 ---
 
 <Base
-  title="Name board"
-  description="One meat, many names: what char siu, and the buns it travelled in, are called around the world, in each place's own script."
+  title={t('Name board')}
+  description={t("One meat, many names: what char siu, and the buns it travelled in, are called around the world, in each place's own script.")}
 >
-  <SectionHeader as="h1" kicker={`Name board · ${names.length} names`} title="One meat, many names">
-    <p class="names-zh t-h2" lang="zh-HK">一種肉，好多個名</p>
+  <SectionHeader as="h1" kicker={`${t('Name board')} · ${t('{n} names', { n: names.length })}`} title={t('One meat, many names')}>
+    {getLocale() === 'en' && <p class="names-zh t-h2" lang="zh-HK">一種肉，好多個名</p>}
     <p>
-      Wherever char siu travelled, it, or the bun it filled, picked up a local name. Each card shows the name in its own
-      script, its language and the stop where it is used. Where we have it, the card also shows how to read the name
-      and where it comes from.
+      {t('Wherever char siu travelled, it, or the bun it filled, picked up a local name. Each card shows the name in its own script, its language and the stop where it is used. Where we have it, the card also shows how to read the name and where it comes from.')}
     </p>
   </SectionHeader>
 
@@ -86,7 +89,7 @@ const names = [...groups.values()];
   </ul>
 
   <div class="names-more">
-    <Button href={withBase('/stops/')} variant="secondary" arrow>See every stop</Button>
+    <Button href={withBase('/stops/')} variant="secondary" arrow>{t('See every stop')}</Button>
   </div>
 </Base>
 

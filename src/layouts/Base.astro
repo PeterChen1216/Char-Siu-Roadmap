@@ -26,9 +26,11 @@
 import '../styles/global.css';
 import Nav from '../components/site/Nav.astro';
 import Footer from '../components/site/Footer.astro';
-import { withBase } from '../lib/site';
+import { withBase, withBaseFor } from '../lib/site';
 import { allRegionZh } from '../components/stop/stops';
 import { CHROME_SUBSETS } from '../lib/chrome-glyphs';
+import { LOCALES, LOCALE_INFO, getLocale, stripLocale } from '../i18n/locale';
+import { t } from '../i18n/ui';
 
 interface Props {
   title: string;
@@ -47,7 +49,7 @@ const OG_DEFAULT_ALT =
   'Char Siu Atlas 叉燒地圖: the title “One fork. Many homes.” in raised green lettering on cream paper, above a drawing of a tram stopped near a siu mei shop.';
 const {
   title,
-  description = 'How one Cantonese roast pork became a family of dishes around the world: a food-history atlas of char siu.',
+  description = t('How one Cantonese roast pork became a family of dishes around the world: a food-history atlas of char siu.'),
   ogImage = OG_DEFAULT,
   ogImageAlt,
   wrap = true,
@@ -56,7 +58,13 @@ const {
   noindex = false,
 } = Astro.props;
 
-const fullTitle = title === SITE_NAME ? `${SITE_NAME} · 叉燒地圖` : `${title} · ${SITE_NAME}`;
+const locale = getLocale();
+const htmlLang = LOCALE_INFO[locale].htmlLang;
+const siteName = t(SITE_NAME);
+const fullTitle = title === SITE_NAME || title === siteName ? (locale === 'en' ? `${SITE_NAME} · 叉燒地圖` : `${siteName} · ${SITE_NAME}`) : `${title} · ${siteName}`;
+// the same page in the other languages (hreflang alternates)
+const barePath = stripLocale(Astro.url.pathname.replace(/index\.html$/, ''));
+const alternates = noindex || !Astro.site ? [] : LOCALES.map((l) => ({ lang: LOCALE_INFO[l].htmlLang, href: new URL(withBaseFor(barePath, l), Astro.site).href }));
 const canonical = !noindex && Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 const ogImageUrl = ogImage
   ? ogImage.startsWith('http')
@@ -150,19 +158,20 @@ const chromeFonts = CHROME_SUBSETS.map(
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={htmlLang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {canonical && <link rel="canonical" href={canonical} />}
+    {alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={a.href} />)}
     <link rel="icon" href={withBase('/favicon.ico')} sizes="32x32" />
     <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
     <link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
     <meta name="color-scheme" content="light" />
 
-    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:site_name" content={siteName} />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
@@ -197,7 +206,7 @@ const chromeFonts = CHROME_SUBSETS.map(
     <slot name="head" />
   </head>
   <body>
-    <a class="skip-link" href="#main">Skip to content</a>
+    <a class="skip-link" href="#main">{t('Skip to content')}</a>
     <Nav />
     <main id="main" tabindex="-1" class:list={['site-main', { wrap, 'flush-top': flushTop }]}>
       <slot />

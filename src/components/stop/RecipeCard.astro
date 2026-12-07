@@ -10,6 +10,7 @@
  * - recipe: CollectionEntry<'recipes'>
  * - place: string     mono place row, e.g. "00 · Guangdong"
  */
+import { t } from '../../i18n/ui';
 import type { CollectionEntry } from 'astro:content';
 import Card from '../ui/Card.astro';
 import Badge from '../ui/Badge.astro';
@@ -24,9 +25,9 @@ interface Props {
 const { recipe, place } = Astro.props;
 const r = recipe.data;
 const meta = [
-  `${r.ingredients.length} ingredients`,
-  `${r.steps.length} steps`,
-  r.ingredients.some((i) => i.changed) || r.steps.some((s) => s.changed) ? 'marks what changed' : undefined,
+  t('{n} ingredients', { n: r.ingredients.length }),
+  t('{n} steps', { n: r.steps.length }),
+  r.ingredients.some((i) => i.changed) || r.steps.some((s) => s.changed) ? t('marks what changed') : undefined,
 ]
   .filter(Boolean)
   .join(' · ');
@@ -57,7 +58,7 @@ const meta = [
   }
   <p class="recipe-card__meta t-caption">{meta}</p>
   <hr class="recipe-card__rule" />
-  <p class="recipe-card__open t-ui" aria-hidden="true">Open recipe <span>→</span></p>
+  <p class="recipe-card__open t-ui" aria-hidden="true">{t('Open recipe')} <span>→</span></p>
 </Card>
 
 <style>

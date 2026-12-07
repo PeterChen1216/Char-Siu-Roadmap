@@ -11,6 +11,7 @@
  * - prev?: { href, no, region, regionZh? }
  * - next?: { href, no, region, regionZh? }
  */
+import { t } from '../../i18n/ui';
 import Button from '../ui/Button.astro';
 import IconLink from './IconLink.astro';
 import { withBase } from '../../lib/site';
@@ -28,7 +29,7 @@ interface Props {
 const { prev, next } = Astro.props;
 ---
 
-<nav class="stop-pager" aria-label="Previous and next stop">
+<nav class="stop-pager" aria-label={t('Previous and next stop')}>
   <div class="wrap stop-pager__inner">
     <div class="stop-pager__side stop-pager__side--prev">
       {
@@ -36,7 +37,7 @@ const { prev, next } = Astro.props;
           <a class="stop-pager__link" href={prev.href} rel="prev">
             <IconLink direction="previous" label="" decorative />
             <span class="stop-pager__text">
-              <span class="stop-pager__label t-mono-label">Previous</span>
+              <span class="stop-pager__label t-mono-label">{t('Previous')}</span>
               <span class="stop-pager__name t-h3">
                 {prev.no} · {prev.region}
                 {prev.regionZh && <span lang="zh-HK">{prev.regionZh}</span>}
@@ -47,14 +48,14 @@ const { prev, next } = Astro.props;
       }
     </div>
 
-    <Button variant="secondary" href={withBase('/stops/')} class="stop-pager__all">All stops</Button>
+    <Button variant="secondary" href={withBase('/stops/')} class="stop-pager__all">{t('All stops')}</Button>
 
     <div class="stop-pager__side stop-pager__side--next">
       {
         next && (
           <a class="stop-pager__link" href={next.href} rel="next">
             <span class="stop-pager__text">
-              <span class="stop-pager__label t-mono-label">Next</span>
+              <span class="stop-pager__label t-mono-label">{t('Next')}</span>
               <span class="stop-pager__name t-h3">
                 {next.no} · {next.region}
                 {next.regionZh && <span lang="zh-HK">{next.regionZh}</span>}

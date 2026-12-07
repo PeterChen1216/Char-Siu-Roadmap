@@ -15,6 +15,14 @@ import NamesTicker from './NamesTicker.astro';
 import TramStreet from '../tram/TramStreet.astro';
 import { withBase } from '../../lib/site';
 import { getOrderedStops, numberWord } from '../stop/stops';
+import Tr from '../ui/Tr.astro';
+import { t } from '../../i18n/ui';
+import { LOCALES, LOCALE_INFO, getLocale } from '../../i18n/locale';
+import { withBaseFor } from '../../lib/site';
+
+const locale = getLocale();
+// the other two languages, linked from the meta line
+const otherLanguages = LOCALES.filter((l) => l !== locale).map((l) => ({ ...LOCALE_INFO[l], href: withBaseFor('/', l) }));
 
 // places after the origin, from the stops collection (Figma's copy said 13)
 const stops = await getOrderedStops();
@@ -23,31 +31,43 @@ const places = stops.filter((s) => s.data.route !== 'origin').length;
 
 <section class="hero wrap" aria-labelledby="hero-title">
   <div class="hero__text">
-    <Kicker>A food-history atlas · <span lang="zh-HK">叉燒地圖</span></Kicker>
+    <Kicker><Tr k="A food-history atlas · 叉燒地圖">A food-history atlas · <span lang="zh-HK">叉燒地圖</span></Tr></Kicker>
     <RaisedTitle
       id="hero-title"
       as="h1"
-      title={'One fork.\nMany homes.'}
-      chinese="一支叉，好多個屋企"
+      title={t('One fork.\nMany homes.')}
+      chinese={locale === 'en' ? '一支叉，好多個屋企' : 'One fork. Many homes.'}
+      chineseLang={locale === 'en' ? 'zh-HK' : 'en'}
       class="hero__title"
     />
     <NamesTicker />
     <p class="hero__intro t-body">
-      Char siu (<span lang="zh-HK">叉燒</span>) is Cantonese fork-roasted pork. Follow it from
-      Guangdong to {numberWord(places)} places that made it their own, and see what each one kept and changed.
+      <Tr k="Char siu (叉燒) is Cantonese fork-roasted pork. Follow it from Guangdong to {n} places that made it their own, and see what each one kept and changed." vars={{ n: numberWord(places) }}>
+        Char siu (<span lang="zh-HK">叉燒</span>) is Cantonese fork-roasted pork. Follow it from
+        Guangdong to {numberWord(places)} places that made it their own, and see what each one kept and changed.
+      </Tr>
     </p>
     <div class="hero__actions">
-      <Button href="#stop-00" arrow="down">Start the walk</Button>
-      <Button href={withBase('/map/')} variant="secondary" arrow>Skip to the map</Button>
+      <Button href="#stop-00" arrow="down">{t('Start the walk')}</Button>
+      <Button href={withBase('/map/')} variant="secondary" arrow>{t('Skip to the map')}</Button>
     </div>
     <p class="hero__meta t-caption">
-      About 6 minutes · English ·{' '}
-      <span class="hero__soon"><span lang="zh-Hans">简体中文</span> · <span lang="zh-HK">粵語</span> (coming soon)</span>
+      {t('About 6 minutes')} · {LOCALE_INFO[locale].name} ·{' '}
+      <span class="hero__soon">
+        {otherLanguages.map((l, i) => (
+          <>
+            {i > 0 && ' · '}
+            <a href={l.href} hreflang={l.htmlLang} lang={l.htmlLang}>
+              {l.name}
+            </a>
+          </>
+        ))}
+      </span>
     </p>
   </div>
 
   <div class="hero__film">
-    <FilmTitleCard chineseTitle="黯然銷魂飯" englishTitle="Sorrowful Rice" credit="The God of Cookery 食神 · 1996 · Film" />
+    <FilmTitleCard chineseTitle="黯然銷魂飯" englishTitle={t('Sorrowful Rice')} credit={t('The God of Cookery 食神 · 1996 · Film')} />
   </div>
 
   <TramStreet class="hero__street" />

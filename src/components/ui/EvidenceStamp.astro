@@ -17,16 +17,18 @@ interface Props {
 }
 const { type = 'documented', class: className } = Astro.props;
 
+import { t } from '../../i18n/ui';
+
 const LABELS = {
-  documented: 'Documented',
-  reported: 'Reported',
-  story: 'Story people tell',
-} as const;
+  documented: t('Documented'),
+  reported: t('Reported'),
+  story: t('Story people tell'),
+};
 const MEANINGS = {
-  documented: 'A primary source or scholarship we opened ourselves',
-  reported: 'Journalism or a secondary source, without primary evidence',
-  story: 'Widely repeated, but we found no source',
-} as const;
+  documented: t('A primary source or scholarship we opened ourselves'),
+  reported: t('Journalism or a secondary source, without primary evidence'),
+  story: t('Widely repeated, but we found no source'),
+};
 ---
 
 <span class:list={['stamp', `stamp--${type}`, className]} title={MEANINGS[type]}>
@@ -49,7 +51,7 @@ const MEANINGS = {
       }
       {type === 'reported' && <path d="M4 .75a3.25 3.25 0 0 0 0 6.5V.75Z" fill="currentColor" />}
     </svg>
-    <span class="sr-only">Evidence: </span>{LABELS[type]}
+    <span class="sr-only">{t('Evidence:')} </span>{LABELS[type]}
   </span>
 </span>
 

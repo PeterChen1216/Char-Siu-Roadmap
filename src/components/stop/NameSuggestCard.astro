@@ -9,6 +9,7 @@
  * - title?: string
  * - text?: string
  */
+import { t } from '../../i18n/ui';
 import Button from '../ui/Button.astro';
 
 interface Props {
@@ -18,8 +19,8 @@ interface Props {
 }
 const {
   href,
-  title = 'Know another name?',
-  text = 'Tell us where you ate it and what it was called.',
+  title = t('Know another name?'),
+  text = t('Tell us where you ate it and what it was called.'),
 } = Astro.props;
 ---
 
@@ -27,7 +28,7 @@ const {
   <h2 class="name-suggest__title t-h3" id="name-suggest-title">{title}</h2>
   <p class="name-suggest__text t-small">{text}</p>
   <Button variant="secondary" size="sm" href={href} rel="noopener">
-    Suggest a name<span class="sr-only"> (opens GitHub issues)</span>
+    {t('Suggest a name')}<span class="sr-only">{t(' (opens GitHub issues)')}</span>
   </Button>
 </aside>
 

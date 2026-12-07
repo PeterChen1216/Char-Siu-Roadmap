@@ -13,6 +13,11 @@ import Card from '../ui/Card.astro';
 import EvidenceStamp from '../ui/EvidenceStamp.astro';
 import HanText from './HanText.astro';
 import { withBase } from '../../lib/site';
+import Tr from '../ui/Tr.astro';
+import { getLocale } from '../../i18n/locale';
+import { t } from '../../i18n/ui';
+
+const en = getLocale() === 'en';
 
 interface Exhibit {
   href: string;
@@ -26,29 +31,29 @@ const exhibits: Exhibit[] = [
   {
     href: 'https://zh.wikisource.org/wiki/%E9%9A%A8%E5%9C%92%E9%A3%9F%E5%96%AE/%E7%AC%AC%E4%B8%89%E7%AF%80',
     year: '1792',
-    title: 'Suiyuan Shidan 隨園食單',
-    gloss: 'Roasting on a fork is a technique, here for a duck: 上叉燒之. No dish is called char siu in this text. Date as Wikisource gives it; we read a transcription.',
+    title: t('Suiyuan Shidan 隨園食單'),
+    gloss: t('Roasting on a fork is a technique, here for a duck: 上叉燒之. No dish is called char siu in this text. Date as Wikisource gives it; we read a transcription.'),
     evidence: 'documented',
   },
   {
     href: 'https://archive.org/details/tonicdictionaryo00will/page/n47/mode/1up',
     year: '1856',
-    title: 'S. Wells Williams, Canton-dialect dictionary',
-    gloss: 'ch‘á shiú: “to roast on a fork”. Listed as a verb, under 叉 (fork).',
+    title: t('S. Wells Williams, Canton-dialect dictionary'),
+    gloss: t('ch‘á shiú: “to roast on a fork”. Listed as a verb, under 叉 (fork).'),
     evidence: 'documented',
   },
   {
     href: 'https://archive.org/details/englishcantonese00chaluoft/page/n474/mode/1up',
     year: '1907',
-    title: 'Chalmers, rev. Dealy, English and Cantonese Dictionary',
-    gloss: '叉燒 ch‘a shiu: “(strips of) lean pork roasted on spits”. Listed as a food, under “Spit”.',
+    title: t('Chalmers, rev. Dealy, English and Cantonese Dictionary'),
+    gloss: t('叉燒 ch‘a shiu: “(strips of) lean pork roasted on spits”. Listed as a food, under “Spit”.'),
     evidence: 'documented',
   },
   {
     href: 'https://zh.wikisource.org/wiki/%E6%B8%85%E7%A8%97%E9%A1%9E%E9%88%94/105',
     year: '1916–17',
-    title: 'Qing Bai Lei Chao 清稗類鈔',
-    gloss: 'Char siu (叉燒) is one of the cold plates of a late-night supper in Guangzhou restaurants. Prefaces dated 1916 and 1917.',
+    title: t('Qing Bai Lei Chao 清稗類鈔'),
+    gloss: t('Char siu (叉燒) is one of the cold plates of a late-night supper in Guangzhou restaurants. Prefaces dated 1916 and 1917.'),
     evidence: 'documented',
   },
 ];
@@ -65,24 +70,34 @@ const MYTH_SOURCE = 'https://guide.michelin.com/en/article/features/iconic-dish-
       <RollSign number="00" zh="廣東" en="Guangdong" years="1792–1917" />
       <hgroup class="word-stack__group">
         <h2 id="stop-00-title" class="word-stack__title t-wall-title">
-          <span>The word</span>
-          <span>came</span>
-          <span>first</span>
+          {(en ? ['The word', 'came', 'first'] : t('The word|came first').split('|')).map((w) => (
+            <span>{w}</span>
+          ))}
         </h2>
-        <p class="word-stack__zh t-wall-subtitle" lang="zh-HK">先有詞，後有菜</p>
+        {en ? (
+          <p class="word-stack__zh t-wall-subtitle" lang="zh-HK">
+            先有詞，後有菜
+          </p>
+        ) : (
+          <p class="word-stack__zh t-wall-subtitle" lang="en">
+            The word came first
+          </p>
+        )}
       </hgroup>
       <p class="word-stack__intro t-body">
-        Four books show fork (<span lang="zh-HK">叉</span>) and roast (<span lang="zh-HK">燒</span>) turning from a way
-        of cooking into the name of a dish: a technique in a 1792 cookbook, a verb in an 1856 Canton dictionary, a food
-        in a 1907 dictionary, and a cold plate in Guangzhou restaurants in a compilation with prefaces dated 1916 and
-        1917.
+        <Tr k="Four books show fork (叉) and roast (燒) turning from a way of cooking into the name of a dish: a technique in a 1792 cookbook, a verb in an 1856 Canton dictionary, a food in a 1907 dictionary, and a cold plate in Guangzhou restaurants in a compilation with prefaces dated 1916 and 1917.">
+          Four books show fork (<span lang="zh-HK">叉</span>) and roast (<span lang="zh-HK">燒</span>) turning from a way
+          of cooking into the name of a dish: a technique in a 1792 cookbook, a verb in an 1856 Canton dictionary, a food
+          in a 1907 dictionary, and a cold plate in Guangzhou restaurants in a compilation with prefaces dated 1916 and
+          1917.
+        </Tr>
       </p>
       <p class="word-stack__more t-small">
-        <a href={withBase('/stops/guangdong/')}>The full story and its sources: Stop 00, Guangdong</a>
+        <a href={withBase('/stops/guangdong/')}>{t('The full story and its sources: Stop 00, Guangdong')}</a>
       </p>
     </div>
 
-    <ul class="exhibit-grid" aria-label="Four books, 1792 to 1917">
+    <ul class="exhibit-grid" aria-label={t('Four books, 1792 to 1917')}>
       {
         exhibits.map((item) => (
           <Card as="li" perforated class="exhibit">
@@ -107,9 +122,15 @@ const MYTH_SOURCE = 'https://guide.michelin.com/en/article/features/iconic-dish-
   <div class="myth" role="note">
     <EvidenceStamp type="story" />
     <p class="myth__text t-body">
-      The <a href={MYTH_SOURCE} rel="noopener">MICHELIN Guide</a> (2024) says that, “according to historical
-      records”, barbecued meat was in a royal recipe book of the Zhou dynasty over 3,000 years ago and later evolved
-      into char siu. It names no text, and we have not found one.
+      <Tr
+        html
+        k={'The <a href="{href}" rel="noopener">MICHELIN Guide</a> (2024) says that, “according to historical records”, barbecued meat was in a royal recipe book of the Zhou dynasty over 3,000 years ago and later evolved into char siu. It names no text, and we have not found one.'}
+        vars={{ href: MYTH_SOURCE }}
+      >
+        The <a href={MYTH_SOURCE} rel="noopener">MICHELIN Guide</a> (2024) says that, “according to historical
+        records”, barbecued meat was in a royal recipe book of the Zhou dynasty over 3,000 years ago and later evolved
+        into char siu. It names no text, and we have not found one.
+      </Tr>
     </p>
   </div>
 </section>

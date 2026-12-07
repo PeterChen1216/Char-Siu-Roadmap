@@ -1,5 +1,5 @@
 order: 60
-status: draft
+status: final
 region: The Philippines
 title: From Char Siu Bao to Siopao
 coords: { lat: 14.60, lng: 120.97 } # Binondo, Manila
@@ -7,12 +7,17 @@ route: migration
 localName:
   script: Siopao
   language: Filipino
+  nameLink: "From Philippine Hokkien sio-pau (燒包), “hot bun”: the name says how the bun is served, not what is inside it."
 carriers: Chinese communities in Manila
 migrationWave: Chinese migration under Spanish and American colonial rule
 summary: >-
   Siopao connects Chinese steamed-bun traditions with Filipino food culture. One popular
   version, siopao asado, encloses tender pork in a sweet and savoury sauce.
 media:
+  image:
+    src: /media/philippines/siopao-binondo.jpg
+    alt: "A hand holding a steamed siopao, bitten open to show a bola-bola meatball filling, in Manila's Chinatown."
+    credit: "Photo: Ralff Nestor Nacor, CC BY-SA 4.0, via Wikimedia Commons (Binondo, Manila)"
   video:
     url: https://www.youtube.com/watch?v=1Yc4_XG9Tiw
     caption: Filipino siopao
@@ -25,6 +30,14 @@ timeline:
       Adrian De Leon (University of Toronto) describes siopao as an urban Filipino
       adaptation of the Cantonese char siu bao.
     sources: [deleon-2016]
+  - period: The name
+    heading: A Hokkien name for a Cantonese filling
+    body: >-
+      “Siopao” comes from Philippine Hokkien sio-pau (燒包), “hot bun”. Wikipedia says the bun
+      arrived with Hokkien immigrants in the Spanish colonial period, while De Leon describes
+      siopao as an adaptation of Cantonese char siu bao: a Cantonese filling under a Hokkien
+      name.
+    sources: [wiki-siopao, deleon-2016]
   - period: Spanish and American colonial periods
     heading: Food and community identity
     body: >-
@@ -70,6 +83,11 @@ sources:
     url: https://www.saveur.com/article/Kitchen/Bao-Wow/
     type: article
     note: "Describes Cantonese char siu bao: marinated, roasted pork trimmings in a spongy dough, steamed (preferably) or baked, eaten in teahouses and dim sum parlours, with larger buns in Chinese bakeries."
+  - id: wiki-siopao
+    title: Siopao — Wikipedia
+    url: https://en.wikipedia.org/wiki/Siopao
+    type: encyclopedia
+    note: Used for the Hokkien etymology of the name and the bun's arrival with Hokkien immigrants.
 todo:
-  - Source for the etymology of “siopao”
   - Approximate date siopao appears in Manila
+  - A dictionary source for the etymology, to replace Wikipedia

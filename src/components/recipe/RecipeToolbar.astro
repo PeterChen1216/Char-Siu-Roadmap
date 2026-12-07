@@ -13,6 +13,7 @@
  * - lang?: string          lang for Han runs in `current` (default 'zh-HK')
  * - class?: string
  */
+import { t } from '../../i18n/ui';
 import Button from '../ui/Button.astro';
 import ScriptText from './ScriptText.astro';
 
@@ -23,11 +24,11 @@ interface Props {
   lang?: string;
   class?: string;
 }
-const { current, parentHref, parentLabel = 'Recipes', lang = 'zh-HK', class: className } = Astro.props;
+const { current, parentHref, parentLabel = t('Recipes'), lang = 'zh-HK', class: className } = Astro.props;
 ---
 
 <div class:list={['recipe-toolbar', className]}>
-  <nav class="recipe-toolbar__crumbs t-small" aria-label="Breadcrumb">
+  <nav class="recipe-toolbar__crumbs t-small" aria-label={t('Breadcrumb')}>
     <ol role="list">
       <li><a href={parentHref}>{parentLabel}</a></li>
       <li aria-hidden="true" class="recipe-toolbar__sep">/</li>
@@ -37,7 +38,7 @@ const { current, parentHref, parentLabel = 'Recipes', lang = 'zh-HK', class: cla
     </ol>
   </nav>
   <span class="recipe-toolbar__print">
-    <Button variant="secondary" size="sm" data-recipe-print aria-label="Print this recipe">Print</Button>
+    <Button variant="secondary" size="sm" data-recipe-print aria-label={t('Print this recipe')}>{t('Print')}</Button>
   </span>
 </div>
 

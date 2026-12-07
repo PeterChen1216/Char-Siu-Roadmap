@@ -44,6 +44,7 @@
  * - artId: string                     id on the art <img> (the cover button's aria-describedby)
  * - eager?: boolean                   load the art eagerly (first string); default lazy
  */
+import { t } from '../../../i18n/ui';
 import type { GalleryCover } from './gallery-data';
 import { withBase } from '../../../lib/site';
 import Cover00Guangdong from './covers/Cover00Guangdong.astro';
@@ -74,6 +75,8 @@ const TYPE_LAYERS = {
   philippines: Cover06Philippines,
   taiwan: Cover07Taiwan,
   'hong-kong': Cover08HongKong,
+  // the Seattle media stop reuses the North America neon-sign type layer
+  seattle: Cover01NorthAmerica,
 } as const;
 const TypeLayer = TYPE_LAYERS[cover.stopId as keyof typeof TYPE_LAYERS];
 ---
@@ -83,7 +86,7 @@ const TypeLayer = TYPE_LAYERS[cover.stopId as keyof typeof TYPE_LAYERS];
     class="cover__art"
     id={artId}
     src={withBase(cover.art)}
-    alt={cover.alt}
+    alt={t(cover.alt)}
     width="300"
     height="400"
     loading={eager ? 'eager' : 'lazy'}

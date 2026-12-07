@@ -4,15 +4,65 @@
  * written back to the content collection.
  */
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { getLocale, type Locale } from '../../i18n/locale';
+import { t } from '../../i18n/ui';
 
 export type Stop = CollectionEntry<'stops'>;
+export type Recipe = CollectionEntry<'recipes'>;
 export type Route = Stop['data']['route'];
 export type Status = Stop['data']['status'];
 
-/** Every stop, in roadmap order (the `order` field; origin = 0). */
-export async function getOrderedStops(): Promise<Stop[]> {
-  const stops = await getCollection('stops');
+/**
+ * Lay a translation over English data: objects field by field, lists item by item, text replaced.
+ * Anything the translation leaves out (or sets to null) stays English. Never mutates either side.
+ */
+export function overlay<T>(base: T, tr: unknown): T {
+  if (tr === undefined || tr === null) return base;
+  if (Array.isArray(base)) {
+    if (!Array.isArray(tr)) return base;
+    return base.map((item, i) => overlay(item, tr[i])) as T;
+  }
+  if (base && typeof base === 'object') {
+    if (typeof tr !== 'object' || Array.isArray(tr)) return base;
+    const out: Record<string, unknown> = { ...(base as Record<string, unknown>) };
+    for (const [k, v] of Object.entries(tr as Record<string, unknown>)) {
+      out[k] = k in out ? overlay(out[k], v) : v;
+    }
+    return out as T;
+  }
+  return (typeof tr === typeof base || base === undefined ? tr : base) as T;
+}
+
+/** The translation entries for one locale, keyed "stops/<id>" or "recipes/<id>". */
+async function translationsFor(locale: Locale): Promise<Map<string, unknown>> {
+  if (locale === 'en') return new Map();
+  const all = await getCollection('translations');
+  const prefix = `${locale}/`;
+  return new Map(all.filter((e) => e.id.startsWith(prefix)).map((e) => [e.id.slice(prefix.length), e.data]));
+}
+
+/** An entry with its translation for the page's locale laid over it; `en` keeps the English data. */
+function localize<E extends { id: string; data: unknown }>(entry: E, kind: 'stops' | 'recipes', tr: Map<string, unknown>): E {
+  const tr1 = tr.get(`${kind}/${entry.id}`);
+  return tr1 ? ({ ...entry, data: overlay(entry.data, tr1), en: entry.data } as E) : entry;
+}
+
+/** The English data of a (possibly translated) entry, e.g. the English region name on a bilingual sign. */
+export function englishData<E extends { data: unknown }>(entry: E): E['data'] {
+  return (entry as E & { en?: E['data'] }).en ?? entry.data;
+}
+
+/** Every stop, in roadmap order (the `order` field; origin = 0), in the page's language. */
+export async function getOrderedStops(locale: Locale = getLocale()): Promise<Stop[]> {
+  const tr = await translationsFor(locale);
+  const stops = (await getCollection('stops')).map((s) => localize(s, 'stops', tr));
   return stops.sort((a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id));
+}
+
+/** Every recipe, in the page's language. */
+export async function getRecipes(locale: Locale = getLocale()): Promise<Recipe[]> {
+  const tr = await translationsFor(locale);
+  return (await getCollection('recipes')).map((r) => localize(r, 'recipes', tr));
 }
 
 /** Two-digit catalogue number from a stop's position in roadmap order ("00" = origin). */
@@ -22,9 +72,11 @@ export function catalogueNo(index: number): string {
 
 const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 
-/** "eight" for 8, digits from 13 up (for copy such as "Nine stops, three waves"). */
-export function numberWord(n: number): string {
-  return NUMBER_WORDS[n] ?? String(n);
+const NUMBER_WORDS_ZH = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
+
+/** "eight" for 8 (八 on the Chinese pages), digits from 13 up (for copy such as "Nine stops, three waves"). */
+export function numberWord(n: number, locale: Locale = getLocale()): string {
+  return (locale === 'en' ? NUMBER_WORDS[n] : NUMBER_WORDS_ZH[n]) ?? String(n);
 }
 
 /** Catalogue numbers of the given stop ids, in roadmap order; ids not in the collection are skipped. */
@@ -34,30 +86,54 @@ export function catalogueNos(stops: Stop[], ids: string[]): string[] {
 
 /** Short route names for kickers and badges. */
 export const ROUTE_LABELS: Record<Route, string> = {
-  origin: 'Origin',
-  migration: 'Migration',
-  media: 'Media',
+  get origin() {
+    return t('Origin');
+  },
+  get migration() {
+    return t('Migration');
+  },
+  get media() {
+    return t('Media');
+  },
 };
 
 /** One-line meaning of each route, for the fact strip. */
 export const ROUTE_NOTES: Record<Route, string> = {
-  origin: 'Origin: where char siu begins, the dish every other stop is compared with',
-  migration: 'Migration: carried here by people who moved',
-  media: 'Media: spread by film, TV and the internet',
+  get origin() {
+    return t('Origin: where char siu begins, the dish every other stop is compared with');
+  },
+  get migration() {
+    return t('Migration: carried here by people who moved');
+  },
+  get media() {
+    return t('Media: spread by film, TV and the internet');
+  },
 };
 
 /** Status badge text for stops that are not final yet. */
 export const STATUS_LABELS: Record<Exclude<Status, 'final'>, string> = {
-  todo: 'Research in progress',
-  draft: 'Draft — research in progress',
-  review: 'In review — research in progress',
+  get todo() {
+    return t('Research in progress');
+  },
+  get draft() {
+    return t('Draft — research in progress');
+  },
+  get review() {
+    return t('In review — research in progress');
+  },
 };
 
 /** Short status for cards. */
 export const STATUS_SHORT: Record<Exclude<Status, 'final'>, string> = {
-  todo: 'In progress',
-  draft: 'Draft',
-  review: 'In review',
+  get todo() {
+    return t('In progress');
+  },
+  get draft() {
+    return t('Draft');
+  },
+  get review() {
+    return t('In review');
+  },
 };
 
 /**
@@ -76,10 +152,12 @@ const REGION_ZH: Record<string, string> = {
   philippines: '菲律賓',
   taiwan: '台灣',
   vietnam: '越南',
+  seattle: '西雅圖',
 };
 
+/** The Chinese name next to the English one; none on the Chinese pages, where the region name is already Chinese. */
 export function regionZh(stopId: string): string | undefined {
-  return REGION_ZH[stopId];
+  return getLocale() === 'en' ? REGION_ZH[stopId] : undefined;
 }
 
 /** Every Chinese region name, for the Chiron Hei HK `text=` font subset in Base.astro. */

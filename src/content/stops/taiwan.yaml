@@ -1,5 +1,5 @@
 order: 70
-status: draft
+status: final
 region: Taiwan
 title: Hong Kong-Style Siu Mei in Taiwan
 coords: { lat: 25.033, lng: 121.5654 } # Taipei
@@ -14,6 +14,11 @@ migrationWave: Hong Kong roast cooks recruited to Taiwan in the late 1970s and e
 summary: >-
   In Taiwan, char siu arrived by way of Hong Kong. “Hong Kong-style siu mei” (港式燒臘)
   shops spread across the island, the first of them opened by Hong Kong cooks.
+media:
+  image:
+    src: /media/taiwan/hk-siu-mei-taipei.jpg
+    alt: "A plate of sliced char siu and roast meats under chopped spring onion at a Hong Kong-style siu mei shop in Taipei."
+    credit: "Photo: bryan... from Taipei, Taiwan, CC BY-SA 2.0, via Wikimedia Commons (香港裕記燒臘, Taipei)"
 timeline:
   - period: "1969"
     heading: A Hong Kong cook arrives in Taiwan
@@ -27,8 +32,11 @@ timeline:
     heading: Roast cooks recruited from Hong Kong
     body: >-
       The food company Hsin Tung Yang (新東陽) recruited many siu laap cooks from Hong Kong and
-      sold siu laap lunchboxes in its shops. When their contracts ended, many of the early cooks
-      left to open their own shops in Taipei, and later in other cities.
+      sold siu laap lunchboxes in its shops, as well as gift boxes and roast meats for worship
+      offerings. When their contracts ended, many of the early cooks left to open their own
+      shops. Without work visas, they went into business with Taiwanese friends or hired a
+      Taiwanese agent to rent the shop, then recruited old colleagues from Hong Kong. Once
+      Taipei was full, they spread to other cities.
     sources: [tvbs-siumei]
   - period: "2018"
     heading: Hundreds of shops
@@ -43,6 +51,18 @@ timeline:
       of garlic, five-spice, light soy sauce and fermented bean curd; half-fat, half-lean is
       considered ideal.
     sources: [foodnext-siumei]
+comparison:
+  reference: Hong Kong roast-meat shop
+  local: Taiwan 港式燒臘 shop
+  rows:
+    - { feature: Name, reference: "叉燒, read in Cantonese", local: "港式叉燒, “Hong Kong-style”, read in Mandarin" }
+    - { feature: Who runs it, reference: Hong Kong cooks and owners, local: "Hong Kong cooks, often with a Taiwanese partner or agent, since they had no work visa" }
+    - { feature: How it is sold, reference: "Char siu over rice in the shop", local: "Lunchboxes (便當) above all, plus gift boxes and meats for worship offerings" }
+    - { feature: The char siu, reference: "Pork collar, honey or maltose glaze", local: "Pork shoulder on forks, brushed with garlic, five-spice, light soy and fermented bean curd" }
+  note: "We found no source that says Taiwanese shops changed the flavour for local tastes, so the table does not claim one. What changed is who owns the shop and how the meat is sold. Sources: TVBS (2018), foodNEXT (2018) and the Hong Kong stop."
+swaps:
+  - { from: A plate of char siu rice, to: A siu laap lunchbox (燒臘便當), why: "how Hsin Tung Yang first sold it (TVBS)" }
+  - { from: A Hong Kong owner, to: "A Hong Kong cook with a Taiwanese partner", why: "foreign cooks had no work visa to open a shop alone (TVBS)" }
 sources:
   - id: twreporter-hk
     title: "台灣，似近又遠──不同世代移台港人的融入與隔膜 — 報導者 The Reporter (2020)"
@@ -57,5 +77,4 @@ sources:
     url: https://www.foodnext.net/life/culture/paper/5111112813
     type: article
 todo:
-  - What changed for Taiwanese tastes, if anything? (comparison table)
-  - Check whether the News Lens column 【異鄉港人二三事】味覺鄉愁！談台灣港式燒臘與美味的距離 (https://www.thenewslens.com/feature/foreign-hker/190039, members only) supports anything worth citing
+  - Check whether the News Lens column 【異鄉港人二三事】味覺鄉愁！談台灣港式燒臘與美味的距離 (https://www.thenewslens.com/feature/foreign-hker/190039, members only) supports a note on flavour

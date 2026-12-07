@@ -1,5 +1,5 @@
 order: 40
-status: draft
+status: final
 region: Hawaiʻi
 title: From Char Siu Bao to Manapua
 coords: { lat: 21.31, lng: -157.86 } # Honolulu
@@ -15,6 +15,10 @@ summary: >-
   Chinese immigrants brought char siu bao to Hawaiʻi, where it gradually developed
   into manapua — a local food shaped by migration and cultural exchange.
 media:
+  image:
+    src: /media/hawaii/baked-manapua.jpg
+    alt: "A bakery display case in Hawaiʻi with trays of baked manapua labelled by filling: spicy sausage, ham and cheese omelette, chicken tempura, shoyu chicken and char siu, each $2.69."
+    credit: "Photo: Chedlund808, CC BY-SA 4.0, via Wikimedia Commons"
   video:
     url: https://www.youtube.com/watch?v=oSARKbpcpiM
     caption: Hawaiʻi manapua
@@ -49,6 +53,10 @@ comparison:
     - { feature: Preparation, reference: Originally steamed, local: Steamed or baked }
     - { feature: Main transformation, reference: The reference dish, local: A larger bun with a distinct local name and identity }
   note: "Seal, size, texture and the steamed original follow Elliott Chun in the PBS Hawaiʻi short; the dim sum and bakery setting follows Saveur (2002). Individual shops and recipes vary."
+swaps:
+  - { from: A small bun sealed on top, to: A bigger bun sealed on the bottom, why: "Elliott Chun of Chun Wah Kam (PBS Hawaiʻi)" }
+  - { from: Steamed only, to: Steamed or baked, why: "both forms are local favourites (PBS Hawaiʻi)" }
+  - { from: Char siu bao, to: Manapua, why: "a new local name for the same bun (PBS Hawaiʻi)" }
 sources:
   - id: pbs-manapua
     title: "“Steamed or Baked? Why Locals Love Manapua” — ONO! Hawaiʻi’s Food Culture, PBS Hawaiʻi"
@@ -62,4 +70,3 @@ sources:
     note: "Describes Cantonese char siu bao, eaten in teahouses and dim sum parlours, with larger buns in Chinese bakeries."
 todo:
   - A dictionary source for “mea ʻono puaʻa” and the word “manapua”
-  - Find an image we are allowed to use (credit required)

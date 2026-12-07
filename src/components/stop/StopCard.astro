@@ -13,6 +13,7 @@
  * - no: string                 catalogue number ("04")
  * - headingLevel?: 'h2' | 'h3' (default 'h2')
  */
+import { t } from '../../i18n/ui';
 import type { CollectionEntry } from 'astro:content';
 import Card from '../ui/Card.astro';
 import Kicker from '../ui/Kicker.astro';
@@ -35,7 +36,7 @@ const image = d.media.image;
 
 <Card as="article" interactive class="stop-card">
   <div class="stop-card__top">
-    <Kicker>No. {no} · {ROUTE_LABELS[d.route]}</Kicker>
+    <Kicker>{t('No. {no}', { no })} · {ROUTE_LABELS[d.route]}</Kicker>
     {d.status !== 'final' && <Badge tone="outline">{STATUS_SHORT[d.status]}</Badge>}
   </div>
 
@@ -74,7 +75,7 @@ const image = d.media.image;
   <div class="stop-card__footer">
     <p class="stop-card__place t-small">{d.region}</p>
     <a class="card__link stop-card__open t-ui" href={withBase(`/stops/${stop.id}/`)}>
-      <span class="stop-card__open-label">Open stop</span><span class="sr-only">: {d.region}</span>
+      <span class="stop-card__open-label">{t('Open stop')}</span><span class="sr-only">: {d.region}</span>
       <span class="stop-card__arrow" aria-hidden="true">→</span>
     </a>
   </div>

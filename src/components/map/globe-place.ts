@@ -962,7 +962,9 @@ function solve(input: Scene, mode: Mode = 'step', moveW = TIDY_MOVE_W[0], movabl
     // how readily a plate gives way in a push: a faint one (nobody sees it move) almost alone, the selected plate never, the origin less
     // (a selected pin still rising over the horizon yields like a faint one: it is the newcomer, and
     // shoving the plates already standing there would make them leap)
-    mob.push(o < 0.3 || (i === sel && o < SEL_FIRM) ? 100 : i === sel ? 0 : og ? 0.6 : 1);
+    // Among faint plates the fainter one gives way much more readily: a dot just rising over the horizon
+    // (Seattle beside Richmond) must not shove the faint plate already standing there.
+    mob.push(o < 0.3 || (i === sel && o < SEL_FIRM) ? 100 * (0.3 / (Math.min(o, 0.3) + 0.003)) ** 2 : i === sel ? 0 : og ? 0.6 : 1);
   }
 
   /* ---------- walls ---------- */

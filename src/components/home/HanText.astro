@@ -12,7 +12,11 @@ interface Props {
   text: string;
   lang?: string;
 }
+import { getLocale } from '../../i18n/locale';
+
 const { text, lang = 'zh-HK' } = Astro.props;
+// on the Chinese pages Han text is the page's own language: no tagging (it would switch fonts mid-sentence)
+const tag = getLocale() === 'en';
 
 const HAN = /([\p{Script=Han}　-〿＀-￯]+)/u;
 const parts = text
@@ -21,4 +25,4 @@ const parts = text
   .map((part) => ({ part, han: HAN.test(part) }));
 ---
 
-{parts.map(({ part, han }) => (han ? <span lang={lang}>{part}</span> : part))}
+{parts.map(({ part, han }) => (han && tag ? <span lang={lang}>{part}</span> : part))}

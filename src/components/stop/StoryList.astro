@@ -9,6 +9,7 @@
  * - entries: { period, heading, body, sources: string[] }[]   stop.data.timeline
  * - sourceIndex: Map<string, { n: number; title: string }>      numbering of stop.data.sources
  */
+import { t } from '../../i18n/ui';
 import MixedText from './MixedText.astro';
 
 interface Entry {
@@ -46,7 +47,7 @@ const { entries, sourceIndex } = Astro.props;
                 <span class="story__refs">
                   {refs.map((ref) => (
                     <a class="story__ref t-mono-caption" href={`#src-${ref.id}`} title={ref.title}>
-                      <span class="sr-only">Source </span>
+                      <span class="sr-only">{t('Source ')}</span>
                       {ref.n}
                     </a>
                   ))}

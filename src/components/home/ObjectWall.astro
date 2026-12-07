@@ -7,6 +7,7 @@
  * crops from the right, so the sign board and counter label stay in view.
  */
 import { withBase } from '../../lib/site';
+import { t } from '../../i18n/ui';
 ---
 
 <figure class="object-wall">
@@ -17,10 +18,10 @@ import { withBase } from '../../lib/site';
     height="640"
     loading="lazy"
     decoding="async"
-    alt="Drawing of a Hong Kong roast-meat shop window. A dark green sign board says “roast meats · char siu” in Chinese. Behind the glass, rows of lacquered char siu strips hang on S-hooks from two rails, with a hazy back row behind them, above a plain counter ledge."
+    alt={t('Drawing of a Hong Kong roast-meat shop window. A dark green sign board says “roast meats · char siu” in Chinese. Behind the glass, rows of lacquered char siu strips hang on S-hooks from two rails, with a hazy back row behind them, above a plain counter ledge.')}
   />
   <figcaption class="object-wall__caption wrap t-mono-caption">
-    Exhibit object: a Hong Kong roast-meat window, drawn by the team.
+    {t('Exhibit object: a Hong Kong roast-meat window, drawn by the team.')}
   </figcaption>
 </figure>
 

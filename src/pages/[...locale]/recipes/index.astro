@@ -8,11 +8,16 @@
  *   turns over to its stop's brief with links to the story and the recipe
  * - note band (cream): one closing line
  */
-import Base from '../../layouts/Base.astro';
-import SectionHeader from '../../components/ui/SectionHeader.astro';
-import RecipeGallery from '../../components/recipe/gallery/RecipeGallery.astro';
-import { getGalleryItems } from '../../components/recipe/gallery/gallery-data';
-import { numberWord } from '../../components/stop/stops';
+import Base from '../../../layouts/Base.astro';
+import SectionHeader from '../../../components/ui/SectionHeader.astro';
+import RecipeGallery from '../../../components/recipe/gallery/RecipeGallery.astro';
+import { getGalleryItems } from '../../../components/recipe/gallery/gallery-data';
+import { numberWord } from '../../../components/stop/stops';
+import { localeParams } from '../../../i18n/locale';
+import { t } from '../../../i18n/ui';
+
+/** Built once per locale: /, /zh-hans/, /yue/. */
+export const getStaticPaths = () => localeParams();
 
 const items = await getGalleryItems();
 const word = numberWord(items.length);
@@ -20,8 +25,8 @@ const Word = word.charAt(0).toUpperCase() + word.slice(1);
 ---
 
 <Base
-  title="Recipes"
-  description={`${Word} cookbooks hung on a string of lights, one for each stop on the char siu route. Turn one over for the place's story and its recipe.`}
+  title={t('Recipes')}
+  description={t("{Word} cookbooks hung on a string of lights, one for each stop on the char siu route. Turn one over for the place's story and its recipe.", { Word })}
   wrap={false}
   flushTop
 >
@@ -30,16 +35,16 @@ const Word = word.charAt(0).toUpperCase() + word.slice(1);
       <SectionHeader
         as="h1"
         class="wrap"
-        kicker="Recipe gallery"
-        title={`${Word} kitchens on a string`}
-        intro={`${Word} places, ${word} cookbooks, hung on a string of lights. Turn one over to meet the place, then step inside for the story and the recipe.`}
+        kicker={t('Recipe gallery')}
+        title={t('{Word} kitchens on a string', { Word })}
+        intro={t('{Word} places, {word} cookbooks, hung on a string of lights. Turn one over to meet the place, then step inside for the story and the recipe.', { Word, word })}
       />
     </div>
 
     <RecipeGallery items={items} />
 
     <div class="gallery-page__note">
-      <p class="wrap t-h3">Every cookbook opens onto its stop story and its recipe.</p>
+      <p class="wrap t-h3">{t('Every cookbook opens onto its stop story and its recipe.')}</p>
     </div>
   </div>
 </Base>

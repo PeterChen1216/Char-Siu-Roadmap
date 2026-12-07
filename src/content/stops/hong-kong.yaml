@@ -1,5 +1,5 @@
 order: 80
-status: draft
+status: final
 region: Hong Kong
 title: Where Char Siu Became Everyday Food
 coords: { lat: 22.3193, lng: 114.1694 }
@@ -16,6 +16,10 @@ summary: >-
   shops turned char siu over rice into an affordable everyday meal for the city's workers, and over the
   decades cooks shifted toward leaner cuts.
 media:
+  image:
+    src: /media/hong-kong/char-siu-rice-jordan.jpg
+    alt: "A takeaway box of rice topped with glossy red char siu and crisp-skinned roast pork, with ginger and spring onion, from a siu mei shop in Jordan, Hong Kong."
+    credit: "Photo: Chayquo Shumo, CC0, via Wikimedia Commons (新光明燒臘, Jordan, 2024)"
   video:
     url: https://www.youtube.com/watch?v=d2kSpEd6vFk
     caption: Hong Kong char siu
@@ -41,13 +45,38 @@ timeline:
       influx of people and a higher cost of living, and that char siu with rice became a
       staple for residents and workers as shops opened across Hong Kong.
     sources: [going-charsiu]
+  - period: 1950s onward
+    heading: Sweeter, for the children
+    body: >-
+      The MICHELIN Guide says early char siu was marinated with fermented black beans and
+      tasted strongly of soy, a match for a bowl of rice. To appeal to children, chefs began
+      brushing honey or maltose on the marinated strips and roasting them a second time; the
+      caramelised, sweet char siu most people know today came from that change. The
+      workers' favourite was “tor dei” (拖地, “brushing the floor”), cut from the belly of a pig
+      so fat its belly touched the ground: four layers of lean and three of fat.
+    sources: [michelin-iconic]
   - period: 1990s onward
     heading: Leaner cuts win out
     body: >-
-      As the city grew wealthier and more health-conscious, the fatty cuts fell out of
-      favour and pork collar became the dominant cut for char siu. Pork belly char siu is
-      now rare.
+      As the city grew wealthier and more health-conscious, tor dei fell out of favour. Since
+      the 1990s pork collar (梅頭, mui tau) has been the dominant cut, and pork belly char siu
+      is now rare. High-end restaurants have since moved on to imported breeds such as
+      Iberian and Mangalitsa pork.
     sources: [michelin-iconic, michelin-2020]
+comparison:
+  reference: Guangzhou, 1959 (published recipe)
+  local: Hong Kong today
+  rows:
+    - { feature: Cut, reference: "Hind leg and front shoulder, half fat and half lean", local: "Pork collar (梅頭) since the 1990s; fatty belly before that, now rare" }
+    - { feature: Sweetness, reference: "Dipped in maltose syrup after roasting", local: "Brushed with honey or maltose and roasted a second time, to caramelise" }
+    - { feature: Colour, reference: No red colouring in the ingredient list, local: "Colouring is optional in many recipes; shops vary" }
+    - { feature: Serving, reference: "A speciality eaten hot or cold", local: "Char siu over rice as an everyday meal; sliced as a starter in fine dining" }
+    - { feature: Pork, reference: Local pigs, local: "Imported breeds such as Iberian and Mangalitsa at the high end" }
+  note: "The 1959 column follows the Guangdong stop; the Hong Kong column follows the MICHELIN Guide (2020, 2024), Going and the Hong Kong recipe on this site. The difference is less a new dish than the same dish moving with the city's money and health worries."
+swaps:
+  - { from: Fatty belly (tor dei), to: Pork collar (mui tau), why: "diners became more health-conscious (MICHELIN Guide)" }
+  - { from: Soy and fermented black bean marinade, to: Honey or maltose and a second roast, why: "to appeal to children (MICHELIN Guide)" }
+  - { from: Served whole, to: Sliced before serving, why: "char siu became a refined starter as well as a working lunch (MICHELIN Guide)" }
 sources:
   - id: localiiz-siumei
     title: "Hidden Hong Kong: A history of Cantonese barbecue (siu mei) — Gabrielle Caselis, Localiiz (2021), archived copy"
@@ -71,6 +100,5 @@ sources:
     url: https://guide.michelin.com/hk/en/article/dining-out/cantonese-bbq-pork-char-siu
     type: article
 todo:
-  - Confirm the 1949 chef migration with a source other than Wikipedia
-  - Confirm Joy Hing's founding date and place
-  - Comparison table vs Guangzhou char siu (is there a real difference?)
+  - Confirm the 1949 chef migration with a source other than Wikipedia (Chan Mun-yan 1988 is the lead)
+  - Confirm Joy Hing's founding date and place (sources disagree on when it moved to Hong Kong)

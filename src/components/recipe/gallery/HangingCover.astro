@@ -38,6 +38,7 @@
  * - desktop / phone: { col, k, span }   slot on its string (see stringSlot() in gallery-data.ts)
  * - eager?: boolean                     load the cover art eagerly
  */
+import { t } from '../../../i18n/ui';
 import type { CollectionEntry } from 'astro:content';
 import type { GalleryCover, Slot } from './gallery-data';
 import FairyString from './FairyString.astro';
@@ -96,10 +97,10 @@ const vars = [
           aria-describedby={ids.art}
           data-flip-front
         >
-          <span class="sr-only" id={ids.name}>No. {no}, {region} cookbook</span>
+          <span class="sr-only" id={ids.name}>{t('No. {no}, {region} cookbook', { no, region })}</span>
           <CoverFront cover={cover} no={no} artId={ids.art} eager={eager} />
           <span class="flip__hint" aria-hidden="true">
-            Turn over
+            {t('Turn over')}
             <!-- rotate-clockwise icon (storyboard stage 2); drawn, so it matches on every platform -->
             <svg class="flip__hint-icon" viewBox="0 0 24 24" focusable="false">
               <path d="M20 12a8 8 0 1 1-2.34-5.66"></path>
@@ -110,7 +111,7 @@ const vars = [
         <CoverBack class="flip__back" stop={stop} recipe={recipe} no={no} titleId={ids.title} />
       </div>
     </div>
-    <p class="hang__label t-mono-caption" aria-hidden="true" data-hang-label>{`No. ${no} · ${region}`}</p>
+    <p class="hang__label t-mono-caption" aria-hidden="true" data-hang-label>{`${t('No. {no}', { no })} · ${region}`}</p>
   </div>
 </li>
 

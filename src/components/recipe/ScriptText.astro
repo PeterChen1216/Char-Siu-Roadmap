@@ -9,13 +9,15 @@
  * - lang?: string   lang for Han runs (default 'zh-HK'); kana and Thai are detected
  */
 import { scriptRuns } from './recipe-utils';
+import { getLocale } from '../../i18n/locale';
 
 interface Props {
   text: string;
   lang?: string;
 }
 const { text, lang = 'zh-HK' } = Astro.props;
-const runs = scriptRuns(text, lang);
+// On the Chinese pages Han text is the page's own language, so only kana and Thai runs keep a lang.
+const runs = scriptRuns(text, lang).map((run) => (getLocale() !== 'en' && run.lang === lang ? { text: run.text } : run));
 ---
 
 {runs.map((run) => (run.lang ? <span lang={run.lang}>{run.text}</span> : run.text))}

@@ -14,8 +14,10 @@
 import MarkSmall from '../../assets/logo/mark-small.svg';
 import LanguageSwitcher from './LanguageSwitcher.astro';
 import { navLinks, currentNavHref, withBase } from '../../lib/site';
+import { stripLocale } from '../../i18n/locale';
+import { t } from '../../i18n/ui';
 
-const current = currentNavHref(Astro.url.pathname);
+const current = currentNavHref(stripLocale(Astro.url.pathname));
 ---
 
 <header class="site-nav" data-site-nav>
@@ -26,22 +28,22 @@ const current = currentNavHref(Astro.url.pathname);
         <span class="wordmark-en">Char Siu Atlas</span>
         <span class="wordmark-zh" lang="zh-HK">叉燒地圖</span>
       </span>
-      <span class="sr-only">, home</span>
+      <span class="sr-only">{t(', home')}</span>
     </a>
 
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu" data-nav-toggle>
       <span class="nav-toggle-icon" aria-hidden="true"><span></span></span>
-      <span class="nav-toggle-label">Menu</span>
+      <span class="nav-toggle-label">{t('Menu')}</span>
     </button>
 
     <div class="nav-panel" id="site-menu" data-nav-panel>
-      <nav class="nav-main" aria-label="Main">
+      <nav class="nav-main" aria-label={t('Main')}>
         <ul class="nav-links">
           {
             navLinks.map((link) => (
               <li>
                 <a href={withBase(link.href)} aria-current={current === link.href ? 'page' : undefined}>
-                  {link.label}
+                  {t(link.label)}
                 </a>
               </li>
             ))

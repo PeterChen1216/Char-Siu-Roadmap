@@ -9,10 +9,23 @@
  * the Figma instances still show the old wording.
  */
 
-/** Prefix a root-relative path with Astro's base URL (works if `base` is ever set). */
+import { localizePath, type Locale } from '../i18n/locale';
+
+/**
+ * Prefix a root-relative path with Astro's base URL (works if `base` is ever set). A page path also
+ * takes the current page's locale prefix (/map/ -> /yue/map/ on a Cantonese page); assets do not.
+ */
 export function withBase(path: string): string {
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-  return `${base}${path.startsWith('/') ? path : `/${path}`}`;
+  const p = path.startsWith('/') ? path : `/${path}`;
+  return `${base}${localizePath(p)}`;
+}
+
+/** withBase() for a given locale (the language switcher links to the other languages). */
+export function withBaseFor(path: string, locale: Locale): string {
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  const p = path.startsWith('/') ? path : `/${path}`;
+  return `${base}${localizePath(p, locale)}`;
 }
 
 /** Public issue tracker: name suggestions and corrections go here (no form, no personal data on the site). */
@@ -29,7 +42,7 @@ export const navLinks: NavLink[] = [
   { label: 'Names', href: '/names/' },
   { label: 'Recipes', href: '/recipes/' },
   { label: 'Recipe Lab', href: '/lab/' },
-  { label: 'Immigrant stories', href: '/#three-waves' },
+  { label: 'Immigrant stories', href: '/stories/' },
   { label: 'About', href: '/about/' },
 ];
 

@@ -8,6 +8,7 @@
  * Props
  * - swaps: { from: string; to: string; why?: string }[]
  */
+import { t } from '../../i18n/ui';
 import Card from '../ui/Card.astro';
 import Chip from '../ui/Chip.astro';
 
@@ -23,14 +24,14 @@ const { swaps } = Astro.props;
       swaps.map((swap) => (
         <li class="swap">
           <p class="swap__pair">
-            <span class="sr-only">Swapped </span>
+            <span class="sr-only">{t('Swapped ')}</span>
             <Chip as="span" class="swap__chip swap__from">
               {swap.from}
             </Chip>
             <span class="swap__arrow" aria-hidden="true">
               →
             </span>
-            <span class="sr-only"> for </span>
+            <span class="sr-only">{t(' for ')}</span>
             <Chip as="span" class="swap__chip swap__to">
               {swap.to}
             </Chip>

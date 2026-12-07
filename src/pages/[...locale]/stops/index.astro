@@ -1,0 +1,71 @@
+---
+/**
+ * /stops/: every stop as a Card/Stop catalogue card, in roadmap order
+ * (Stop 00 = the Cantonese origin).
+ */
+import { t } from '../../../i18n/ui';
+import Base from '../../../layouts/Base.astro';
+import SectionHeader from '../../../components/ui/SectionHeader.astro';
+import Button from '../../../components/ui/Button.astro';
+import Ornament from '../../../components/ui/Ornament.astro';
+import StopCard from '../../../components/stop/StopCard.astro';
+import { getOrderedStops, catalogueNo, numberWord } from '../../../components/stop/stops';
+import { withBase } from '../../../lib/site';
+import { localeParams } from '../../../i18n/locale';
+
+/** Built once per locale: /, /zh-hans/, /yue/. */
+export const getStaticPaths = () => localeParams();
+
+const stops = await getOrderedStops();
+const places = stops.length - 1;
+---
+
+<Base
+  title={t('Stops')}
+  description={t('Every stop on the char siu route: what it is called there, who carried it and what changed in the kitchen.')}
+>
+  <SectionHeader
+    as="h1"
+    kicker={`${t('The stops')} · ${t('{n} stops', { n: stops.length })}`}
+    title={t('Follow char siu, stop by stop')}
+    intro={t('Stop 00 is the Cantonese original. The {n} stops after it each follow the dish to one place: who carried it there, what it is called and what changed in the kitchen.', { n: numberWord(places) })}
+  >
+    <Fragment slot="actions">
+      <Button href={withBase('/map/')} arrow>{t('Open the map')}</Button>
+      <Button href={withBase('/names/')} variant="secondary">{t('Name board')}</Button>
+    </Fragment>
+  </SectionHeader>
+
+  <Ornament name="divider" class="stops-divider" />
+
+  <ul class="stops-grid" role="list">
+    {
+      stops.map((stop, i) => (
+        <li>
+          <StopCard stop={stop} no={catalogueNo(i)} />
+        </li>
+      ))
+    }
+  </ul>
+</Base>
+
+<style>
+  /* Ornament does not take the page scope, hence :global */
+  :global(.stops-divider) {
+    margin-block: var(--space-48) var(--space-32);
+  }
+  .stops-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: var(--space-24);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .stops-grid > li {
+    display: flex;
+  }
+  .stops-grid > li > :global(*) {
+    flex: 1 1 auto;
+  }
+</style>

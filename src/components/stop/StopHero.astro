@@ -14,6 +14,7 @@
  * - no: string            catalogue number ("04")
  * - regionZh?: string     Chinese region name for the sign
  */
+import { t } from '../../i18n/ui';
 import type { CollectionEntry } from 'astro:content';
 import Kicker from '../ui/Kicker.astro';
 import Badge from '../ui/Badge.astro';
@@ -22,7 +23,8 @@ import Ornament from '../ui/Ornament.astro';
 import StreetSign from './StreetSign.astro';
 import LocalName from './LocalName.astro';
 import MixedText from './MixedText.astro';
-import { ROUTE_LABELS, STATUS_LABELS, fitEms, glueSeparators } from './stops';
+import { ROUTE_LABELS, STATUS_LABELS, englishData, fitEms, glueSeparators } from './stops';
+import { LOCALE_INFO, getLocale } from '../../i18n/locale';
 import { withBase } from '../../lib/site';
 
 interface Props {
@@ -36,23 +38,26 @@ const name = d.localName;
 const video = d.media.video;
 const image = d.media.image;
 const imageSrc = image ? (image.src.startsWith('http') ? image.src : withBase(image.src)) : undefined;
+const locale = getLocale();
+// the bilingual street sign: English and the Chinese exonym, or on the Chinese pages the page's name over the English one
+const sign = locale === 'en' ? { en: d.region, zh: regionZh, zhLang: 'zh-HK' } : { en: englishData(stop).region, zh: d.region, zhLang: LOCALE_INFO[locale].htmlLang };
 ---
 
 <div class="stop-hero">
   <div class="stop-hero__text">
     <div class="stop-hero__kicker">
-      <Kicker>No. {no} · {ROUTE_LABELS[d.route]}</Kicker>
+      <Kicker>{t('No. {no}', { no })} · {ROUTE_LABELS[d.route]}</Kicker>
       {d.status !== 'final' && <Badge tone="outline">{STATUS_LABELS[d.status]}</Badge>}
     </div>
 
-    <StreetSign en={d.region} zh={regionZh} class="stop-hero__sign" />
+    <StreetSign en={sign.en} zh={sign.zh} zhLang={sign.zhLang} class="stop-hero__sign" />
 
     <hgroup class="stop-hero__names" style={`--fit-ems: ${fitEms(name.script)}`}>
       <LocalName script={name.script} language={name.language} as="p" class="stop-hero__headword ff-serif" />
       <p class="stop-hero__gloss t-dict">
         {name.latin && <span class="stop-hero__latin">{name.latin}</span>}
         {name.latin && <span aria-hidden="true"> · </span>}
-        <span class="stop-hero__language">{name.language}</span>
+        <span class="stop-hero__language">{t(name.language)}</span>
       </p>
       <h1 class="stop-hero__title t-h2" id="stop-title">
         <span class="sr-only">{d.region}: </span>
@@ -63,7 +68,7 @@ const imageSrc = image ? (image.src.startsWith('http') ? image.src : withBase(im
     {
       name.nameLink && (
         <p class="stop-hero__namelink t-small">
-          <span class="stop-hero__namelink-label t-mono-label">The name</span>
+          <span class="stop-hero__namelink-label t-mono-label">{t('The name')}</span>
           <span>
             <MixedText text={name.nameLink} />
           </span>
@@ -81,7 +86,7 @@ const imageSrc = image ? (image.src.startsWith('http') ? image.src : withBase(im
       video ? (
         <LiteYouTube
           url={video.url}
-          title={video.caption ?? `${d.region} video`}
+          title={video.caption ?? t('{region} video', { region: d.region })}
           source={video.source}
           class="stop-hero__video"
         />

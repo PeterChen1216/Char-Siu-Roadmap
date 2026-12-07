@@ -183,12 +183,14 @@ test('lab blocks read the same with a full YAML parser', () => {
   }
 });
 
-test('every stop has exactly one lab recipe, numbered by route order like the gallery', () => {
-  const ordered = [...stopEntries].sort((a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id));
+test('every origin and migration stop has exactly one lab recipe, numbered by route order like the gallery', () => {
+  const all = [...stopEntries].sort((a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id));
+  // A media stop (Seattle) is about how the dish is passed on, not a recipe of its own, so it is not a table in the game.
+  const ordered = all.filter((s) => s.data.route !== 'media');
   assert.equal(labStops.length, ordered.length, 'a stop is missing from the game');
   labStops.forEach((stop, i) => {
     assert.equal(stop.id, ordered[i].id);
-    assert.equal(stop.no, String(i).padStart(2, '0'));
+    assert.equal(stop.no, String(all.indexOf(ordered[i])).padStart(2, '0'));
     assert.equal(stop.recipeHref, `/recipes/${stop.recipeId}/`);
     assert.equal(stop.storyHref, `/stops/${stop.id}/`);
   });

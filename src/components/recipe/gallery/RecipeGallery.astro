@@ -15,6 +15,7 @@
  * - headingId?: string      id of the band's (visually hidden) heading
  * - class?: string
  */
+import { t } from '../../../i18n/ui';
 import HangingCover from './HangingCover.astro';
 import { GRID_TRACKS, PER_STRING, getGalleryItems, stringSlot, type GalleryItem } from './gallery-data';
 
@@ -48,7 +49,7 @@ const count = items.length;
     </defs>
   </svg>
 
-  <h2 class="sr-only" id={headingId}>The cookbooks</h2>
+  <h2 class="sr-only" id={headingId}>{t('The cookbooks')}</h2>
   <ul class="gallery-wall__strings wrap" role="list" data-gallery-list>
     {
       items.map((item, i) => (

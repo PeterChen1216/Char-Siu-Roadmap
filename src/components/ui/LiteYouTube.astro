@@ -18,6 +18,7 @@
  * - showCaption?: boolean title + source + link under the poster (default true)
  * - class?: string
  */
+import { t } from '../../i18n/ui';
 interface Props {
   url?: string;
   id?: string;
@@ -39,7 +40,7 @@ const {
   short,
   start,
   poster,
-  posterLabel = 'YouTube · loads on click',
+  posterLabel = t('YouTube · loads on click'),
   showCaption = true,
   class: className,
 } = Astro.props;
@@ -86,12 +87,12 @@ const embedSrc = id ? `https://www.youtube-nocookie.com/embed/${id}?${embedParam
               />
             </svg>
           </span>
-          <span class="sr-only">Play video: {title} (loads YouTube)</span>
+          <span class="sr-only">{t('Play video: {title} (loads YouTube)', { title })}</span>
         </button>
       </div>
     ) : (
       <div class="lyt__frame lyt__frame--missing">
-        <span class="lyt__label t-mono-label">Video link missing</span>
+        <span class="lyt__label t-mono-label">{t('Video link missing')}</span>
       </div>
     )
   }
@@ -102,7 +103,7 @@ const embedSrc = id ? `https://www.youtube-nocookie.com/embed/${id}?${embedParam
         {source && <span class="lyt__source">{source}</span>}
         {watchUrl && (
           <a class="lyt__out" href={watchUrl} rel="noopener">
-            Watch on YouTube<span class="sr-only"> (opens youtube.com)</span>
+            {t('Watch on YouTube')}<span class="sr-only">{t(' (opens youtube.com)')}</span>
           </a>
         )}
       </figcaption>

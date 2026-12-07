@@ -1,5 +1,5 @@
 order: 10
-status: draft
+status: final
 region: North America
 title: From Chinatown to the Suburbs
 coords: { lat: 49.1666, lng: -123.1336 } # Richmond, BC
@@ -13,29 +13,39 @@ carriers: Cantonese and Hong Kong immigrants
 migrationWave: Late-1980s–1990s Hong Kong emigration before the 1997 handover
 summary: >-
   On the North American west coast, char siu travelled with Cantonese and Hong Kong
-  immigrants into Chinatown barbecue shops — and today one of those shops can turn up in
-  a TikTok food review.
+  immigrants into Chinatown barbecue shops, which had to fight to keep their meat in the
+  window. Today the shops sit as often in suburban strip malls. Seattle has its own stop.
+media:
+  image:
+    src: /media/north-america/vancouver-chinatown.jpg
+    alt: "A street in Vancouver's Chinatown: red lamp posts, shop awnings and brick buildings line both sides."
+    credit: "Photo: Kyle Lawrence, CC BY-SA 3.0, via Wikimedia Commons"
 timeline:
   - period: Late 1960s – early 1970s
     heading: Vancouver's barbecue shops fight back
     body: >-
-      Local authorities shut down many Cantonese barbecue meat shops in Vancouver's
-      Chinatown as health officers tried to ban the meats. Business owners and activists
-      fought back and, in the end, prevailed.
-    sources: [cbc-bbq-ban]
+      Health officers alleged that the barbecued meats hanging in Chinatown windows were a
+      health risk and shut shops down; CBC dates the closures to the late 1960s and early
+      1970s, the Canadian Encyclopedia to 1975. Owners formed the Committee to Save Chinese
+      Barbecued Products and hired a microbiologist, who told the media that the roasting
+      killed any harmful bacteria. The authorities could not name a single documented case of
+      food poisoning, and backed down.
+    sources: [cbc-bbq-ban, canenc-chinatown]
   - period: 1973–1983
     heading: From Panda Inn to Panda Express
     body: >-
       The Cherng family opened the full-service Panda Inn in Pasadena in 1973. Restaurant
       Dive lists mu shu, barbeque, Szechuan and sweet-and-sour pork among the dishes it
       offered over the next decade. In 1983 they created Panda Express, a quick-service
-      restaurant in the Glendale Galleria. Neither article names char siu.
+      restaurant in the Glendale Galleria. Neither article names char siu: Panda Express is here
+      as the American fast-food route Cantonese cooking also took, not as a char siu source.
     sources: [pbssocal-panda, restaurantdive-panda]
   - period: "1974"
     heading: Kau Kau BBQ opens in Seattle
     body: >-
       Wai Chow Eng opened Kau Kau BBQ in Seattle's Chinatown–International District (CID).
-      It was an immediate success and Seattle's first Chinese barbecue eatery since WWII.
+      Until then, Seattle families drove to Vancouver for Chinese barbecue; the Seattle stop
+      follows the shop.
     sources: [seattleglobalist-kaukau]
   - period: Late 1980s – 1990s
     heading: Hong Kong families move to Richmond
@@ -46,12 +56,16 @@ timeline:
       Chinese-speaking clientele. Vancouver's Chinatown, meanwhile, lost population in the
       1980s as residents moved out to the suburbs.
     sources: [canenc-chinatown, cbc-hk-immigration]
-  - period: "2024"
-    heading: A TikTok review in Seattle
-    body: >-
-      TikTok food critic Keith Lee rated King's Barbeque House in Seattle's CID 9.5/10 after
-      ordering a whole duck he saw hanging in the window.
-    sources: [nwasian-kings]
+comparison:
+  reference: Hong Kong roast-meat shop
+  local: Vancouver Chinatown barbecue shop
+  rows:
+    - { feature: In the window, reference: "Char siu, roast goose and duck hang on hooks behind the glass", local: "The same hanging display, which health officers once called a health risk" }
+    - { feature: Who buys it, reference: "Residents and workers, as char siu over rice", local: "Chinatown residents first; from the 1980s more and more in suburban Richmond, with a mostly Chinese-speaking clientele" }
+  note: "The Hong Kong column follows the Hong Kong stop (Going; MICHELIN Guide); the Vancouver column follows the Canadian Encyclopedia and CBC News."
+swaps:
+  - { from: Downtown Chinatown, to: Suburban strip malls, why: "Chinatown lost residents to the suburbs in the 1980s, and Hong Kong emigrants settled in Richmond (Canadian Encyclopedia; CBC News)" }
+  - { from: Hanging meat accepted without question, to: Hanging meat defended in public, why: "owners had to prove to the health authorities that the roasting made it safe (Canadian Encyclopedia)" }
 sources:
   - id: cbc-bbq-ban
     title: "Cantonese barbecue meat was almost banned in Canada if not for 'the good fight': Vancouver Island professor — CBC News (2022)"
@@ -78,13 +92,5 @@ sources:
     title: "Tensions linger for Hong Kong immigrants 2 decades after mass immigration — CBC News (2016)"
     url: https://www.cbc.ca/news/canada/british-columbia/hong-kong-immigration-1.3386573
     type: article
-  - id: nwasian-kings
-    title: "CID's King's Barbeque House wins over food critic — Northwest Asian Weekly (2024)"
-    url: https://nwasianweekly.com/2024/11/cids-kings-barbeque-house-wins-over-food-critic
-    type: article
-    note: The "modern transmission" stage — social media instead of diaries and documentaries.
 todo:
-  - Does Panda Express actually serve char siu? No source yet ties its menu to char siu — keep or drop?
-  - Should Seattle CID be its own stop (with its own map pin)?
-  - Richmond shops (HK B.B.Q. Master, Parker Place) — find a reliable source for their history
-  - The Keith Lee moment is the "media" route — split into its own stop?
+  - "Richmond shops (HK B.B.Q. Master, Parker Place): find a reliable source for their history before naming them"

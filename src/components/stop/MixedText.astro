@@ -12,7 +12,10 @@ import { proseRuns } from './stops';
 interface Props {
   text: string;
 }
-const runs = proseRuns(Astro.props.text);
+import { getLocale } from '../../i18n/locale';
+
+// on the Chinese pages CJK runs are the page's own language and stay untagged (no font switch mid-sentence)
+const runs = getLocale() === 'en' ? proseRuns(Astro.props.text) : [{ text: Astro.props.text, lang: undefined }];
 ---
 
 {runs.map((run) => (run.lang ? <span lang={run.lang}>{run.text}</span> : run.text))}

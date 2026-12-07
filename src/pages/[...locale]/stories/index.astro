@@ -1,0 +1,106 @@
+---
+/**
+ * /stories/: the nav's "Immigrant stories". The three waves from the home page, then every
+ * stop told through the people who carried the dish there (carriers, migration wave and
+ * summary from the stop YAML), each linking to its full story.
+ */
+import Base from '../../../layouts/Base.astro';
+import SectionHeader from '../../../components/ui/SectionHeader.astro';
+import Card from '../../../components/ui/Card.astro';
+import Badge from '../../../components/ui/Badge.astro';
+import Button from '../../../components/ui/Button.astro';
+import Ornament from '../../../components/ui/Ornament.astro';
+import MixedText from '../../../components/stop/MixedText.astro';
+import ThreeWaves from '../../../components/home/ThreeWaves.astro';
+import { getOrderedStops, catalogueNo, ROUTE_LABELS } from '../../../components/stop/stops';
+import { withBase } from '../../../lib/site';
+import { localeParams } from '../../../i18n/locale';
+
+/** Built once per locale: /, /zh-hans/, /yue/. */
+export const getStaticPaths = () => localeParams();
+
+const stops = (await getOrderedStops()).map((stop, i) => ({ stop, no: catalogueNo(i) })).filter(({ stop }) => stop.data.route !== 'origin');
+---
+
+<Base
+  title="Immigrant stories"
+  description="Who carried char siu out of Guangdong: plantation workers, Hong Kong cooks, Chinatown shop owners and the families who kept their kitchens going."
+  wrap={false}
+>
+  <div class="wrap stories-head">
+    <SectionHeader
+      as="h1"
+      kicker="Immigrant stories"
+      title="The people who carried it"
+      intro="Char siu did not travel on its own. Every stop on this map was reached by someone: plantation workers, roast cooks on contract, families leaving Hong Kong, and the cooks who kept a shop open for fifty years."
+    />
+  </div>
+
+  <ThreeWaves />
+
+  <section class="wrap stories" aria-labelledby="stories-title">
+    <Ornament name="divider" class="stories-divider" />
+    <SectionHeader as="h2" size="h2" id="stories-title" kicker="Stop by stop" title="Who brought it here" />
+    <ul class="stories__list" role="list">
+      {
+        stops.map(({ stop, no }) => (
+          <Card as="li" padding="lg" class="story-card">
+            <p class="story-card__no t-mono-label">
+              {`No. ${no}`} · {ROUTE_LABELS[stop.data.route]}
+            </p>
+            <h3 class="t-h3">{stop.data.region}</h3>
+            {stop.data.carriers && (
+              <p class="story-card__who t-body">
+                <strong>
+                  <MixedText text={stop.data.carriers} />
+                </strong>
+              </p>
+            )}
+            {stop.data.migrationWave && (
+              <p class="story-card__wave t-caption">
+                <MixedText text={stop.data.migrationWave} />
+              </p>
+            )}
+            <p class="t-body">
+              <MixedText text={stop.data.summary} />
+            </p>
+            {stop.data.era && <Badge tone="outline">{stop.data.era}</Badge>}
+            <Button href={withBase(`/stops/${stop.id}/`)} variant="text" size="sm" arrow>
+              Read the story<span class="sr-only">: {stop.data.region}</span>
+            </Button>
+          </Card>
+        ))
+      }
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .stories-head {
+    padding-top: var(--space-48);
+  }
+  :global(.stories-divider) {
+    margin-block: 0 var(--space-32);
+  }
+  .stories {
+    padding-bottom: var(--section-gap);
+  }
+  .stories__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    gap: var(--space-24);
+    margin: var(--space-32) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  :global(.story-card) {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-8);
+  }
+  .story-card__no,
+  .story-card__wave {
+    color: var(--color-text-secondary);
+  }
+</style>

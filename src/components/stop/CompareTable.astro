@@ -13,6 +13,7 @@
  * - comparison: { reference, local, rows: { feature, reference, local }[], note? }
  * - region: string     place label over the local column
  */
+import { t } from '../../i18n/ui';
 import Card from '../ui/Card.astro';
 
 interface Props {
@@ -33,14 +34,14 @@ const anyDiffers = rows.some((row) => row.differs);
 <div class="compare">
   <Card padding="none" class="compare__panel">
     <table class="compare__table" role="table">
-      <caption class="sr-only">{comparison.reference} compared with {comparison.local}</caption>
+      <caption class="sr-only">{t('{a} compared with {b}', { a: comparison.reference, b: comparison.local })}</caption>
       <thead>
         <tr class="compare__row" role="row">
           <th class="compare__corner" scope="col" role="columnheader">
-            <span class="t-mono-label">Feature</span>
+            <span class="t-mono-label">{t('Feature')}</span>
           </th>
           <th class="compare__col" scope="col" role="columnheader">
-            <span class="compare__place t-mono-label">Reference</span>
+            <span class="compare__place t-mono-label">{t('Reference')}</span>
             <span class="compare__dish t-h3">{comparison.reference}</span>
           </th>
           <th class="compare__col" scope="col" role="columnheader">
@@ -65,7 +66,7 @@ const anyDiffers = rows.some((row) => row.differs);
                 data-label={comparison.local}
               >
                 {row.local}
-                {row.differs && <span class="sr-only"> (differs from the reference)</span>}
+                {row.differs && <span class="sr-only">{t(' (differs from the reference)')}</span>}
               </td>
             </tr>
           ))
@@ -78,15 +79,15 @@ const anyDiffers = rows.some((row) => row.differs);
     anyDiffers && (
       <p class="compare__legend t-caption">
         <span class="compare__swatch" aria-hidden="true" />
-        Green bar: this version differs from the reference.
+        {t('Green bar: this version differs from the reference.')}
       </p>
     )
   }
 
   {
     comparison.note && (
-      <aside class="insight" aria-label="About this comparison">
-        <p class="insight__kicker t-mono-label">About this comparison</p>
+      <aside class="insight" aria-label={t('About this comparison')}>
+        <p class="insight__kicker t-mono-label">{t('About this comparison')}</p>
         <p class="insight__text t-body">{comparison.note}</p>
       </aside>
     )

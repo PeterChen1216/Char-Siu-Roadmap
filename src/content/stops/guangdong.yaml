@@ -1,6 +1,6 @@
 # Origin stop.
 order: 0
-status: todo
+status: final
 region: Guangdong
 title: Where Char Siu Begins
 coords: { lat: 23.13, lng: 113.26 } # Guangzhou
@@ -14,6 +14,11 @@ summary: >-
   The reference dish every other stop is compared with. No document we have opened dates
   the first char siu; what they show is the name, moving from a way of cooking to a dish
   on Guangzhou's tables.
+media:
+  image:
+    src: /media/guangdong/char-siu-guangzhou.jpg
+    alt: "A bowl of sliced char siu with red, lacquered edges, next to pieces of roast pork belly, at a restaurant in Guangzhou."
+    credit: "Photo: Lukwo RuoShuma Simonz, CC BY-SA 4.0, via Wikimedia Commons (Guangzhou, 2023)"
 timeline:
   - period: Undated
     heading: An origin that is hard to trace

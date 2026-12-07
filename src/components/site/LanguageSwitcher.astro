@@ -1,43 +1,49 @@
 ---
 /**
  * Segmented EN / 简 / 粵 language switch (Figma: Nav/Language switcher 55:114).
- * English is the only live language for now: 简 and 粵 render as disabled
- * buttons (aria-disabled) with a "Coming soon" tooltip on hover and focus.
+ * The current language is a plain segment (aria-current); the other two link to this same page
+ * in that language (/map/ <-> /zh-hans/map/ <-> /yue/map/).
  *
  * Props
  * - tone?: 'light' | 'inverse'  ground the switch sits on (default 'light')
  * - class?: string
  */
+import { LOCALES, LOCALE_INFO, getLocale, stripLocale } from '../../i18n/locale';
+import { withBaseFor } from '../../lib/site';
+import { t } from '../../i18n/ui';
+
 interface Props {
   tone?: 'light' | 'inverse';
   class?: string;
 }
 const { tone = 'light', class: className } = Astro.props;
-const uid = `lang-soon-${Math.random().toString(36).slice(2, 8)}`;
-const upcoming = [
-  { label: '简', lang: 'zh-Hans', name: 'Simplified Chinese' },
-  { label: '粵', lang: 'zh-HK', name: 'Cantonese' },
-];
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const raw = Astro.url.pathname.replace(/index\.html$/, '');
+const path = stripLocale(base && raw.startsWith(base) ? raw.slice(base.length) || '/' : raw);
+const current = getLocale();
+const items = LOCALES.map((l) => ({ locale: l, ...LOCALE_INFO[l], href: withBaseFor(path, l) }));
 ---
 
-<div class:list={['lang-switch', `lang-switch--${tone}`, className]} role="group" aria-label="Language">
-  <span class="seg is-active" aria-current="true">
-    <span aria-hidden="true">EN</span><span class="sr-only">English</span>
-  </span>
+<div class:list={['lang-switch', `lang-switch--${tone}`, className]} role="group" aria-label={t('Language')}>
   {
-    upcoming.map((l) => (
-      <button type="button" class="seg" aria-disabled="true" aria-describedby={uid}>
-        <span aria-hidden="true" lang={l.lang}>
-          {l.label}
+    items.map((l) =>
+      l.locale === current ? (
+        <span class="seg is-active" aria-current="true">
+          <span aria-hidden="true" lang={l.htmlLang}>
+            {l.label}
+          </span>
+          <span class="sr-only" lang={l.htmlLang}>
+            {l.name}
+          </span>
         </span>
-        <span class="sr-only">{l.name}</span>
-        <span class="tip" aria-hidden="true">
-          Coming soon
-        </span>
-      </button>
-    ))
+      ) : (
+        <a class="seg" href={l.href} hreflang={l.htmlLang} lang={l.htmlLang}>
+          <span aria-hidden="true">{l.label}</span>
+          <span class="sr-only">{l.name}</span>
+        </a>
+      ),
+    )
   }
-  <span id={uid} class="sr-only">Coming soon</span>
 </div>
 
 <style>
@@ -70,10 +76,10 @@ const upcoming = [
     color: var(--color-text-on-inverse);
     font-weight: 600;
   }
-  .seg[aria-disabled='true'] {
-    cursor: not-allowed;
+  a.seg {
+    text-decoration: none;
   }
-  .seg[aria-disabled='true']:hover {
+  a.seg:hover {
     background: var(--color-bg-selected);
   }
 
@@ -88,35 +94,8 @@ const upcoming = [
     background: var(--color-bg-surface);
     color: var(--color-text-heading);
   }
-  .lang-switch--inverse .seg[aria-disabled='true']:hover {
+  .lang-switch--inverse a.seg:hover {
     background: color-mix(in srgb, var(--color-text-on-inverse) 15%, transparent);
   }
 
-  .tip {
-    position: absolute;
-    top: calc(100% + var(--space-8));
-    left: 50%;
-    z-index: 20;
-    translate: -50% -4px;
-    padding: var(--space-4) var(--space-8);
-    border-radius: var(--radius-sm);
-    background: var(--color-bg-inverse);
-    color: var(--color-text-on-inverse);
-    box-shadow: var(--shadow-popover);
-    font-family: var(--font-sans);
-    font-size: var(--t-caption-size);
-    line-height: var(--t-caption-line);
-    font-weight: 400;
-    white-space: nowrap;
-    pointer-events: none;
-    opacity: 0;
-    transition:
-      opacity var(--dur-fast) var(--ease-out),
-      translate var(--dur-fast) var(--ease-out);
-  }
-  .seg:hover .tip,
-  .seg:focus-visible .tip {
-    opacity: 1;
-    translate: -50% 0;
-  }
 </style>

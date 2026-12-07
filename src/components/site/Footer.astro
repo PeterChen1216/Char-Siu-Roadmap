@@ -11,18 +11,18 @@
  *
  * Props: none.
  */
-import { footerColumns, withBase } from '../../lib/site';
+import { footerColumns, withBase, withBaseFor } from '../../lib/site';
+import { LOCALES, LOCALE_INFO, getLocale, stripLocale } from '../../i18n/locale';
+import { t } from '../../i18n/ui';
 import DepotBand from '../tram/DepotBand.astro';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 let path = Astro.url.pathname.replace(/index\.html$/, '');
 if (!path.endsWith('/')) path += '/';
-const isHome = path === `${base}/`;
-
-const languages = [
-  { label: '简体中文', lang: 'zh-Hans' },
-  { label: '粵語', lang: 'zh-HK' },
-];
+const bare = stripLocale(base && path.startsWith(base) ? path.slice(base.length) || '/' : path);
+const isHome = bare === '/';
+const current = getLocale();
+const languages = LOCALES.map((l) => ({ locale: l, label: LOCALE_INFO[l].name, lang: LOCALE_INFO[l].htmlLang, href: withBaseFor(bare, l) }));
 ---
 
 <footer class:list={['site-footer on-inverse', { 'site-footer--depot': isHome }]}>
@@ -35,22 +35,22 @@ const languages = [
             src={withBase('/art/logo/horizontal-cream.svg')}
             width="245"
             height="51"
-            alt="Char Siu Atlas 叉燒地圖, home"
+            alt={t('Char Siu Atlas 叉燒地圖, home')}
             loading="lazy"
             decoding="async"
           />
         </a>
-        <p class="footer-tagline">A food-history atlas of char siu.</p>
+        <p class="footer-tagline">{t('A food-history atlas of char siu.')}</p>
       </div>
 
       {
         footerColumns.map((col) => (
-          <nav class="footer-col" aria-label={col.heading}>
-            <h2 class="footer-heading">{col.heading}</h2>
+          <nav class="footer-col" aria-label={t(col.heading)}>
+            <h2 class="footer-heading">{t(col.heading)}</h2>
             <ul>
               {col.links.map((link) => (
                 <li>
-                  <a href={withBase(link.href)}>{link.label}</a>
+                  <a href={withBase(link.href)}>{t(link.label)}</a>
                 </li>
               ))}
             </ul>
@@ -59,16 +59,20 @@ const languages = [
       }
 
       <div class="footer-col">
-        <h2 class="footer-heading" id="footer-language">Language</h2>
+        <h2 class="footer-heading" id="footer-language">{t('Language')}</h2>
         <ul aria-labelledby="footer-language">
-          <li>
-            <span aria-current="true">English</span>
-          </li>
           {
             languages.map((l) => (
-              <li class="is-soon">
-                <span lang={l.lang}>{l.label}</span>
-                <span class="soon">Coming soon</span>
+              <li>
+                {l.locale === current ? (
+                  <span aria-current="true" lang={l.lang}>
+                    {l.label}
+                  </span>
+                ) : (
+                  <a href={l.href} hreflang={l.lang} lang={l.lang}>
+                    {l.label}
+                  </a>
+                )}
               </li>
             ))
           }
@@ -79,9 +83,9 @@ const languages = [
     <hr class="footer-rule" />
 
     <div class="footer-bottom">
-      <p>Made by Peter Chen, Dongjun Ma and Oscar Chao · INFO 358, University of Washington · 2026</p>
+      <p>{t('Made by Peter Chen, Dongjun Ma and Oscar Chao · INFO 358, University of Washington · 2026')}</p>
       <!-- Figma also lists "Audio: synthetic voices, labelled"; add it back when pronunciation audio ships -->
-      <p class="footer-data">Map data: Natural Earth</p>
+      <p class="footer-data">{t('Map data: Natural Earth')}</p>
     </div>
   </div>
 </footer>
@@ -145,19 +149,6 @@ const languages = [
   .footer-col a:hover {
     text-decoration: underline;
     text-underline-offset: 0.2em;
-  }
-  .is-soon {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-8);
-  }
-  .soon {
-    font-family: var(--font-mono);
-    font-size: var(--t-mono-label-size);
-    line-height: var(--t-mono-label-line);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
   }
   .footer-rule {
     margin: var(--space-48) 0;

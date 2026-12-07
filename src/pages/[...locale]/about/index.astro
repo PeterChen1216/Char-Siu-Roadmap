@@ -7,17 +7,20 @@
  * - #corrections  Corrections: points to the project's GitHub issues
  *                 (no form, so the site collects no personal data)
  */
-import { getCollection } from 'astro:content';
-import Base from '../../layouts/Base.astro';
-import SectionHeader from '../../components/ui/SectionHeader.astro';
-import Button from '../../components/ui/Button.astro';
-import Card from '../../components/ui/Card.astro';
-import Badge from '../../components/ui/Badge.astro';
-import EvidenceStamp from '../../components/ui/EvidenceStamp.astro';
-import Ornament from '../../components/ui/Ornament.astro';
-import MixedText from '../../components/stop/MixedText.astro';
-import { getOrderedStops, catalogueNo } from '../../components/stop/stops';
-import { ISSUES_URL, withBase } from '../../lib/site';
+import Base from '../../../layouts/Base.astro';
+import SectionHeader from '../../../components/ui/SectionHeader.astro';
+import Button from '../../../components/ui/Button.astro';
+import Card from '../../../components/ui/Card.astro';
+import Badge from '../../../components/ui/Badge.astro';
+import EvidenceStamp from '../../../components/ui/EvidenceStamp.astro';
+import Ornament from '../../../components/ui/Ornament.astro';
+import MixedText from '../../../components/stop/MixedText.astro';
+import { getOrderedStops, getRecipes, catalogueNo } from '../../../components/stop/stops';
+import { ISSUES_URL, withBase } from '../../../lib/site';
+import { localeParams } from '../../../i18n/locale';
+
+/** Built once per locale: /, /zh-hans/, /yue/. */
+export const getStaticPaths = () => localeParams();
 
 const team = ['Peter Chen', 'Dongjun Ma', 'Oscar Chao'];
 
@@ -69,7 +72,7 @@ const imageCredits = stops.flatMap((stop) =>
 const videoCredits = stops.flatMap((stop) =>
   stop.data.media.video?.source ? [`${stop.data.media.video.source} (${stop.data.region})`] : [],
 );
-const recipes = await getCollection('recipes');
+const recipes = await getRecipes();
 
 const stamps = [
   { type: 'documented', text: 'A primary source or scholarship we opened ourselves.' },
@@ -109,6 +112,43 @@ const stamps = [
         ))
       }
     </ul>
+  </section>
+
+  <section id="why" class="about-section" aria-labelledby="why-title">
+    <SectionHeader as="h2" size="h2" id="why-title" kicker="Why we made it" title="Before the cooks retire">
+      <p>
+        Char siu travels in people more than in books. We wanted to follow it while the first-generation cooks who
+        carried it are still at the chopping block.
+      </p>
+    </SectionHeader>
+    <ul class="why" role="list">
+      <Card as="li" class="why__card">
+        <p class="why__kicker t-mono-label">The cooks</p>
+        <p class="t-body">
+          Many of the cooks who brought Cantonese barbecue abroad are now in their seventies and eighties. At Kau Kau in
+          Seattle, the man who started as the dishwasher in 1974 bought the shop at 81, so that the recipe and the staff
+          would stay the same.
+        </p>
+      </Card>
+      <Card as="li" class="why__card">
+        <p class="why__kicker t-mono-label">The shops</p>
+        <p class="t-body">
+          Legacy restaurants are closing, in our own Chinatown–International District as elsewhere: Harbor City shut in
+          2025 after almost forty years, and shop owners in Little Saigon say there is often no next generation to take
+          over. When a kitchen closes, its unwritten recipes go with it.
+        </p>
+      </Card>
+      <Card as="li" class="why__card">
+        <p class="why__kicker t-mono-label">The cookbook</p>
+        <p class="t-body">
+          Professor Nam Ho Park's lecture on Korean cookbooks got us thinking about who writes a cuisine down, and what is
+          lost when nobody does. This atlas is our attempt to write one dish down, stop by stop, with the sources open.
+        </p>
+      </Card>
+    </ul>
+    <p class="why__more">
+      <Button href={withBase('/stops/seattle/')} variant="text" arrow>Read the Seattle stop</Button>
+    </p>
   </section>
 
   <section id="sources" class="about-section" aria-labelledby="sources-title">
@@ -211,7 +251,7 @@ const stamps = [
         <h3 id="credits-art" class="t-h3">Art, map and type</h3>
         <ul class="t-small">
           <li>
-            All illustrations were drawn by the team: the roast-shop window, the tram street, the nine recipe covers,
+            All illustrations were drawn by the team: the roast-shop window, the tram street, the recipe covers,
             the Recipe Lab art, the paper-cut ornaments (<span lang="zh-HK">窗花</span>) and the logo.
           </li>
           <li>
@@ -289,6 +329,25 @@ const stamps = [
   }
 
   /* Creator team */
+  .why {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+    gap: var(--space-24);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  :global(.why__card) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+  .why__kicker {
+    color: var(--color-text-secondary);
+  }
+  .why__more {
+    margin-top: var(--space-16);
+  }
   .team {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));

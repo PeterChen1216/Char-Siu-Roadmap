@@ -13,6 +13,7 @@
  * - compact (phones and small tablets, under 900px): one lane per wave, labels above each bar,
  *   ticks every 40 years.
  */
+import { t } from '../../i18n/ui';
 
 const START = 1840;
 const END = 2030;
@@ -36,7 +37,7 @@ interface Wave {
 const waves: Wave[] = [
   {
     range: '1850s–1930s',
-    label: 'Wave 1 · Chinese labourers and settlers',
+    label: t('Wave 1 · Chinese labourers and settlers'),
     from: 1850,
     to: 1940, // the bar draws the decades in the label (1850s–1930s), not a single year
     style: 'solid',
@@ -45,7 +46,7 @@ const waves: Wave[] = [
   },
   {
     range: '1984–1997',
-    label: 'Wave 2 · Hongkongers to Canada',
+    label: t('Wave 2 · Hongkongers to Canada'),
     from: 1984,
     to: 1997,
     style: 'dashed',
@@ -55,7 +56,7 @@ const waves: Wave[] = [
   },
   {
     range: '2021–',
-    label: 'Wave 3 · Hongkongers to the UK',
+    label: t('Wave 3 · Hongkongers to the UK'),
     from: 2021,
     to: 2026,
     style: 'dashed',
@@ -65,8 +66,9 @@ const waves: Wave[] = [
   },
 ];
 
-const summary =
-  'Timeline, 1840 to 2030. Wave 1, Chinese labourers and settlers, 1850s to 1930s. Wave 2, Hongkongers to Canada, 1984 to 1997. Wave 3, Hongkongers to the UK, 2021 and still going.';
+const summary = t(
+  'Timeline, 1840 to 2030. Wave 1, Chinese labourers and settlers, 1850s to 1930s. Wave 2, Hongkongers to Canada, 1984 to 1997. Wave 3, Hongkongers to the UK, 2021 and still going.',
+);
 
 /** Build a year -> x scale for an axis inset `inset` px inside `width`, rounded to whole px. */
 const scale = (width: number, inset: number) => (year: number) =>
@@ -88,7 +90,7 @@ const axisEnd = (width: number, inset: number) => width - inset;
 
 <div class="wave-timeline">
   {/* wide: the Figma drawing */}
-  <div class="wave-timeline__scroll" role="region" aria-label="Wave timeline" tabindex="0">
+  <div class="wave-timeline__scroll" role="region" aria-label={t('Wave timeline')} tabindex="0">
     <svg
       class="wave-timeline__svg wave-timeline__svg--wide"
       viewBox={`0 0 ${W.width} ${W.height}`}

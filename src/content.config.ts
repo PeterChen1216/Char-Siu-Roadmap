@@ -184,4 +184,17 @@ const recipes = defineCollection({
   }),
 });
 
-export const collections = { stops, recipes };
+/**
+ * Translations of the stop and recipe text, one YAML file per entry and language:
+ * src/content/i18n/<locale>/stops/<id>.yaml and src/content/i18n/<locale>/recipes/<id>.yaml
+ * (entry id "yue/stops/hawaii"). Each file repeats only the fields it translates, in the same shape
+ * as the English entry; lists are matched item by item (the 2nd timeline entry translates the 2nd).
+ * Ids, sources, coordinates, URLs and lab blocks stay in the English file. localize() in
+ * src/components/stop/stops.ts lays a translation over the English data; what it leaves out stays English.
+ */
+const translations = defineCollection({
+  loader: glob({ pattern: '**/[^_]*.yaml', base: './src/content/i18n' }),
+  schema: z.record(z.string(), z.unknown()),
+});
+
+export const collections = { stops, recipes, translations };

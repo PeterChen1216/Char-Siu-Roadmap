@@ -1,0 +1,109 @@
+---
+/**
+ * /map/: a full-width night band with the draggable globe on the left
+ * (cropped by the page edge on desktop) and the header + stop list on the
+ * right; picking a stop turns the globe to it and opens its card. Below, a
+ * short note on how to read the arcs. Stops come from src/content/stops/*.yaml.
+ */
+import { t } from '../../../i18n/ui';
+import Base from '../../../layouts/Base.astro';
+import SectionHeader from '../../../components/ui/SectionHeader.astro';
+import AtlasGlobe from '../../../components/map/AtlasGlobe.astro';
+import { getOrderedStops, numberWord } from '../../../components/stop/stops';
+import { localeParams } from '../../../i18n/locale';
+
+/** Built once per locale: /, /zh-hans/, /yue/. */
+export const getStaticPaths = () => localeParams();
+
+const stops = await getOrderedStops();
+const origin = stops.find((s) => s.data.route === 'origin');
+const hasMedia = stops.some((s) => s.data.route === 'media');
+// a stop other than the origin still marked `todo`: its plate has a dashed frame (GlobeMap's Badge)
+const hasUnstarted = stops.some((s) => s.data.status === 'todo' && s.data.route !== 'origin');
+
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const places = stops.length - (origin ? 1 : 0);
+
+const intro = origin
+  ? t('{N} stops on one globe: {origin}, where char siu began, and {n} places it travelled to. Drag the globe to spin it, or pick a stop and it flies there.', { N: cap(numberWord(stops.length)), origin: origin.data.region, n: numberWord(places) })
+  : t('{N} stops on one globe. Drag it to spin it, or pick a stop and it flies there.', { N: cap(numberWord(stops.length)) });
+
+const notes = [
+  {
+    title: t('Arcs are not travel paths'),
+    body: t('Each arc follows the shortest path over the globe from {origin} to a stop, lifted off the surface so you can follow it; the dotted line underneath is the same path on the ground. The people who carried char siu took ships, made other stops on the way, and often took decades.', { origin: origin?.data.region ?? t('the origin') }),
+  },
+  {
+    title: hasMedia ? t('Solid and dotted') : t('Every arc is migration'),
+    body: hasMedia
+      ? t('Solid arcs are migration: cooks, workers and families who brought the dish with them. Dotted arcs are media routes, where film, TV or social video carried it instead.')
+      : t('Every arc is a migration route: cooks, workers and families who brought the dish with them.'),
+  },
+  {
+    title: t('One pin per place'),
+    body: `${t('A pin marks one city in each place and stands on a short stem above the real spot. Where two places are close together, their pins lean apart. Each pin is a numbered plate, like a tram stop. 00, the origin, is the bigger reversed plate (cream number on green).')}${hasUnstarted ? t(' A plate with a dashed frame means our research there is still in progress.') : ''}`,
+  },
+];
+---
+
+<Base
+  title={t('Map')}
+  description={t('An interactive globe of where Cantonese char siu travelled, from Guangdong to Hong Kong, Southeast Asia, Taiwan, Japan, Hawaiʻi and North America.')}
+  wrap={false}
+  flushTop
+>
+  <AtlasGlobe variant="full" id="atlas">
+    <SectionHeader as="h1" kicker={t('The map')} title={t('Where char siu went')} intro={intro} tone="inverse" />
+  </AtlasGlobe>
+
+  <section class="map-notes wrap" aria-labelledby="map-notes-title">
+    <h2 class="map-notes__title t-mono-label" id="map-notes-title">{t('Reading the globe')}</h2>
+    <ul class="map-notes__list">
+      {
+        notes.map((note) => (
+          <li class="map-notes__item">
+            <h3 class="map-notes__heading t-body-strong">{note.title}</h3>
+            <p class="map-notes__body t-small">{note.body}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .map-notes {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+    padding-top: var(--space-64);
+  }
+  .map-notes__title {
+    margin: 0;
+    color: var(--color-text-heading);
+  }
+  .map-notes__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: var(--space-24) var(--space-32);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .map-notes__item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding-top: var(--space-16);
+    border-top: 1px solid var(--color-border-subtle);
+  }
+  .map-notes__heading {
+    margin: 0;
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+  }
+  .map-notes__body {
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
+</style>
