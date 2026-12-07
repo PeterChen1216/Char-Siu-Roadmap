@@ -30,8 +30,9 @@ timeline:
   - period: Around 1949
     heading: Guangzhou's chefs move south
     body: >-
-      Many renowned Cantonese chefs left Guangzhou for Hong Kong after the Communist
-      victory in 1949.
+      Wikipedia's article on Hong Kong cuisine says that after the Communist victory in 1949
+      most of Guangzhou's renowned chefs settled in Hong Kong. It cites food writer Chan
+      Mun-yan's History of Cantonese Dishes (粵菜溯源錄, 1988), which we have not read.
     sources: [wiki-hk-cuisine]
   - period: 1950s–1960s
     heading: Char siu rice for a busy city
@@ -55,6 +56,7 @@ sources:
     title: Hong Kong cuisine — Wikipedia
     url: https://en.wikipedia.org/wiki/Hong_Kong_cuisine
     type: encyclopedia
+    note: The 1949 section cites 特級校對（陳夢因）《粵菜溯源錄》 (Hong Kong, 1988), pp. 40–41.
   - id: going-charsiu
     title: "Char Siu: The Barbecued Meat That's the Heart of Hong Kong Cuisine — Going"
     url: https://going.com/guides/char-siu-hong-kong

@@ -44,14 +44,14 @@ comparison:
   reference: Cantonese Char Siu Bao
   local: Filipino Siopao Asado
   rows:
-    - { feature: Main filling, reference: Chopped roasted char siu mixed with sauce, local: Braised pork asado mixed with thickened cooking liquid }
+    - { feature: Main filling, reference: "Trimmings of roasted char siu, stir-fried", local: Braised pork asado mixed with thickened cooking liquid }
     - { feature: Pork preparation, reference: Roasted before becoming a filling, local: "Braised until tender, then often shredded" }
-    - { feature: Flavour, reference: "Sweet and savoury, with roasted pork flavours", local: "Sweet and savoury, with soy sauce and aromatics" }
-    - { feature: Texture, reference: Pieces of roast pork in a soft bun, local: "Tender, saucy meat in a soft bun" }
-    - { feature: Bun preparation, reference: Steamed or baked, local: Typically steamed }
-    - { feature: Serving style, reference: "Dim sum, bakery item, or snack", local: "Snack or part of a meal, sometimes paired with mami" }
+    - { feature: Flavour, reference: "Pork marinated in hoisin, preserved bean curd and soy sauce, then roasted", local: "Sweet and savoury, with soy sauce and aromatics" }
+    - { feature: Texture, reference: Marinated pork in a spongy dough, local: "Tender, saucy meat in a soft bun" }
+    - { feature: Bun preparation, reference: "Steamed (preferably) or baked", local: Typically steamed }
+    - { feature: Serving style, reference: "A teahouse and dim sum snack; larger buns in Chinese bakeries", local: "Snack or part of a meal, sometimes paired with mami" }
     - { feature: Main transformation, reference: The reference dish, local: A different filling preparation within Filipino steamed-bun culture }
-  note: The comparison focuses on siopao asado. Siopao is a broader category that also includes other fillings.
+  note: The char siu bao column follows Saveur (2002); the siopao column follows Kawaling Pinoy. The comparison focuses on siopao asado. Siopao is a broader category that also includes other fillings.
 swaps:
   - { from: Roasted char siu, to: Braised pork asado }
 sources:
@@ -65,6 +65,11 @@ sources:
     url: https://www.kawalingpinoy.com/siopao-asado/
     type: recipe
     note: Names the two most popular fillings (bola-bola and pork asado), the pairing with chicken mami, and the braise, shred and thicken method.
+  - id: saveur-charsiubao
+    title: "“Bao Wow” — Corinne Trang, Saveur (2002)"
+    url: https://www.saveur.com/article/Kitchen/Bao-Wow/
+    type: article
+    note: "Describes Cantonese char siu bao: marinated, roasted pork trimmings in a spongy dough, steamed (preferably) or baked, eaten in teahouses and dim sum parlours, with larger buns in Chinese bakeries."
 todo:
   - Source for the etymology of “siopao”
   - Approximate date siopao appears in Manila

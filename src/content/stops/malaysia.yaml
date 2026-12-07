@@ -27,9 +27,11 @@ timeline:
   - period: Today
     heading: Char siew rice and dry wantan mee
     body: >-
-      Char siew with rice is a quintessential Malaysian lunch. Malaysian wantan mee is
-      usually served dry ("kon lou"), tossed in a dark soy-based dressing that includes
-      char siew drippings — unlike Hong Kong's version in broth.
+      Malay Mail calls char siew with a plate of rice the quintessential lunch treat, and
+      gives another way to eat it: with blanched wantan noodles tossed in dark soy sauces and
+      lard. An Ipoh noodle maker told the SCMP that Malaysians like their wantan noodles with
+      more than just wontons, usually adding super lean char siew and blanched choi sum.
+      Hong Kong's classic bowl is wontons and noodles in broth.
     sources: [malaymail-charsiew, scmp-wonton]
   - period: Today
     heading: A darker, caramelised style
@@ -43,10 +45,10 @@ comparison:
   reference: Hong Kong wonton noodles
   local: Malaysian wantan mee
   rows:
-    - { feature: Serving, reference: Usually in broth, local: "Usually dry (“kon lou”), soup on the side" }
-    - { feature: Dressing, reference: Broth, local: "Dark soy dressing with sesame oil, shallot oil, garlic oil, white pepper and char siew drippings" }
-    - { feature: Char siew, reference: Not a standard topping, local: "Sliced char siew, often heavily caramelised" }
-  note: Based on the SCMP comparison and Malay Mail coverage; styles vary by shop and state.
+    - { feature: Serving, reference: "Wontons and noodles in one bowl of broth", local: "Often dry, with the wontons on the side (Ipoh style)" }
+    - { feature: Dressing, reference: A fragrant broth, local: "Dark soy sauces and lard; the soy sauce is caramelised, darker and sweeter" }
+    - { feature: Toppings, reference: "Often a leafy green such as gai lan or choi sum", local: "Usually super lean char siew and blanched choi sum" }
+  note: Based on the SCMP comparison (2019) and Malay Mail (2015); styles vary by shop and state.
 sources:
   - id: um-cantonese-kl
     title: "Wen Wei & Danny Wong Tze Ken, 'The Development of Cantonese Chinese Community in the Klang Valley, 1860-1941', Journal of Chinese Literature and Culture (University of Malaya), vol. 8, no. 1 (2020), pp. 1-24"
@@ -57,7 +59,7 @@ sources:
     url: https://www.malaymail.com/news/eat-drink/2015/03/22/5-favourite-places-for-char-siew-in-kl-shah-alam-and-pj/863883
     type: article
   - id: scmp-wonton
-    title: "How does Hong Kong's version of wonton noodles compare with Singapore's or Malaysia's? — SCMP"
+    title: "How does Hong Kong's version of wonton noodles compare with Singapore's or Malaysia's? — Vicki Williams, SCMP (2019)"
     url: https://www.scmp.com/magazines/style/leisure/article/3022402/how-does-hong-kongs-version-wonton-noodles-compare
     type: article
   - id: star-wantan
@@ -67,4 +69,3 @@ sources:
 todo:
   - When did char siew shops first appear in KL? (oral histories, Klang Valley foodways research)
   - Penang/Malacca use a redder, paler style — worth a note?
-  - Recheck the wonton comparison against the SCMP article text

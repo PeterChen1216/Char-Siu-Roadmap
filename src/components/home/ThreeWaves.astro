@@ -22,7 +22,7 @@ function seededLine(ids: string[]): string {
 }
 
 const placards = [
-  { destination: '往 檀香山', english: 'Honolulu', years: '1850s–' },
+  { destination: '往 檀香山', english: 'Honolulu', years: 'Late 1800s' },
   { destination: '往 溫哥華', english: 'Vancouver', years: '1984–1997' },
   { destination: '往 倫敦', english: 'London', years: '2021–' },
 ];
@@ -38,10 +38,15 @@ interface WaveCard {
 const waves: WaveCard[] = [
   {
     badge: 'Wave 1',
-    years: '1850s–1920s',
-    text: 'Pearl River Delta labourers to Hawaiʻi, California and Malaya.',
+    years: '1850s–1930s',
+    text: "Chinese workers to California's gold mines from the 1850s and to Hawaiʻi's plantations in the late 1800s; Cantonese settlers led Kuala Lumpur's Chinese community by the 1930s.",
     seeded: seededLine(['north-america', 'malaysia', 'hawaii']),
-    // no stamp until a source for these decades is cited here
+    // California: the Office of the Historian page below; Hawaiʻi and Kuala Lumpur: the sources on those two stops
+    evidence: 'documented',
+    source: {
+      label: 'US Office of the Historian; Hawaiʻi and Malaysia stop sources',
+      href: 'https://history.state.gov/milestones/1866-1898/chinese-immigration',
+    },
   },
   {
     badge: 'Wave 2',

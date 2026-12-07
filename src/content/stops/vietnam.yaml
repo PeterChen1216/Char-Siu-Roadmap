@@ -9,17 +9,20 @@ localName:
   language: Vietnamese
   nameLink: A Vietnamese transliteration of the Cantonese name.
 carriers: Hoa (ethnic Chinese) communities
-migrationWave: Southern Chinese settlement in trade hubs such as Hội An and Chợ Lớn
+migrationWave: Chinese settlement in trading towns such as Hội An and Chợ Lớn (founded 1778)
 summary: >-
   Chinese migrants carried char siu into Vietnam, where the name became xá xíu. It found
   new homes — in hủ tiếu noodles, bánh bao buns, and as one of the fillings of bánh mì.
 timeline:
-  - period: Before the 20th century
-    heading: Hoa communities settle
+  - period: 15th century – 1778
+    heading: Chinese trading towns
     body: >-
-      Chinese migrants from southern China settled in Vietnam, forming major communities in
-      trade hubs like Hội An and Chợ Lớn, in today's Ho Chi Minh City.
-    sources: [seasia-banhmi]
+      UNESCO describes Hội An as a trading port active from the 15th to the 19th century,
+      whose town reflects a fusion of local and foreign cultures, principally Chinese and
+      Japanese. Further south, Chợ Lớn, now part of Ho Chi Minh City, was founded in 1778 by
+      Chinese emigrants, according to Britannica. Neither source mentions char siu; they show
+      where Chinese communities settled.
+    sources: [unesco-hoian, britannica-cholon]
   - period: 1950s
     heading: The Saigon sandwich
     body: >-
@@ -40,10 +43,14 @@ swaps:
     to: Ketchup (one home version)
     why: 'still red, "just not unnaturally red" (Wandering Chopsticks)'
 sources:
-  - id: seasia-banhmi
-    title: "The Story of Bánh Mì – From France to Vietnam — Putri Cahyanti, Seasia.co (2025)"
-    url: https://seasia.co/2025/04/11/the-story-of-banh-mi
+  - id: unesco-hoian
+    title: "Hoi An Ancient Town — UNESCO World Heritage Centre"
+    url: https://whc.unesco.org/en/list/948/
     type: article
+  - id: britannica-cholon
+    title: "Cho Lon — Encyclopaedia Britannica"
+    url: https://www.britannica.com/place/Cho-Lon
+    type: encyclopedia
   - id: wiki-banhmi
     title: Bánh mì — Wikipedia
     url: https://en.wikipedia.org/wiki/B%C3%A1nh_m%C3%AC

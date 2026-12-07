@@ -22,7 +22,7 @@ ingredients:
     amount: 1 L (about 4¼ cups)
     changed: true
     note: The pork is braised in liquid rather than roasted dry.
-  - item: Soy sauce (regular Japanese koikuchi)
+  - item: Japanese soy sauce
     amount: 250 ml (about 1 cup + 1 Tbsp)
     changed: false
     note: >-
@@ -36,8 +36,7 @@ ingredients:
     amount: 110 ml (a scant ½ cup)
     changed: true
     note: >-
-      Sweet rice seasoning that gives the sauce gloss. Just One Cookbook uses all sake and no
-      mirin; both Kikkoman recipes use hon-mirin.
+      Just One Cookbook uses all sake and no mirin; both Kikkoman recipes use hon-mirin.
   - item: White sugar
     amount: 115 g (about ½ cup + 1 Tbsp)
     changed: false
