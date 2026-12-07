@@ -175,6 +175,16 @@ const recipes = defineCollection({
     localName: z.string().optional(),
     interactiveGame: z.string().optional(),
     serves: z.string().optional(),
+    // Photo shown in the recipe header. Files go in public/media/recipes/<recipe-id>.jpg
+    // (about 2000px wide). Only photos we may use: the credit (photographer, licence, where
+    // it was taken) is required and is also listed on the About page.
+    image: z
+      .object({
+        src: z.string(),
+        alt: z.string(),
+        credit: z.string(),
+      })
+      .optional(),
     ingredients: z.array(
       z.object({
         item: z.string(),

@@ -3,6 +3,10 @@ name: Taiwan's Hong Kong-Style Char Siu (Siu Mei Lunchbox)
 localName: 港式叉燒 (Gǎngshì chāshāo)
 serves: "4"
 interactiveGame: "/lab/"
+image:
+  src: /media/recipes/taiwan.jpg
+  alt: "A bowl of rice with sliced char siu, a fried egg and bok choy at a Hong Kong-style restaurant."
+  credit: "Photo: donlychen, CC BY-SA 2.0, via Wikimedia Commons (Hong Kong-style tea restaurant, Taipei, 2015)"
 ingredients:
   - item: Pork collar (梅花肉), thick-cut
     amount: 600 g

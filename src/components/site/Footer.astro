@@ -12,7 +12,7 @@
  * Props: none.
  */
 import { footerColumns, withBase, withBaseFor } from '../../lib/site';
-import { LOCALES, LOCALE_INFO, getLocale, stripLocale } from '../../i18n/locale';
+import { LOCALES, LOCALE_INFO, getLocale, isEnabled, stripLocale } from '../../i18n/locale';
 import { t } from '../../i18n/ui';
 import DepotBand from '../tram/DepotBand.astro';
 
@@ -22,7 +22,8 @@ if (!path.endsWith('/')) path += '/';
 const bare = stripLocale(base && path.startsWith(base) ? path.slice(base.length) || '/' : path);
 const isHome = bare === '/';
 const current = getLocale();
-const languages = LOCALES.map((l) => ({ locale: l, label: LOCALE_INFO[l].name, lang: LOCALE_INFO[l].htmlLang, href: withBaseFor(bare, l) }));
+// languages not published yet (ENABLED_LOCALES) are listed as "Coming soon", without a link
+const languages = LOCALES.map((l) => ({ locale: l, label: LOCALE_INFO[l].name, lang: LOCALE_INFO[l].htmlLang, enabled: isEnabled(l), href: withBaseFor(bare, l) }));
 ---
 
 <footer class:list={['site-footer on-inverse', { 'site-footer--depot': isHome }]}>
@@ -62,7 +63,13 @@ const languages = LOCALES.map((l) => ({ locale: l, label: LOCALE_INFO[l].name, l
         <h2 class="footer-heading" id="footer-language">{t('Language')}</h2>
         <ul aria-labelledby="footer-language">
           {
-            languages.map((l) => (
+            languages.map((l) =>
+              !l.enabled ? (
+                <li class="is-soon">
+                  <span lang={l.lang}>{l.label}</span>
+                  <span class="soon">{t('Coming soon')}</span>
+                </li>
+              ) : (
               <li>
                 {l.locale === current ? (
                   <span aria-current="true" lang={l.lang}>
@@ -74,7 +81,8 @@ const languages = LOCALES.map((l) => ({ locale: l, label: LOCALE_INFO[l].name, l
                   </a>
                 )}
               </li>
-            ))
+              ),
+            )
           }
         </ul>
       </div>
@@ -141,6 +149,19 @@ const languages = LOCALES.map((l) => ({ locale: l, label: LOCALE_INFO[l].name, l
   .footer-col li {
     font-size: var(--t-small-size);
     line-height: var(--t-small-line);
+  }
+  .is-soon {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-8);
+  }
+  .soon {
+    font-family: var(--font-mono);
+    font-size: var(--t-mono-label-size);
+    line-height: var(--t-mono-label-line);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
   .footer-col a {
     color: var(--color-text-on-inverse);

@@ -3,6 +3,10 @@ name: Hong Kong Char Siu (Pork Collar, Maltose Glaze)
 localName: 梅頭叉燒 (mui4 tau4 caa1 siu1)
 serves: "4–6"
 interactiveGame: "/lab/"
+image:
+  src: /media/recipes/hong-kong.jpg
+  alt: "A takeaway box of white rice covered with slices of glossy red char siu, some lean and some edged with fat."
+  credit: "Photo: W Vkam POWAN BAy, CC0, via Wikimedia Commons (Yau Ma Tei, Hong Kong, 2024; cropped)"
 ingredients:
   - item: Pork collar (脢頭, often written 梅頭; mui tau)
     amount: 1 kg

@@ -3,6 +3,10 @@ name: Kuala Lumpur Char Siew (Dark, Sticky, Caramelised)
 localName: 叉烧 (char siew)
 serves: "4"
 interactiveGame: "/lab/"
+image:
+  src: /media/recipes/malaysia.jpg
+  alt: "A plate of dry wantan mee: egg noodles and greens topped with red-edged slices of char siew, with chopsticks, a spoon and a bowl of wonton soup on a hawker-centre table."
+  credit: "Photo: Brownc, CC BY-SA 3.0, via Wikimedia Commons (Malaysia)"
 ingredients:
   - item: Skinless pork belly
     amount: 800 g

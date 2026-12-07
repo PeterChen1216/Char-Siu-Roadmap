@@ -52,6 +52,7 @@ import {
 } from './lab-data.ts';
 import { serialize, type LabView, type ParsedLab } from './lab-url.ts';
 import { EVIDENCE_LABELS, YUE, type Control, type Evidence, type Rich } from './lab-copy.ts';
+import { showEvidence } from '../../lib/evidence.ts';
 
 // ---------------------------------------------------------------------------
 // Steps, phases and places
@@ -731,8 +732,12 @@ const STAMP_DOT: Record<Evidence, string[]> = {
   story: ['M7.25 4a3.25 3.25 0 1 1-6.5 0 3.25 3.25 0 0 1 6.5 0Z'],
 };
 
-/** Evidence stamp for React (same markup and labels as src/components/ui/EvidenceStamp.astro; CSS .lab-stamp in lab.css). */
+/**
+ * Evidence stamp for React (same markup and labels as src/components/ui/EvidenceStamp.astro; CSS .lab-stamp in lab.css).
+ * Renders nothing for a level hidden in src/lib/evidence.ts (Documented and Reported, for now).
+ */
 export function LabStamp({ evidence, className }: { evidence: Evidence; className?: string }): ReactNode {
+  if (!showEvidence(evidence)) return null;
   const { label, meaning } = EVIDENCE_LABELS[evidence];
   const [ring, fill] = STAMP_DOT[evidence];
   return createElement(

@@ -9,6 +9,8 @@ export const STRINGS: Record<string, { 'zh-hans': string; yue: string }> = {
   "Menu": { 'zh-hans': "菜单", yue: "選單" },
   "Main": { 'zh-hans': "主导航", yue: "主導航" },
   "Language": { 'zh-hans': "语言", yue: "語言" },
+  "Coming soon": { 'zh-hans': "即将推出", yue: "快將推出" },
+  "coming soon": { 'zh-hans': "即将推出", yue: "快將推出" },
   "Map": { 'zh-hans': "地图", yue: "地圖" },
   "Names": { 'zh-hans': "名字", yue: "名稱" },
   "Recipes": { 'zh-hans': "食谱", yue: "食譜" },

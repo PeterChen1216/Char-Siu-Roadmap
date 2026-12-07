@@ -4,6 +4,8 @@ stop: hawaii          # id of a stop in src/content/stops/
 name: ""
 localName: ""
 serves: ""
+# Optional photo: public/media/recipes/<recipe-id>.jpg, about 2000px wide; a credit is required.
+# image: { src: /media/recipes/<recipe-id>.jpg, alt: "", credit: "Photo: <name>, <licence>, via <site> (<where>, <year>)" }
 ingredients:
   - { item: "", amount: "", changed: false, note: "" }
 steps:

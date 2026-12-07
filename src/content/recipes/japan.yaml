@@ -3,6 +3,10 @@ name: Japanese Braised Chāshū (Rolled Pork Belly for Ramen)
 localName: チャーシュー（叉焼） (chāshū)
 serves: "8 (up to 10 as a ramen topping)"
 interactiveGame: "/lab/"
+image:
+  src: /media/recipes/japan.jpg
+  alt: "A bowl of chāshū ramen in soy-sauce broth, covered with slices of chāshū and topped with bamboo shoots, shredded leek and spring onion."
+  credit: "Photo: くろふね, CC BY-SA 4.0, via Wikimedia Commons (Matsu Shokudō 松食堂, Kitakata, Fukushima, 2017)"
 ingredients:
   - item: Skinless pork belly, in one block
     amount: 1 kg (2.2 lb), about 20 × 23 cm (8 × 9 in)

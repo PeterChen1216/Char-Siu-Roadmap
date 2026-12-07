@@ -17,12 +17,14 @@ import { withBase } from '../../lib/site';
 import { getOrderedStops, numberWord } from '../stop/stops';
 import Tr from '../ui/Tr.astro';
 import { t } from '../../i18n/ui';
-import { LOCALES, LOCALE_INFO, getLocale } from '../../i18n/locale';
+import { LOCALES, LOCALE_INFO, getLocale, isEnabled } from '../../i18n/locale';
 import { withBaseFor } from '../../lib/site';
 
 const locale = getLocale();
-// the other two languages, linked from the meta line
-const otherLanguages = LOCALES.filter((l) => l !== locale).map((l) => ({ ...LOCALE_INFO[l], href: withBaseFor('/', l) }));
+// the other published languages, linked from the meta line; unpublished ones are named as "coming soon"
+const others = LOCALES.filter((l) => l !== locale);
+const otherLanguages = others.filter(isEnabled).map((l) => ({ ...LOCALE_INFO[l], href: withBaseFor('/', l) }));
+const soonLanguages = others.filter((l) => !isEnabled(l)).map((l) => LOCALE_INFO[l]);
 
 // places after the origin, from the stops collection (Figma's copy said 13)
 const stops = await getOrderedStops();
@@ -62,6 +64,13 @@ const places = stops.filter((s) => s.data.route !== 'origin').length;
             </a>
           </>
         ))}
+        {soonLanguages.map((l, i) => (
+          <>
+            {(i > 0 || otherLanguages.length > 0) && ' · '}
+            <span lang={l.htmlLang}>{l.name}</span>
+          </>
+        ))}
+        {soonLanguages.length > 0 && ` (${t('coming soon')})`}
       </span>
     </p>
   </div>

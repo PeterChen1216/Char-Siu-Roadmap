@@ -29,7 +29,7 @@ import Footer from '../components/site/Footer.astro';
 import { withBase, withBaseFor } from '../lib/site';
 import { allRegionZh } from '../components/stop/stops';
 import { CHROME_SUBSETS } from '../lib/chrome-glyphs';
-import { LOCALES, LOCALE_INFO, getLocale, stripLocale } from '../i18n/locale';
+import { ENABLED_LOCALES, LOCALE_INFO, getLocale, stripLocale } from '../i18n/locale';
 import { t } from '../i18n/ui';
 
 interface Props {
@@ -62,9 +62,9 @@ const locale = getLocale();
 const htmlLang = LOCALE_INFO[locale].htmlLang;
 const siteName = t(SITE_NAME);
 const fullTitle = title === SITE_NAME || title === siteName ? (locale === 'en' ? `${SITE_NAME} · 叉燒地圖` : `${siteName} · ${SITE_NAME}`) : `${title} · ${siteName}`;
-// the same page in the other languages (hreflang alternates)
+// the same page in the other published languages (hreflang alternates; none when English is the only one)
 const barePath = stripLocale(Astro.url.pathname.replace(/index\.html$/, ''));
-const alternates = noindex || !Astro.site ? [] : LOCALES.map((l) => ({ lang: LOCALE_INFO[l].htmlLang, href: new URL(withBaseFor(barePath, l), Astro.site).href }));
+const alternates = noindex || !Astro.site || ENABLED_LOCALES.length < 2 ? [] : ENABLED_LOCALES.map((l) => ({ lang: LOCALE_INFO[l].htmlLang, href: new URL(withBaseFor(barePath, l), Astro.site).href }));
 const canonical = !noindex && Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 const ogImageUrl = ogImage
   ? ogImage.startsWith('http')

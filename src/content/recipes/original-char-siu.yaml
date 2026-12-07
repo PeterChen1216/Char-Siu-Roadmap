@@ -3,6 +3,10 @@ name: Original Guangzhou Char Siu (1959)
 localName: 叉燒 (caa1 siu1)
 serves: "2–3"
 interactiveGame: "/lab/"
+image:
+  src: /media/recipes/original-char-siu.jpg
+  alt: "A plate of sliced char siu with charred, glazed edges laid over a slab of crisp-skinned roast pork belly, with coriander, on a white tablecloth."
+  credit: "Photo: Peachyeung316, CC BY-SA 4.0, via Wikimedia Commons (Good Day Chinese restaurant, Tai Po, Hong Kong, 2021). A Hong Kong plate standing in for the 1959 Guangzhou recipe."
 ingredients:
   - item: Skinless pork hind leg and front shoulder
     amount: 500 g (1 jin)

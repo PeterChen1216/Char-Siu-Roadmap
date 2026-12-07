@@ -21,7 +21,12 @@ The UI follows the team's [Figma file](https://www.figma.com/design/7nrJBfjlZZ5u
 
 - [docs/design-system.md](docs/design-system.md): tokens, type, fonts, components and the rules
   (colours only through `src/styles/tokens.css`, `lang` attributes on every non-English run).
-- English only for now; 简体中文 and 粵語 show as "Coming soon" in the language switcher.
+- Languages: English, 简体中文 (`/zh-hans/`) and 粵語 (`/yue/`). The translations are not finished, so the
+  public build is English only and the other two show as "Coming soon". The `ENABLED_LOCALES` env
+  variable sets this (`en`, `en,zh-hans,yue` or `all`): unset, `npm run dev` has all three and
+  `npm run build` English only. Set it in Vercel → Settings → Environment Variables to publish them.
+- Evidence stamps: Documented and Reported are hidden until their sources are re-checked
+  ([docs/source-check.md](docs/source-check.md)); the switch is `src/lib/evidence.ts`.
 
 ## Pages
 

@@ -13,6 +13,7 @@ import Button from '../../../components/ui/Button.astro';
 import Card from '../../../components/ui/Card.astro';
 import Badge from '../../../components/ui/Badge.astro';
 import EvidenceStamp from '../../../components/ui/EvidenceStamp.astro';
+import { showEvidence } from '../../../lib/evidence';
 import Ornament from '../../../components/ui/Ornament.astro';
 import MixedText from '../../../components/stop/MixedText.astro';
 import { getOrderedStops, getRecipes, catalogueNo } from '../../../components/stop/stops';
@@ -96,11 +97,14 @@ const videoCredits = stops.flatMap((stop) =>
 );
 const recipes = await getRecipes();
 
-const stamps = [
-  { type: 'documented', text: 'A primary source or scholarship we opened ourselves.' },
-  { type: 'reported', text: 'Journalism or a secondary source, without primary evidence.' },
-  { type: 'story', text: 'Widely repeated, but we found no source.' },
-] as const;
+// only the levels the site stamps (src/lib/evidence.ts); the legend is dropped when fewer than two are
+const stamps = (
+  [
+    { type: 'documented', text: 'A primary source or scholarship we opened ourselves.' },
+    { type: 'reported', text: 'Journalism or a secondary source, without primary evidence.' },
+    { type: 'story', text: 'Widely repeated, but we found no source.' },
+  ] as const
+).filter((s) => showEvidence(s.type));
 ---
 
 <Base
@@ -189,19 +193,21 @@ const stamps = [
       intro="Each stop page numbers its sources next to the story. Here they are in one place, stop by stop, followed by the credits for the recipes, the art, the map and the type."
     />
 
-    <div class="stamps" role="group" aria-labelledby="stamps-title">
-      <h3 id="stamps-title" class="stamps__title t-mono-label">How we mark evidence</h3>
-      <ul class="stamps__list" role="list">
-        {
-          stamps.map((s) => (
-            <li class="stamps__item">
-              <EvidenceStamp type={s.type} />
-              <span class="t-small">{s.text}</span>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
+    {
+      stamps.length > 1 && (
+        <div class="stamps" role="group" aria-labelledby="stamps-title">
+          <h3 id="stamps-title" class="stamps__title t-mono-label">How we mark evidence</h3>
+          <ul class="stamps__list" role="list">
+            {stamps.map((s) => (
+              <li class="stamps__item">
+                <EvidenceStamp type={s.type} />
+                <span class="t-small">{s.text}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
 
     <div class="source-groups">
       {
@@ -313,6 +319,18 @@ const stamps = [
                 Photo, {c.region}: <MixedText text={c.credit} />
               </li>
             ))
+          }
+          {
+            recipes.flatMap((recipe) =>
+              recipe.data.image
+                ? [
+                    <li>
+                      Photo, <a href={withBase(`/recipes/${recipe.id}/`)}>{recipe.data.name}</a>:{' '}
+                      <MixedText text={recipe.data.image.credit} />
+                    </li>,
+                  ]
+                : [],
+            )
           }
         </ul>
       </section>

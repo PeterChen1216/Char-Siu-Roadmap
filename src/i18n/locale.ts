@@ -10,9 +10,29 @@
  *   helpers use it without a prop being passed down.
  * - React islands do not share this module state in the browser: their pages pass `locale`
  *   as a prop.
+ * - Only the ENABLED_LOCALES are built and linked; the others show as "Coming soon" in the
+ *   language switcher, footer and home hero. Set by the ENABLED_LOCALES env variable
+ *   (astro.config.mjs): unset, `npm run dev` has every language and `npm run build` English only.
  */
+import { ENABLED_LOCALES as ENABLED_SETTING } from 'astro:env/client';
+
 export const LOCALES = ['en', 'zh-hans', 'yue'] as const;
 export type Locale = (typeof LOCALES)[number];
+
+/** The languages this build publishes, in LOCALES order. English is always one of them. */
+export const ENABLED_LOCALES: readonly Locale[] = enabledFrom(ENABLED_SETTING);
+
+function enabledFrom(setting: string | undefined): Locale[] {
+  const raw = (setting ?? (import.meta.env.DEV ? 'all' : 'en')).trim().toLowerCase();
+  if (raw === 'all') return [...LOCALES];
+  const listed = raw.split(',').map((s) => s.trim());
+  return LOCALES.filter((l) => l === 'en' || listed.includes(l));
+}
+
+/** Is this language published in this build? */
+export function isEnabled(locale: Locale): boolean {
+  return ENABLED_LOCALES.includes(locale);
+}
 
 export interface LocaleInfo {
   /** URL prefix ('' for English). */
@@ -62,9 +82,9 @@ export function stripLocale(pathname: string): string {
   return rest.startsWith('/') ? rest : `/${rest}`;
 }
 
-/** getStaticPaths() entries for a page that exists once per locale ([...locale] param). */
+/** getStaticPaths() entries for a page that exists once per published locale ([...locale] param). */
 export function localeParams(): { params: { locale: string | undefined } }[] {
-  return LOCALES.map((l) => ({ params: { locale: l === 'en' ? undefined : l } }));
+  return ENABLED_LOCALES.map((l) => ({ params: { locale: l === 'en' ? undefined : l } }));
 }
 
 /** First path segments that are pages (prefixed by locale); anything else (/media/, /art/, /og-image.png …) is an asset. */

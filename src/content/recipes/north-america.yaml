@@ -3,6 +3,10 @@ name: Chinatown BBQ Pork (with a takeout “boneless spare ribs” variation)
 localName: 叉燒 (char siu) · “BBQ pork”
 serves: "6"
 interactiveGame: "/lab/"
+image:
+  src: /media/recipes/north-america.jpg
+  alt: "A heap of thinly sliced char siu with bright red edges on a white plate."
+  credit: "Photo: Edsel Little, CC BY-SA 2.0, via Wikimedia Commons (Li Wah, Cleveland, 2012)"
 ingredients:
   - item: Boneless pork shoulder (sold as pork butt or Boston butt)
     amount: 900 g (2 lb)

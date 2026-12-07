@@ -2,7 +2,7 @@
 /**
  * /recipes/<id>/: one recipe, fed by src/content/recipes/<id>.yaml.
  * Toolbar (breadcrumb + Print), header (kicker, dish name, local name, source
- * line), Recipe/Key fact strip, ingredients (400) and method (752) columns,
+ * line; the recipe photo with its credit on the right, else the window flower), Recipe/Key fact strip, ingredients (400) and method (752) columns,
  * the Recipe Lab note, the source note (in paragraphs, its URLs linked) and a
  * link to the recipe's stop.
  * Prints as a plain black-on-white recipe (nav, footer and extras hidden).
@@ -20,6 +20,7 @@ import IngredientList from '../../../components/recipe/IngredientList.astro';
 import StepList from '../../../components/recipe/StepList.astro';
 import SourceLine from '../../../components/recipe/SourceLine.astro';
 import ScriptText from '../../../components/recipe/ScriptText.astro';
+import MixedText from '../../../components/stop/MixedText.astro';
 import { withBase } from '../../../lib/site';
 import { catalogueNo, getOrderedStops, getRecipes } from '../../../components/stop/stops';
 import { getLocale, localeParams } from '../../../i18n/locale';
@@ -121,7 +122,26 @@ const description = t('{name}: {ingredients} and {steps}, adapted from {origin}.
           }{t('.')}
         </SourceLine>
       </div>
-      <Ornament name="window-flower" size={160} class="recipe__flower" />
+      {
+        d.image ? (
+          <figure class="recipe__figure">
+            <img
+              class="recipe__photo"
+              src={withBase(d.image.src)}
+              alt={d.image.alt}
+              width="2000"
+              height="1500"
+              decoding="async"
+              fetchpriority="high"
+            />
+            <figcaption class="recipe__credit t-mono-caption">
+              <MixedText text={d.image.credit} />
+            </figcaption>
+          </figure>
+        ) : (
+          <Ornament name="window-flower" size={160} class="recipe__flower" />
+        )
+      }
     </header>
 
     <KeyFacts facts={facts} lang={lang} class="recipe__facts" />
@@ -259,6 +279,35 @@ const description = t('{name}: {ingredients} and {steps}, adapted from {origin}.
     margin-right: var(--space-32);
   }
 
+  /* recipe photo (d.image), in the flower's place: 4:3 crop, mono credit underneath */
+  .recipe__head:has(.recipe__figure) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+    align-items: start;
+  }
+  .recipe__figure {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    margin: 0;
+    min-width: 0;
+  }
+  .recipe__photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-inset);
+    box-shadow: var(--shadow-object);
+  }
+  .recipe__credit {
+    margin: 0;
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+  }
+
   /* ---------- Key facts + divider ---------- */
   .recipe :global(.recipe__facts) {
     margin-top: var(--space-48);
@@ -367,6 +416,15 @@ const description = t('{name}: {ingredients} and {steps}, adapted from {origin}.
       gap: var(--space-64);
     }
   }
+  @media (max-width: 960px) {
+    .recipe__head:has(.recipe__figure) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-32);
+    }
+    .recipe__figure {
+      max-width: 560px;
+    }
+  }
   @media (max-width: 720px) {
     .recipe__head {
       grid-template-columns: minmax(0, 1fr);
@@ -392,6 +450,7 @@ const description = t('{name}: {ingredients} and {steps}, adapted from {origin}.
     :global(.skip-link),
     .recipe :global(.recipe__toolbar),
     .recipe :global(.recipe__flower),
+    .recipe__figure,
     .recipe :global(.recipe__divider),
     .recipe__game,
     .recipe :global(.recipe__stop) {
