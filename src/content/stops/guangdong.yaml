@@ -16,8 +16,9 @@ summary: >-
   on Guangzhou's tables.
 media:
   image:
-    src: /media/guangdong/hanging-char-siu.png
-    alt: "Rows of Cantonese char siu hanging in a roast-meat shop."
+    src: /media/guangdong/hanging-char-siu.jpg
+    alt: "Two rows of char siu strips with glossy, blackened edges hanging on hooks in a roast-meat shop window."
+    credit: "Photo: DAHAOI Taoh MINGWHUA, CC0, via Wikimedia Commons (Tao Heung siu mei window, Hang Hau, Hong Kong, 2026; cropped)"
     portrait: true
     size: large
 timeline:

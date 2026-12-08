@@ -28,13 +28,15 @@ const { swaps } = Astro.props;
             <Chip as="span" class="swap__chip swap__from">
               {swap.from}
             </Chip>
-            <span class="swap__arrow" aria-hidden="true">
-              →
+            <span class="swap__then">
+              <span class="swap__arrow" aria-hidden="true">
+                →
+              </span>
+              <span class="sr-only">{t(' for ')}</span>
+              <Chip as="span" class="swap__chip swap__to">
+                {swap.to}
+              </Chip>
             </span>
-            <span class="sr-only">{t(' for ')}</span>
-            <Chip as="span" class="swap__chip swap__to">
-              {swap.to}
-            </Chip>
           </p>
           {swap.why && <p class="swap__why t-small">{swap.why}</p>}
         </li>
@@ -66,9 +68,19 @@ const { swaps } = Astro.props;
     gap: var(--space-8) var(--space-12);
     margin: 0;
   }
+  /* the arrow travels with the new chip: a pair too wide for one line wraps as
+     [from] / → [to], never [from] → / [to] with the arrow left dangling */
+  .swap__then {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-12);
+    min-width: 0;
+    max-width: 100%;
+  }
   .swap__pair :global(.swap__chip) {
     white-space: normal;
     text-align: left;
+    min-width: 0;
   }
   .swap__pair :global(.swap__to) {
     background: var(--color-bg-inverse);
@@ -76,6 +88,7 @@ const { swaps } = Astro.props;
     color: var(--color-text-on-inverse);
   }
   .swap__arrow {
+    flex-shrink: 0;
     color: var(--color-text-heading);
     font-size: var(--t-h3-size);
     line-height: 1;
